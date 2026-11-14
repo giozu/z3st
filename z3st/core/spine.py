@@ -32,10 +32,11 @@ from z3st.models.thermal_model import ThermalModel
 from z3st.models.cluster_dynamic_model import ClusterDynamicsModel
 from z3st.models.plasticity_model import PlasticityModel
 from z3st.models.porosity_migration_model import PorosityMigrationModel
+from z3st.models.rod_pressure_model import RodPressureModel
 
 
 class Spine(
-    Config, FiniteElementSetup, Solver, ThermalModel, MechanicalModel, GapModel, ContactModel, DamageModel, CohesiveModel, ClusterDynamicsModel, PlasticityModel, CreepModel, CrackingModel, PorosityMigrationModel
+    Config, FiniteElementSetup, Solver, ThermalModel, MechanicalModel, GapModel, ContactModel, DamageModel, CohesiveModel, ClusterDynamicsModel, PlasticityModel, CreepModel, CrackingModel, PorosityMigrationModel, RodPressureModel
 ):
     """Main Z3ST simulation driver."""
 
@@ -84,6 +85,9 @@ class Spine(
             PlasticityModel.__init__(self)
         if self.on.get("porosity", False):
             PorosityMigrationModel.__init__(self)
+
+        if self.on.get("rod_pressure", False):
+            RodPressureModel.__init__(self)
 
     def parameters(self, lhr):
         # Gravity body force (m/s²), opt-in via mechanical.gravity

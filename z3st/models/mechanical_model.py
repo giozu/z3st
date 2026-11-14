@@ -197,9 +197,20 @@ class MechanicalModel:
     def _add_neumann_bc(self, V_u, mat_type, bc_info, region_name, region_id, facets):
         """Neumann pressure/traction BC: stored weak-form term T = p * n."""
         traction_value = bc_info.get("traction")
+        gas_loaded = traction_value == "rod_pressure"
 
+        # Value computed by RodPressureModel at every staggered iteration
+        if gas_loaded:
+            if not self.on.get("rod_pressure", False):
+                print(
+                    f"[ERROR] Neumann BC on '{region_name}' has traction: rod_pressure "
+                    f"but models.rod_pressure is not set."
+                )
+                sys.exit(1)
+            raw_value = None   # no per-step list: the model sets the value
+            initial_val = 0.0
         # Handling list
-        if isinstance(traction_value, list):
+        elif isinstance(traction_value, list):
             raw_value = traction_value
             if len(raw_value) != self.n_steps:
                 print(
@@ -227,6 +238,7 @@ class MechanicalModel:
             "value": traction_expr,  # --> in weak form
             "const": traction_const, # --> in the loop
             "raw": raw_value,        # --> list
+            "rod_pressure": gas_loaded,
         })
 
         print(f"  [INFO] Neumann mechanical BC on '{mat_type}' → {region_name}: {initial_val} Pa (list loaded)")
@@ -768,6 +780,10 @@ class MechanicalModel:
 
         w = self.weight
 
+        # Gas pressure from the current iterate (free volume, gas temperature).
+        if self.on.get("rod_pressure", False):
+            self.update_rod_pressure(u_new, T_current)
+
         # Creep, or a plasticity / hyperelastic constitutive mode, makes σ(u)
         # nonlinear in u, so the step must go through the SNES path regardless
         # of the configured solver.
@@ -824,6 +840,10 @@ class MechanicalModel:
                 for bc in bc_list:
                     raw = bc.get("raw", None)
 
+                    if bc.get("rod_pressure"):
+                        # set by update_rod_pressure, not from a list
+                        bc["value"] = bc["const"] * self._regime_normal()
+                        continue
                     if isinstance(raw, list):
                         val = self._value_at_step(raw)
                     elif isinstance(raw, (int, float)):

@@ -527,6 +527,9 @@ if __name__ == "__main__":
         # Export converged step (writer handles both VTU and XDMF, same field set).
         writer.write(t=t, step=step)
 
+        if problem.on.get("rod_pressure"):
+            problem.write_rod_pressure(step, t)
+
         # Case-local per-step diagnostics (see top of __main__ where it's loaded).
         if case_diagnostics is not None:
             try:

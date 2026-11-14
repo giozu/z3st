@@ -1,0 +1,14 @@
+thermal:
+  tube:
+  - type: Dirichlet
+    region: inner_radius
+    temperature: 600.0   # (K)
+
+mechanical:
+  tube:
+  - type: Clamp_y
+    region: bottom
+
+  - type: Neumann
+    region: inner_radius
+    traction: rod_pressure   # computed by models.rod_pressure

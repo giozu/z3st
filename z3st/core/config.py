@@ -7,7 +7,7 @@
 
 
 MODEL_NAMES = ("thermal", "mechanical", "damage", "cluster",
-               "plasticity", "contact", "porosity", "cohesive")
+               "plasticity", "contact", "porosity", "cohesive", "rod_pressure")
 
 # Constitutive routes that cannot share a mechanical solve with the cohesive
 # phase-field model: it owns its own mixed (u, eigenstrain) unknown and its own

@@ -1,0 +1,11 @@
+name: soft tube
+
+# Deliberately compliant, so that the bore volume changes by several per cent
+# and the pressure-volume feedback is well above the discretisation error.
+E: 2.0e9              # Young's modulus (Pa)
+nu: 0.3               # Poisson's ratio (-)
+k: 20.0               # Thermal conductivity (W/m·K)
+cp: 300.0             # Specific heat capacity (J/kg·K)
+alpha: 0.0            # no thermal expansion: the reference is purely mechanical
+rho: 6500.0           # Density (kg/m³)
+T_ref: 300.0          # Reference temperature (K)

@@ -1,0 +1,13 @@
+name: gas_filled_tube
+geometry_type: cyl
+
+Ri: 4.0e-3 # inner radius (m)
+Ro: 4.6e-3 # outer radius (m)
+Lz: 1.0e-2 # height (m)
+
+labels:
+  inner_radius: 1
+  outer_radius: 2
+  bottom: 3
+  top: 4
+  tube: 10
