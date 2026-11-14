@@ -1,0 +1,60 @@
+# Written by make_inputs.py: fuel = uo2, release fraction = 1, helium source = ref. Do not edit by hand.
+thermal:
+  fuel:
+  - type: Dirichlet
+    region: lateral_1
+    temperature: &id001
+    - 673.15
+    - 672.4
+    - 671.65
+    - 670.9
+    - 670.15
+    - 667.15
+    - 664.15
+    - 661.15
+    - 658.15
+    - 650.65
+    - 643.15
+    - 628.15
+    - 613.15
+    - 598.15
+    - 583.15
+    - 568.15
+    - 553.15
+    - 538.15
+    - 523.15
+    - 508.15
+    - 493.15
+    - 478.15
+    - 463.15
+    - 448.15
+    - 433.15
+    - 418.15
+    - 403.15
+    - 388.15
+    - 373.15
+  clad:
+  - type: Dirichlet
+    region: outer_2
+    temperature: *id001
+mechanical:
+  fuel:
+  - type: Clamp_x
+    region: axis_1
+  - type: Clamp_y
+    region: bottom_1
+  - type: Neumann
+    region: lateral_1
+    traction: rod_pressure
+  - type: Neumann
+    region: top_1
+    traction: rod_pressure
+  clad:
+  - type: Clamp_y
+    region: bottom_2
+  - type: Neumann
+    region: inner_2
+    traction: rod_pressure
+  - type: Neumann
+    region: outer_2
+    traction: -100000.0

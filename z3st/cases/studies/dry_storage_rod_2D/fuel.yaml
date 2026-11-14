@@ -1,0 +1,10 @@
+name: spent oxide fuel (elastic)
+
+E: 200.0e9          # (Pa)
+nu: 0.345           # (-)
+k: 3.0              # (W/(m·K)) irrelevant here: no heat source, uniform temperature
+cp: 280.0           # (J/(kg·K))
+rho: 10400.0        # (kg/m³)
+alpha: 1.1e-5       # (1/K)
+T_ref: 293.15       # (K)
+T_initial: 673.15   # (K)

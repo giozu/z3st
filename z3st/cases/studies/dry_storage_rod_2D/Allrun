@@ -1,0 +1,20 @@
+#!/bin/bash
+# Runs the six cases (two fuels, three release fractions of the decay helium) and
+# keeps one history per case in results/. Optional argument: ref (default) or low,
+# the helium source.
+cd "${0%/*}" || exit 1
+set -e
+
+SOURCE="${1:-ref}"
+mkdir -p results output
+gmsh mesh.geo -2 > log_mesh.md
+
+for fuel in uo2 mox; do
+    for f in 0 0.2 1; do
+        python3 make_inputs.py "$fuel" "$f" "$SOURCE"
+        Z3ST_PLAIN_LOG=1 python3 -m z3st > log_z3st.md
+        cp output/history.csv "results/${fuel}_f${f}_${SOURCE}.csv"
+    done
+done
+
+python3 plots.py "$SOURCE"

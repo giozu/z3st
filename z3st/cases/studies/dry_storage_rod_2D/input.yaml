@@ -1,0 +1,95 @@
+# Written by make_inputs.py: fuel = uo2, release fraction = 1, helium source = ref. Do not edit by hand.
+mesh_path: mesh.msh
+geometry_path: geometry.yaml
+boundary_conditions_path: boundary_conditions.yaml
+materials:
+  fuel: fuel.yaml
+  clad: clad.yaml
+regime: axisymmetric
+solver_settings:
+  max_iters: 60
+  relax_T: 1.0
+  relax_u: 1.0
+models:
+  thermal: true
+  mechanical: true
+  rod_pressure:
+    gas_moles:
+    - 0.0281843932
+    - 0.0282870351
+    - 0.0283540496
+    - 0.0284140395
+    - 0.0284740294
+    - 0.0286041559
+    - 0.028694105
+    - 0.0287840542
+    - 0.0288740033
+    - 0.0290817192
+    - 0.0292894351
+    - 0.0296782153
+    - 0.0300669955
+    - 0.030424127
+    - 0.0307812584
+    - 0.0311117382
+    - 0.0314422181
+    - 0.0317404661
+    - 0.0320387142
+    - 0.0323369622
+    - 0.0326352103
+    - 0.0329000606
+    - 0.0331649108
+    - 0.0334297611
+    - 0.0336946114
+    - 0.0339353086
+    - 0.0341760059
+    - 0.0344167031
+    - 0.0346574004
+    plenum_volume: 1.200662e-05
+    gap_volume:
+      outer_surface: inner_2
+      inner_surface: lateral_1
+      axial_scale: 366.0
+mechanical:
+  solver: linear
+  linear_solver: direct_mumps
+  rtol: 1.0e-08
+  stag_tol: 1.0e-07
+  convergence: rel_norm
+thermal:
+  solver: linear
+  linear_solver: direct_mumps
+  rtol: 1.0e-08
+  stag_tol: 1.0e-07
+  convergence: rel_norm
+  analysis: stationary
+lhr:
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+time:
+- 0.0
+- 31557600.0
+- 157788000.0
+- 315576000.0
+- 631152000.0
+- 1262304000.0
+- 1893456000.0
+- 2524608000.0
+- 3155760000.0
+n_steps:
+- 4
+- 4
+- 2
+- 2
+- 4
+- 4
+- 4
+- 4
+output:
+  format: xdmf
