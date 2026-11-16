@@ -5,6 +5,10 @@ swelling (→ the eigenstrain bus) and fission gas release per fuel point.
 The binding wraps the C-linkage coupling entry of SCIANTIX. No SCIANTIX
 physics is reimplemented in Python.
 
+Supported SCIANTIX version: **2.5** (branch `pre-release/SCIANTIXv2.5`). The coupling
+entry points changed signature and the input files changed format with respect to 2.2;
+the binding follows 2.5 only.
+
 ## 1. Build SCIANTIX as a shared library
 
 This is the only supported recipe. Run it from the SCIANTIX repository root:
@@ -13,9 +17,13 @@ This is the only supported recipe. Run it from the SCIANTIX repository root:
 cd <sciantix>
 mkdir -p build
 g++ -O2 -std=c++17 -DCOUPLING_TU -fPIC -shared $(find include -type d | sed 's/^/-I/') \
-    $(find src -name '*.C') -o build/libsciantix_tu.so
+    $(find src -name '*.C' ! -name OCUtilsCoupling.C) -o build/libsciantix_tu.so
 export SCIANTIX_LIB=$PWD/build/libsciantix_tu.so   # add this line to ~/.bashrc
 ```
+
+`OCUtilsCoupling.C` is the OpenCalphad interface: it needs the OpenCalphad libraries
+and is left out, as CMake does when OpenCalphad is off. A library that includes it
+fails to load with `undefined symbol: c_cnam`.
 
 ### `Allmake.sh` and CMake do not produce this library
 
@@ -54,10 +62,18 @@ python3 smoke_test.py     # ramps T at fixed fission rate, prints swelling/bu/FG
 Compare the output with a SCIANTIX standalone run using the same
 `input_history.txt` (same T, fission rate, dt). The two must match.
 
-## 3. Array layout (verified against the SCIANTIX v2.2.1 source)
+## 3. Interface and array layout (SCIANTIX 2.5)
+
+`callSciantix` takes seven arguments: options, history, variables, scaling factors,
+diffusion modes, a thermochemistry array and a pointer to the thermochemistry settings.
+`getSciantixOptions` fills options and scaling factors and returns that pointer (null
+unless `iThermochimica` is on). The binding passes a zero thermochemistry array and
+does not drive the thermochemistry.
 
 `include/MainVariables.h`: `options[40]`, `history[20]`, `variables[300]`,
-`scaling_factors[20]`, `diffusion_modes[720]` (= 18 mode blocks × 40 modes).
+`scaling_factors[20]`, `thermochemistry[300]`, `diffusion_modes[]` = mode blocks × 40
+modes: 18 blocks in a plain build, 12 in a `-DCOUPLING_TU` build (Xe, Kr, He, Xe133).
+The binding allocates 18 blocks, enough for both.
 
 | host writes: `history[]` | idx | reads: `variables[]` | idx |
 |---|---|---|---|
@@ -109,24 +125,41 @@ models:
     energy_per_fission: 3.2e-11          # J/fission (≈ 200 MeV)
 ```
 The run directory needs `input_settings.txt` and `input_initial_conditions.txt` (the
-files a SCIANTIX standalone run uses).
+files a SCIANTIX standalone run uses), both in the 2.5 format: one entry per line,
+`<value(s)>  #  <Key> (<description>)`, read by key. `input_scaling_factors.txt` is
+optional.
 
 ## 5. Initial conditions in coupling mode
 
-Both handled in `load_initial_conditions`:
+All handled in `load_initial_conditions`:
 1. In coupling mode SCIANTIX does not read `input_initial_conditions.txt`
-   (standalone only, `file_manager/InputReading.C`). The host seeds `variables[]`.
+   (standalone only, `file_manager/InputReading.C`). The host seeds `variables[]`,
+   reading the file by key. An unknown key is an error.
 2. The standalone one-time `Initialization()` (`file_manager/Initialization.C`),
-   skipped by the coupling entry, sets grain-boundary defaults absent from the
-   IC file (`variables[25]`=2e13, `[35]`=0.5, `[37]`=1.0) and converts U% → at/m³.
-   Without the grain-boundary defaults the intergranular model returns `nan` and
-   releases nothing.
+   skipped by the coupling entry, sets grain-boundary defaults (`variables[25]`=2e13
+   unless given, `[35]`=0.5, `[37]`=1.0), converts the U and Pu vectors from % of
+   heavy atoms to at/m³ and sets the heavy-metal and oxygen content. Without the
+   grain-boundary defaults the intergranular model returns `nan` and releases nothing.
+3. MOX (`iFuelMatrix = 2`): `Initial_composition_Pu` and `q` (Pu over heavy metal)
+   are read and initialised like in the standalone.
+
+### Starting from an irradiated state
+
+The state of a point is `variables[]` plus `diffusion_modes[]`. Two ways:
+- copy both arrays from a previous point (`pt.variables[:]`, `pt.diffusion_modes[:]`):
+  the run continues exactly (Baker case split at mid-history: same result to all
+  printed digits);
+- give the gas in the grain only (through the initial-conditions file, or by writing
+  `variables[]` and calling `project_diffusion_modes()`): the modes are those of a
+  flat profile in the grain, as in the standalone. This is an approximation: on the
+  same Baker split the final fission gas release is 0.163 against 0.132.
 
 ## 6. Validation against the SCIANTIX Baker gold
 
-Binding written against SCIANTIX 2.2.1. Build the library as in §1, then run:
+Build the library as in §1, then run (the reference values are read from the case's
+`output_gold.txt`, by column name):
 ```bash
-cd <sciantix>/regression/baker/test_Baker1977__1273K
+cd <sciantix>/validation/baker/test_Baker1977__1273K
 SCIANTIX_LIB=<sciantix>/build/libsciantix_tu.so \
   PYTHONPATH=<z3st>/z3st/coupling/sciantix python3 \
   <z3st>/z3st/coupling/sciantix/validate_baker.py
@@ -141,13 +174,16 @@ outputs match to about 1e-7 and burnup matches exactly.
 
 ## 7. Case in the suite
 
-`z3st/cases/regression/fg_test_2D` is the PWR rod run with `models.fission_gas.enabled`.
+`z3st/cases/regression/fg_test_2D` is the PWR rod run with `models.fission_gas.enabled`;
+`fg_test_fuel` is the fuel-only version.
 It needs `SCIANTIX_LIB` built as in §1. It carries a gold (`output/non-regression_gold.json`)
 and is in the local suite. There are no unit tests of `SciantixField`.
 
 ## Limits
 
-- Fresh fuel only: no diffusion-mode projection for a pre-irradiated restart.
+- `SciantixField` starts every point from the same initial-conditions file; a per-point
+  irradiated state has to be written into the points' arrays by the caller.
+- Thermochemistry (OpenCalphad) is not driven.
 - One SCIANTIX point per dof.
 - Effective burnup (the SCIANTIX high-burnup-structure input, Khvostov,
   temperature-gated) is computed inside the skipped `EffectiveBurnup()` and is not
