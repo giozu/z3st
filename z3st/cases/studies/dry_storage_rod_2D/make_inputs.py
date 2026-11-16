@@ -4,10 +4,10 @@
 """
 Inputs for studies/dry_storage_rod_2D: a spent fuel rod over 100 years of dry storage.
 
-    python3 make_inputs.py <uo2|mox> <release fraction> [ref|low]
+    python3 make_inputs.py <uo2|mox> <release fraction> [ref|low] [best|upper|none]
 
-Writes input.yaml and boundary_conditions.yaml. Every assumption of the case is
-in this file.
+Writes input.yaml, boundary_conditions.yaml and fuel.yaml. Every assumption of
+the case is in this file.
 
 What is imposed
 - Temperature: uniform, T(t) = max(100, 400 - 3 t[years]) °C on the clad outer
@@ -22,9 +22,15 @@ What is imposed
 - Free volume: 20 cm3 cold for the whole rod, split into the meshed pellet-clad
   gap (scaled from the modelled height to the rod length) and a plenum.
 - Outside the rod: 0.1 MPa.
+- Fuel lattice swelling from alpha damage (materials.fuel_swelling.
+  alpha_lattice_swelling): Raynaud-Einziger best estimate, upper limit, or none.
+  The dose follows the same helium table: dpa = He * 1750 displacements per alpha
+  decay / atoms per gram of oxide, uniform in the pellet. The 1750 is the value
+  quoted by Wiss et al., J. Nucl. Mater. 451 (2014) 198; atoms per gram are those
+  of fresh oxide (3 N_A / 270), which neglects the fission products (about 2 %).
+  The correlation is for UO2 and is used for MOX too.
 
-What is not in the case yet: clad creep, fuel lattice swelling, the axial load of
-the end caps, decay heat.
+What is not in the case yet: clad creep, the axial load of the end caps, decay heat.
 """
 import sys
 
@@ -43,6 +49,9 @@ RHO_FUEL = 10.4e3                                             # kg/m3
 V_FREE_COLD = 20.0e-6                                         # m3
 P_OUT = 0.1e6                                                 # Pa
 HOOP_PEAK = 61.0e6                                            # Pa, sets n0
+DISPLACEMENTS_PER_ALPHA = 1750.0
+ATOMS_PER_GRAM = 3.0 * N_A / 270.0                            # fresh oxide
+LATTICE = {"best": (3.528e-3, 8.492), "upper": (4.642e-3, 28.077)}   # A, B of da/a0 = A(1-exp(-B dpa))
 
 # --. history --..
 T_POINTS_Y = [0, 1, 5, 10, 20, 40, 60, 80, 100]
@@ -72,6 +81,7 @@ HE = {
 def main():
     fuel, release = sys.argv[1], float(sys.argv[2])
     source = sys.argv[3] if len(sys.argv) > 3 else "ref"
+    swelling = sys.argv[4] if len(sys.argv) > 4 else "best"
 
     t_points = [y * YEAR for y in T_POINTS_Y]
     times, _, _ = generate_power_history(t_points, [0.0] * len(t_points), n_steps=N_STEPS, filename=None)
@@ -88,7 +98,9 @@ def main():
     thickness, r_mid = R_CLAD_OUT - R_CLAD_IN, 0.5 * (R_CLAD_IN + R_CLAD_OUT)
     p_peak = HOOP_PEAK * thickness / r_mid + P_OUT
     n0 = p_peak * V_FREE_COLD / (R_GAS * T[0])
-    n_he = release * np.interp(years, HE_T, HE[(fuel, source)]) * m_fuel / N_A
+    he = np.interp(years, HE_T, HE[(fuel, source)])                               # atoms/g, all of it
+    n_he = release * he * m_fuel / N_A
+    dose = he * DISPLACEMENTS_PER_ALPHA / ATOMS_PER_GRAM                          # dpa
     moles = n0 + n_he
 
     solver = {"solver": "linear", "linear_solver": "direct_mumps", "rtol": 1.0e-8,
@@ -107,6 +119,7 @@ def main():
                 "gas_moles": [float(f"{x:.8e}") for x in moles],
                 "plenum_volume": float(f"{v_plenum:.6e}"),
                 "gap_volume": {"outer_surface": "inner_2", "inner_surface": "lateral_1",
+                               "clad_top_surface": "top_2", "fuel_top_surface": "top_1",
                                "axial_scale": float(scale)},
             },
         },
@@ -137,16 +150,31 @@ def main():
             ],
         },
     }
+    fuel_card = {
+        "name": "spent oxide fuel (elastic)",
+        "E": 200.0e9, "nu": 0.345,
+        "k": 3.0,              # irrelevant here: no heat source, uniform temperature
+        "cp": 280.0, "rho": RHO_FUEL, "alpha": 1.1e-5,
+        "T_ref": 293.15, "T_initial": 673.15,
+    }
+    if swelling != "none":
+        a_max, rate = LATTICE[swelling]
+        fuel_card.update({
+            "eigenstrain": "materials.fuel_swelling.alpha_lattice_swelling",
+            "alpha_dose": [float(f"{x:.6e}") for x in dose],
+            "lattice_swelling_max": a_max, "lattice_swelling_rate": rate,
+        })
     head = (f"# Written by make_inputs.py: fuel = {fuel}, release fraction = {release:g}, "
-            f"helium source = {source}. Do not edit by hand.\n")
-    for name, data in (("input.yaml", inp), ("boundary_conditions.yaml", bcs)):
+            f"helium source = {source}, lattice swelling = {swelling}. Do not edit by hand.\n")
+    for name, data in (("input.yaml", inp), ("boundary_conditions.yaml", bcs), ("fuel.yaml", fuel_card)):
         with open(name, "w") as f:
             f.write(head)
             yaml.safe_dump(data, f, sort_keys=False)
 
     print(f"{fuel}, f = {release:g}, {source}: {len(times)} steps to {years[-1]:.0f} y; "
           f"fuel {m_fuel:.0f} g, gap {v_gap_cold*1e6:.2f} cm3 + plenum {v_plenum*1e6:.2f} cm3; "
-          f"n0 = {n0:.4e} mol, helium added at 100 y = {n_he[-1]:.4e} mol")
+          f"n0 = {n0:.4e} mol, helium added at 100 y = {n_he[-1]:.4e} mol; "
+          f"swelling {swelling}, dose at 100 y = {dose[-1]:.3f} dpa")
 
 
 if __name__ == "__main__":

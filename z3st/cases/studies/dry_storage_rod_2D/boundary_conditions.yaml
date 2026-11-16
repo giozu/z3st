@@ -1,4 +1,4 @@
-# Written by make_inputs.py: fuel = uo2, release fraction = 1, helium source = ref. Do not edit by hand.
+# Written by make_inputs.py: fuel = uo2, release fraction = 1, helium source = ref, lattice swelling = best. Do not edit by hand.
 thermal:
   fuel:
   - type: Dirichlet

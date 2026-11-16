@@ -34,12 +34,21 @@ Input (``input.yaml``):
         gap_volume:                # optional
           outer_surface: inner_2
           inner_surface: lateral_1 # optional
+          clad_top_surface: top_2  # optional, axial growth of the clad
+          fuel_top_surface: top_1  # optional, axial growth of the fuel stack
           axial_scale: 366.0       # default 1
 
 Scope (v1): axisymmetric regime, bounding surfaces parallel to the axis. The
 enclosed volume is the integral of pi (r + u_r)^2 over the undeformed axial
-length: the radial displacement is taken in full, the axial stretch of the
-surface is neglected. A gap closed by contact contributes zero volume.
+length: the radial displacement is taken in full. A gap closed by contact
+contributes zero volume.
+
+Axial growth (optional, first order in the displacement): a longer clad adds
+A_in u_z to the free volume, with A_in the cross-section inside the clad and u_z
+the mean axial displacement of its top surface; a longer fuel stack removes the
+volume swept by its top surface, the integral of 2 pi r u_z. Both are scaled by
+``axial_scale``. This is how fuel swelling and differential thermal expansion
+change the plenum.
 """
 
 import dolfinx
@@ -68,7 +77,7 @@ class RodPressureModel:
         gap = cfg.get("gap_volume", None) or {}
         self._rp_scale = float(gap.get("axial_scale", 1.0))
         self._rp_ids = {}
-        for key in ("outer_surface", "inner_surface"):
+        for key in ("outer_surface", "inner_surface", "clad_top_surface", "fuel_top_surface"):
             name = gap.get(key)
             if name is not None:
                 if name not in self.label_map:
@@ -76,6 +85,9 @@ class RodPressureModel:
                 self._rp_ids[key] = self.label_map[name]
         if "inner_surface" in self._rp_ids and "outer_surface" not in self._rp_ids:
             raise ValueError("models.rod_pressure.gap_volume: 'inner_surface' needs 'outer_surface'.")
+        for key in ("clad_top_surface", "fuel_top_surface"):
+            if key in self._rp_ids and "outer_surface" not in self._rp_ids:
+                raise ValueError(f"models.rod_pressure.gap_volume: '{key}' needs 'outer_surface'.")
         if self._rp_V_plenum <= 0.0 and "outer_surface" not in self._rp_ids:
             raise ValueError("models.rod_pressure: give 'plenum_volume' and/or 'gap_volume'.")
         if self._rp_T_given is None and not self.on.get("thermal", False):
@@ -113,14 +125,25 @@ class RodPressureModel:
         r = ufl.SpatialCoordinate(self.mesh)[0]
         one = dolfinx.fem.Constant(self.mesh, PETSc.ScalarType(1.0))
         self._rp_u = dolfinx.fem.Function(self.V_m)
-        forms = {"volume": {}, "T": {}, "length": {}}
-        for key, tag in self._rp_ids.items():
+        forms = {"volume": {}, "T": {}, "length": {}, "axial": {}}
+        radial = {k: t for k, t in self._rp_ids.items() if k in ("outer_surface", "inner_surface")}
+        for key, tag in radial.items():
             forms["volume"][key] = dolfinx.fem.form(ufl.pi * (r + self._rp_u[0]) ** 2 * ds(tag))
         if self._rp_T_given is None:
             self._rp_T = dolfinx.fem.Function(self.V_t)
-            for key, tag in self._rp_ids.items():
+            for key, tag in radial.items():
                 forms["T"][key] = dolfinx.fem.form(self._rp_T * ds(tag))
                 forms["length"][key] = dolfinx.fem.form(one * ds(tag))
+        # axial growth: mean u_z of the clad top, volume swept by the fuel top
+        if "clad_top_surface" in self._rp_ids:
+            tag, tag_in = self._rp_ids["clad_top_surface"], self._rp_ids["outer_surface"]
+            forms["axial"]["clad_uz"] = dolfinx.fem.form(self._rp_u[1] * ds(tag))
+            forms["axial"]["clad_len"] = dolfinx.fem.form(one * ds(tag))
+            self._rp_A_in = (self._rp_assemble(dolfinx.fem.form(ufl.pi * r**2 * ds(tag_in)))
+                             / self._rp_assemble(dolfinx.fem.form(one * ds(tag_in))))
+        if "fuel_top_surface" in self._rp_ids:
+            tag = self._rp_ids["fuel_top_surface"]
+            forms["axial"]["fuel_swept"] = dolfinx.fem.form(2.0 * ufl.pi * r * self._rp_u[1] * ds(tag))
         self._rp_forms = forms
 
     # ------------------------------------------------------------------
@@ -138,7 +161,13 @@ class RodPressureModel:
             if "inner_surface" in forms["volume"]:
                 V_gap -= self._rp_assemble(forms["volume"]["inner_surface"])
         V_gap = max(V_gap, 0.0) * self._rp_scale
-        V_free = self._rp_V_plenum + V_gap
+        V_axial = 0.0
+        if "clad_uz" in forms["axial"]:
+            V_axial += self._rp_A_in * (self._rp_assemble(forms["axial"]["clad_uz"])
+                                        / self._rp_assemble(forms["axial"]["clad_len"]))
+        if "fuel_swept" in forms["axial"]:
+            V_axial -= self._rp_assemble(forms["axial"]["fuel_swept"])
+        V_free = self._rp_V_plenum + V_gap + V_axial * self._rp_scale
 
         # gas temperature
         if self._rp_T_given is not None:

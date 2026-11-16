@@ -26,6 +26,7 @@ models:
     plenum_volume: 2.0e-7      # (m3) free volume outside the mesh
     gap_volume:
       outer_surface: inner_radius   # the bore of the tube is the meshed gas space
+      clad_top_surface: top         # the tube shortens under hoop tension (Poisson)
       axial_scale: 1.0
     # no 'temperature': the gas takes the mean temperature of the bore surface
 

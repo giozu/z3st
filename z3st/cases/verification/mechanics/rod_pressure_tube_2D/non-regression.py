@@ -8,8 +8,9 @@ Open-ended tube closed on a fixed amount of ideal gas (models.rod_pressure).
 The gas fills the bore of the tube and a plenum of constant volume, so the
 pressure is not an input: it is the solution of
 
-    p = n R T / (V_plenum + pi (Ri + u)^2 Lz),
-    u = p Ri / E * ((Ro^2 + Ri^2) / (Ro^2 - Ri^2) + nu)      (Lamé, sigma_zz = 0)
+    p = n R T / (V_plenum + pi (Ri + u)^2 Lz + pi Ri^2 eps_z Lz),
+    u     = p Ri / E * ((Ro^2 + Ri^2) / (Ro^2 - Ri^2) + nu)  (Lamé, sigma_zz = 0)
+    eps_z = -2 nu p Ri^2 / (E (Ro^2 - Ri^2))                 (Poisson shortening)
 
 The tube is deliberately compliant, so the bore volume grows by several per
 cent and the pressure is well below the rigid-tube value n R T / V_0.
@@ -37,8 +38,11 @@ TOLERANCE = 1.0e-2
 compliance = Ri / E * ((Ro**2 + Ri**2) / (Ro**2 - Ri**2) + nu)   # u_r(Ri) per unit pressure
 
 
+axial = -2.0 * nu * Ri**2 / (E * (Ro**2 - Ri**2))                 # eps_z per unit pressure
+
+
 def volume(p):
-    return V_pl + np.pi * (Ri + compliance * p) ** 2 * Lz
+    return V_pl + np.pi * (Ri + compliance * p) ** 2 * Lz + np.pi * Ri**2 * axial * p * Lz
 
 
 p_rigid = n * R_GAS * T_gas / volume(0.0)

@@ -24,7 +24,9 @@ Signature::
 
 """
 
+import dolfinx
 import ufl
+from petsc4py import PETSc
 
 def solid_gas_densification(T, material, model=None, dim=3):
     """Combined solid + gaseous swelling and early-life densification.
@@ -64,3 +66,49 @@ def solid_gas_densification(T, material, model=None, dim=3):
     dv_dens = -d0 * (1.0 - ufl.exp(-bu / bu_d))
 
     return ((dv_solid + dv_gas + dv_dens) / 3.0) * I
+
+
+def alpha_lattice_swelling(T, material, model=None, dim=3):
+    """Lattice swelling of spent fuel from alpha self-irradiation damage.
+
+        Δa/a0 = A · (1 − exp(−B · dpa))
+        ε*    = (Δa/a0) · I
+
+    The lattice parameter grows with the displacement dose accumulated after
+    discharge and saturates. Defaults are the best-estimate correlation of
+    Raynaud and Einziger, A = 3.528e-3 and B = 8.492; their upper limit is
+    A = 4.642e-3 and B = 28.077 (as reported by Konarski et al., J. Nucl. Mater.
+    555 (2021) 153138, Eqs. 7 and 8). The correlation is for UO2.
+
+    Cards:
+
+    - ``alpha_dose``            dose in dpa: a scalar, or one value per time step
+                                (the history is supplied by the user, e.g. from
+                                the helium produced by alpha decay);
+    - ``lattice_swelling_max``  A (default 3.528e-3);
+    - ``lattice_swelling_rate`` B (default 8.492).
+
+    The dose is uniform in the material. It enters as a Constant that is reset
+    to the value of the current step whenever the mechanical forms are rebuilt,
+    i.e. once per time step.
+    """
+    I = ufl.Identity(dim)
+    dose = material.get("alpha_dose")
+    if dose is None or model is None:
+        return 0.0 * I
+
+    if isinstance(dose, (list, tuple)):
+        step = int(getattr(model, "current_step", 0))
+        value = float(dose[min(step, len(dose) - 1)])
+    else:
+        value = float(dose)
+
+    const = material.get("_alpha_dose_const")
+    if const is None:
+        const = dolfinx.fem.Constant(model.mesh, PETSc.ScalarType(value))
+        material["_alpha_dose_const"] = const
+    const.value = value
+
+    a_max = float(material.get("lattice_swelling_max", 3.528e-3))
+    rate = float(material.get("lattice_swelling_rate", 8.492))
+    return a_max * (1.0 - ufl.exp(-rate * const)) * I

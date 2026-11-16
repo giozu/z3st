@@ -1,10 +1,43 @@
+# Written by make_inputs.py: fuel = uo2, release fraction = 1, helium source = ref, lattice swelling = best. Do not edit by hand.
 name: spent oxide fuel (elastic)
-
-E: 200.0e9          # (Pa)
-nu: 0.345           # (-)
-k: 3.0              # (W/(m·K)) irrelevant here: no heat source, uniform temperature
-cp: 280.0           # (J/(kg·K))
-rho: 10400.0        # (kg/m³)
-alpha: 1.1e-5       # (1/K)
-T_ref: 293.15       # (K)
-T_initial: 673.15   # (K)
+E: 200000000000.0
+nu: 0.345
+k: 3.0
+cp: 280.0
+rho: 10400.0
+alpha: 1.1e-05
+T_ref: 293.15
+T_initial: 673.15
+eigenstrain: materials.fuel_swelling.alpha_lattice_swelling
+alpha_dose:
+- 0.0
+- 0.00805789
+- 0.01331885
+- 0.01802835
+- 0.02273784
+- 0.0329534
+- 0.04001484
+- 0.04707628
+- 0.05413772
+- 0.07044443
+- 0.08675113
+- 0.1172723
+- 0.1477934
+- 0.1758299
+- 0.2038665
+- 0.2298107
+- 0.255755
+- 0.2791689
+- 0.3025828
+- 0.3259967
+- 0.3494106
+- 0.3702027
+- 0.3909947
+- 0.4117867
+- 0.4325787
+- 0.4514746
+- 0.4703705
+- 0.4892664
+- 0.5081623
+lattice_swelling_max: 0.003528
+lattice_swelling_rate: 8.492

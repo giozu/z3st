@@ -1,0 +1,11 @@
+name: lattice-swelling-test
+
+E: 200.0e9    # (Pa)
+nu: 0.3       # (-)
+rho: 10400.0  # (kg/m³)
+
+# Lattice swelling from alpha self-irradiation: Δa/a0 = A (1 - exp(-B dpa))
+eigenstrain: materials.fuel_swelling.alpha_lattice_swelling
+alpha_dose: [0.0, 0.05, 0.2]     # (dpa) one value per time step
+lattice_swelling_max: 3.528e-3   # A
+lattice_swelling_rate: 8.492     # B

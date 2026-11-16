@@ -1,4 +1,4 @@
-# Written by make_inputs.py: fuel = uo2, release fraction = 1, helium source = ref. Do not edit by hand.
+# Written by make_inputs.py: fuel = uo2, release fraction = 1, helium source = ref, lattice swelling = best. Do not edit by hand.
 mesh_path: mesh.msh
 geometry_path: geometry.yaml
 boundary_conditions_path: boundary_conditions.yaml
@@ -48,6 +48,8 @@ models:
     gap_volume:
       outer_surface: inner_2
       inner_surface: lateral_1
+      clad_top_surface: top_2
+      fuel_top_surface: top_1
       axial_scale: 366.0
 mechanical:
   solver: linear
