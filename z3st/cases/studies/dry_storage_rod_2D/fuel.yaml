@@ -1,4 +1,4 @@
-# Written by make_inputs.py: fuel = uo2, release fraction = 1, helium source = ref, lattice swelling = best. Do not edit by hand.
+# Written by make_inputs.py: fuel = uo2, release fraction = 1, helium source = ref, lattice swelling = best, clad creep = none. Do not edit by hand.
 name: spent oxide fuel (elastic)
 E: 200000000000.0
 nu: 0.345

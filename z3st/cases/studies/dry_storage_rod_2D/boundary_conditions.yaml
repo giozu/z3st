@@ -1,4 +1,4 @@
-# Written by make_inputs.py: fuel = uo2, release fraction = 1, helium source = ref, lattice swelling = best. Do not edit by hand.
+# Written by make_inputs.py: fuel = uo2, release fraction = 1, helium source = ref, lattice swelling = best, clad creep = none. Do not edit by hand.
 thermal:
   fuel:
   - type: Dirichlet
@@ -55,6 +55,10 @@ mechanical:
   - type: Neumann
     region: inner_2
     traction: rod_pressure
+  - type: Neumann
+    region: top_2
+    traction: rod_pressure
+    scale: -3.4326241134751765
   - type: Neumann
     region: outer_2
     traction: -100000.0

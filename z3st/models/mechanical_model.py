@@ -239,6 +239,7 @@ class MechanicalModel:
             "const": traction_const, # --> in the loop
             "raw": raw_value,        # --> list
             "rod_pressure": gas_loaded,
+            "rod_pressure_scale": float(bc_info.get("scale", 1.0)) if gas_loaded else 1.0,
         })
 
         print(f"  [INFO] Neumann mechanical BC on '{mat_type}' → {region_name}: {initial_val} Pa (list loaded)")
@@ -895,8 +896,11 @@ class MechanicalModel:
                     if self.creep_active(material):
                         # Condensed implicit creep stress (creep_model.py). The
                         # eigenstrain ε* is inside σ(u) — no separate eigenstress.
-                        sigma = self.creep_stress(u_new, material, T_current, self.dt)
+                        # The linearised part of the creep return acts at the
+                        # cell midpoint: one-point rule (see creep_stress_parts).
+                        sigma, sigma_corr = self.creep_stress_parts(u_new, material, T_current)
                         F_m += w * ufl.inner(sigma, self.epsilon(v_m)) * dx
+                        F_m -= w * ufl.inner(sigma_corr, self.epsilon(v_m)) * self.creep_dx(dx)
                         F_m -= w * ufl.dot(body_force, v_m) * dx
                     elif mode == "hyperelastic":
                         F_m += self.hyperelastic_residual(u_new, v_m, material, dx, w)

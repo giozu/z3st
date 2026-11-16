@@ -1,10 +1,10 @@
-name: zircaloy-4 (elastic)
-
-E: 99.3e9         # (Pa)
-nu: 0.37          # (-)
-k: 17.0           # (W/m·K)
-alpha: 7.5e-6     # (1/K)
-cp: 350           # (J/kg·K)
-rho: 6500         # (kg/m³)
-T_ref: 293.15     # (K)
-T_initial: 673.15 # (K)
+# Written by make_inputs.py: fuel = uo2, release fraction = 1, helium source = ref, lattice swelling = best, clad creep = none. Do not edit by hand.
+name: zircaloy-4
+E: 99300000000.0
+nu: 0.37
+k: 17.0
+alpha: 7.5e-06
+cp: 350.0
+rho: 6500.0
+T_ref: 293.15
+T_initial: 673.15

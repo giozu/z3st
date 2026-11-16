@@ -368,6 +368,13 @@ class Spine(
                     )
                 print(f"  → creep: Norton, A0 = {mat['creep_A0']:.3e} Pa^-n/s, "
                       f"n = {mat['creep_n']:.2f}, Q = {mat['creep_Q']:.3e} J/mol")
+                if "creep_time_exponent" in mat:
+                    mat["creep_time_exponent"] = float(mat["creep_time_exponent"])
+                    if mat["creep_time_exponent"] <= -1.0:
+                        raise ValueError(
+                            f"Material '{name}': 'creep_time_exponent' must be > -1.")
+                    mat["_creep_time"] = 0.0   # (s) time elapsed, advanced per converged step
+                    print(f"  → time hardening: rate ∝ t^{mat['creep_time_exponent']:g}")
 
             # Without T_ref the thermal eigenstrain alpha*(T - T_ref) is dropped
             # silently (MechanicalModel.eigenstrain), and the initial
@@ -942,7 +949,7 @@ class Spine(
         "porosity", "porosity_n",
     )  # dolfinx Functions
     _SNAPSHOT_DICTS = ("eps_cr", "_dgamma0")
-    _SNAPSHOT_MATERIAL_KEYS = ("E", "nu", "bulk_modulus", "_lhr_max")
+    _SNAPSHOT_MATERIAL_KEYS = ("E", "nu", "bulk_modulus", "_lhr_max", "_creep_time")
     _SNAPSHOT_MATERIAL_CONSTANTS = ("lmbda", "G")
 
     def snapshot_state(self):

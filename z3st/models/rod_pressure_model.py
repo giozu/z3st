@@ -22,7 +22,9 @@ The pressure of a closed gas volume is computed instead of imposed:
 The pressure is applied on every Neumann boundary condition declared with
 ``traction: rod_pressure`` and is updated at each staggered iteration from the
 current displacement, so pressure and deformation are consistent at
-convergence.
+convergence. An optional ``scale`` on such a condition multiplies the pressure:
+the axial load of the end caps on the top of an open-ended clad is the tensile
+traction p Ri^2 / (Ro^2 - Ri^2), i.e. ``scale: -Ri^2 / (Ro^2 - Ri^2)``.
 
 Input (``input.yaml``):
 
@@ -191,7 +193,8 @@ class RodPressureModel:
         for bc_list in self.traction.values():
             for bc in bc_list:
                 if bc.get("rod_pressure"):
-                    bc["const"].value = np.array(-p, dtype=dolfinx.default_scalar_type)
+                    bc["const"].value = np.array(-p * bc.get("rod_pressure_scale", 1.0),
+                                                 dtype=dolfinx.default_scalar_type)
 
         print(f"  [rod pressure] n = {n:.4e} mol, T = {T_gas:.1f} K, "
               f"V_free = {V_free:.4e} m3 → p = {p:.4e} Pa")
