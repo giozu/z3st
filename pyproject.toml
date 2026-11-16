@@ -42,6 +42,7 @@ Homepage = "https://github.com/giozu/z3st"
 # ~40 of structured arrays. The library itself is pandas-free.
 post = [
     "pandas",
+    "meshio",   # plots.py of three suite cases (two teaching cases, spherical_shell)
 ]
 
 # Optional dependencies for docs

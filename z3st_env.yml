@@ -23,6 +23,7 @@ dependencies:
 - h5py      # utils_extract_xdmf.py reads the XDMF HDF5 sidecar: required, not optional
 - matplotlib
 - pyvista>=0.42
+- meshio    # plots.py of three suite cases (two teaching cases, spherical_shell) read the mesh with it
 - shapely   # utils/geo_files/pellet_fragmented.py imports it at module level
 
   # --. Gmsh --..
