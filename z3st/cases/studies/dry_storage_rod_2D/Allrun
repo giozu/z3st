@@ -1,25 +1,29 @@
 #!/bin/bash
 # Runs the six cases (two fuels, three release fractions of the decay helium) and
 # keeps one history per case in results/.
-#   ./Allrun [ref|low] [best|upper|none] [none|asreceived|irradiated]
-# helium source (default ref), fuel lattice swelling correlation (default best) and
-# clad creep parameter set (default none; a creep matrix takes some minutes).
+#   ./Allrun [ref|low] [best|upper|none] [none|asreceived|irradiated] [placeholder|computed]
+# helium source (default ref), fuel lattice swelling correlation (default best), clad
+# creep parameter set (default none; a creep matrix takes some minutes) and start of
+# storage (default placeholder; computed needs irradiation/Allrun first).
 cd "${0%/*}" || exit 1
 set -e
 
 SOURCE="${1:-ref}"
 SWELLING="${2:-best}"
 CREEP="${3:-none}"
+START="${4:-placeholder}"
+TAG="${SOURCE}_${SWELLING}_${CREEP}"
+[ "$START" = "placeholder" ] || TAG="${TAG}_${START}"
 export OMP_NUM_THREADS=1
 mkdir -p results output
-gmsh mesh.geo -2 > log_mesh.md
 
 for fuel in uo2 mox; do
     for f in 0 0.2 1; do
-        python3 make_inputs.py "$fuel" "$f" "$SOURCE" "$SWELLING" "$CREEP"
+        python3 make_inputs.py "$fuel" "$f" "$SOURCE" "$SWELLING" "$CREEP" 100 "$START"
+        gmsh mesh.geo -2 $(cat mesh_args.txt) > log_mesh.md
         Z3ST_PLAIN_LOG=1 python3 -m z3st > log_z3st.md
-        cp output/history.csv "results/${fuel}_f${f}_${SOURCE}_${SWELLING}_${CREEP}.csv"
+        cp output/history.csv "results/${fuel}_f${f}_${TAG}.csv"
     done
 done
 
-python3 plots.py "$SOURCE" "$SWELLING" "$CREEP"
+python3 plots.py "$SOURCE" "$SWELLING" "$CREEP" "$START"

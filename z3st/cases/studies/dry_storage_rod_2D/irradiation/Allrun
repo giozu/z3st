@@ -1,0 +1,24 @@
+#!/bin/bash
+# Irradiation stage: runs the rod slice to the discharge burnup for both fuels and
+# leaves the discharge state in ../discharge_<fuel>.yaml for the storage stage.
+#   ./Allrun [uo2|mox ...]     (default: both; about a quarter of an hour each)
+# Needs SCIANTIX_LIB, see z3st/coupling/sciantix/README.md.
+cd "${0%/*}" || exit 1
+set -e
+
+if [ -z "${SCIANTIX_LIB:-}" ] || [ ! -f "$SCIANTIX_LIB" ]; then
+  echo "[Allrun] ERROR: SCIANTIX_LIB is not set to an existing library." >&2
+  exit 1
+fi
+export OMP_NUM_THREADS=1
+mkdir -p output
+gmsh mesh.geo -2 > log_mesh.md
+
+for fuel in "${@:-uo2 mox}"; do
+    for one in $fuel; do
+        python3 make_inputs.py "$one"
+        Z3ST_PLAIN_LOG=1 python3 -m z3st > log_z3st.md
+        cp output/history.csv "../results/irradiation_${one}.csv"
+        cp output/discharge.yaml "../discharge_${one}.yaml"
+    done
+done

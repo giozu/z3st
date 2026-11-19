@@ -1,0 +1,87 @@
+# Written by make_inputs.py: fuel = mox. Do not edit by hand.
+mesh_path: mesh.msh
+geometry_path: geometry.yaml
+boundary_conditions_path: boundary_conditions.yaml
+materials:
+  fuel: fuel.yaml
+  clad: clad.yaml
+regime: axisymmetric
+solver_settings:
+  max_iters: 100
+  relax_T: 0.9
+  relax_u: 0.3
+  relax_adaptive: true
+  relax_aitken: true
+  relax_growth: 1.1
+  relax_shrink: 0.6
+  relax_min: 0.03
+  relax_max: 0.9
+models:
+  thermal: true
+  mechanical: true
+  fission_gas:
+    enabled: true
+    initial_conditions: input_initial_conditions.txt
+    energy_per_fission: 3.2e-11
+  gap_conductance:
+    type: Gas
+    value: 15.8
+    relax: 0.5
+    contact_coupling:
+      enabled: true
+      meyer_hardness: 965000000.0
+      gas_thickness: 4.0e-06
+  contact:
+    surface_a: lateral_1
+    surface_b: inner_2
+    penalty_stiffness: 50000000000000.0
+    initial_gap: 8.0e-05
+  rod_pressure:
+    gas_moles: 0.0179970851
+    plenum_volume: 9.934063e-06
+    gap_volume:
+      outer_surface: inner_2
+      inner_surface: lateral_1
+      clad_top_surface: top_2
+      fuel_top_surface: top_1
+      axial_scale: 365.8
+mechanical:
+  solver: linear
+  linear_solver: direct_mumps
+  convergence: rel_norm
+  order: 2
+  rtol: 0.0001
+  stag_tol: 0.0001
+thermal:
+  solver: linear
+  linear_solver: direct_mumps
+  convergence: rel_norm
+  rtol: 1.0e-05
+  stag_tol: 1.0e-05
+  analysis: stationary
+lhr:
+- 0.0
+- 26835.9
+- 26835.9
+- 26835.9
+- 24525.1
+- 24525.1
+time:
+- 0.0
+- 1728000.0
+- 17280000.0
+- 41385600.0
+- 41472000.0
+- 64607050.0
+n_steps:
+- 10
+- 10
+- 23
+- 2
+- 22
+time_adaptivity:
+  enabled: true
+  dt_min: 10000.0
+  max_cuts: 8
+output:
+  format: xdmf

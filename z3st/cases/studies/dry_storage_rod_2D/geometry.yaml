@@ -1,12 +1,11 @@
+# Written by make_inputs.py: fuel = uo2, release fraction = 1, helium source = ref, lattice swelling = best, clad creep = none, start = placeholder. Do not edit by hand.
 name: spent_fuel_rod_segment
 geometry_type: cyl-cyl
-
-inner_radius_1: 0.0       # (m)
-outer_radius_1: 0.004096  # (m)
-inner_radius_2: 0.00418   # (m)
-outer_radius_2: 0.00475   # (m)
-Lz: 0.010                 # (m)
-
+inner_radius_1: 0.0
+outer_radius_1: 0.0041
+inner_radius_2: 0.00418
+outer_radius_2: 0.00475
+Lz: 0.01
 labels:
   bottom_1: 1
   bottom_2: 2

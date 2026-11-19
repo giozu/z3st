@@ -1,0 +1,20 @@
+# Written by make_inputs.py: fuel = mox. Do not edit by hand.
+name: oxide fuel
+fissile: true
+radial_profile: materials.fuel_profiles.rim_peaking
+radial_peak_amplitude: 2.0
+radial_peak_exponent: 8.0
+E: 200000000000.0
+nu: 0.345
+cracking: isotropic
+k: materials.fuel_thermal.k
+cp: 280.0
+rho: 10299.57
+heavy_metal_fraction: 0.8815
+alpha: 1.1e-05
+eigenstrain: materials.sciantix_swelling.with_solid_densification
+swelling_rate: 0.0007
+densification_dv: 0.0023
+densification_bu: 1.0
+T_ref: 293.15
+T_initial: 582.15

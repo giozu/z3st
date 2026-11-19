@@ -15,25 +15,56 @@ Fuel lattice swelling from alpha damage; clad elastic or with out-of-pile creep.
 ./Allrun ref none       # no lattice swelling
 ./Allrun ref best irradiated   # clad creep, parameter set for irradiated cladding
 ./Allrun ref best asreceived   # clad creep, parameter set for as-received cladding
+
+irradiation/Allrun                      # irradiation stage, both fuels (needs SCIANTIX_LIB)
+./Allrun ref best irradiated computed   # storage from the computed state at discharge
 ```
 
-Six runs each (UO2 at 55 GWd/tHM and MOX at 40 GWd/tHM; 0, 20 and 100 % of the
+Six runs each (UO2 and MOX; 0, 20 and 100 % of the
 decay helium released to the free volume), a few seconds per run without creep
 and minutes with it. Histories go to
 `results/<fuel>_f<fraction>_<source>_<swelling>_<creep>.csv`, the figure to
 `results/hoop_stress_<source>_<swelling>_<creep>.png`.
 
-`make_inputs.py` writes `input.yaml`, `boundary_conditions.yaml`, `fuel.yaml` and
-`clad.yaml`
-for one case and holds every assumption.
+`make_inputs.py` writes the input files for one case and, with `rod.py` (the rod
+shared by the two stages), holds every assumption.
+
+## Rod
+
+The idealised 17x17 PWR rod of FUMEX-II case 27(2c): IAEA-TECDOC-1687,
+"Improvement of computer codes used for fuel behaviour simulation (FUMEX-II)"
+(2012), Table 14.
+
+| | |
+|---|---|
+| pellet diameter, dishes | 8.2 mm, 1.26 % of the pellet volume |
+| fuel density | 95 % of theoretical (10.431 g/cm3) |
+| clad outer / inner diameter | 9.50 / 8.36 mm, Zircaloy-4 |
+| fuel stack length | 3658 mm |
+| plenum free volume | 7.5 cm3 |
+| fill gas | helium, 25 bar at 20 °C |
+| coolant | 15.5 MPa, 291 to 327 °C |
+| irradiation | cycle 1: 469 days to 26.25 MWd/kgU; cycle 2: 478 days to 50.70 MWd/kgU |
+
+The free volume as fabricated is 17.5 cm3 cold: plenum 7.5, gap 7.6, dishes 2.4.
+
+Where the case departs from the report:
+- Enrichment 4.5 % and 10 um grains. The report has 8 % and 50 um (mean linear
+  intercept), meant for an advanced fuel taken to 100 MWd/kgU.
+- Discharge at the end of cycle 2 (the report has five cycles).
+- The helium table of the UO2 rod is for 55 MWd/kgHM and is used unchanged at
+  50.7: a slight overestimate.
+- MOX is the same rod with another fuel, discharged at 40 MWd/kgHM. The report
+  has UO2 only.
 
 ## Model
 
-- Axisymmetric slice of pellet and clad, 1 cm high, scaled to a 3.66 m rod for
-  the gas volume.
+- Axisymmetric slice of pellet and clad, 1 cm high, scaled to the fuel stack
+  length for the gas volume. The dishes are not meshed: their volume is part
+  of the plenum.
 - Temperature: uniform, 400 °C at the start, −3 °C per year, floor at 100 °C.
 - Gas pressure: `models.rod_pressure`, ideal gas on plenum + pellet-clad gap, the
-  gap volume taken on the deformed mesh. Free volume 20 cm3 cold.
+  gap volume taken on the deformed mesh. Free volume 17.5 cm3 cold.
 - Gas amount: an initial amount plus the released fraction of the decay helium.
   The initial amount is set to give 61 MPa of hoop stress (thin-wall formula) at
   the 400 °C peak, the value of the ENIGMA dry storage example (Rossiter, Nucl.
@@ -54,26 +85,28 @@ for one case and holds every assumption.
 
 ## Result without creep (reference helium source)
 
+This section and the next one are for the placeholder start.
+
 Clad hoop stress, average over the wall (MPa): maximum over 100 years, with the
-year it is reached, for the three swelling options. All cases start at 58.4 MPa.
+year it is reached, for the three swelling options. All cases start at 58.6 MPa.
 
 | | no swelling | best estimate | upper limit |
 |---|---|---|---|
-| UO2, 0 % of decay He released | 58.4 (0 y) | 59.3 (2 y) | 63.9 (8 y) |
-| UO2, 20 % | 58.4 (0 y) | 59.6 (5 y) | 64.3 (8 y) |
-| UO2, 100 % | 58.7 (1 y) | 61.2 (15 y) | 66.1 (10 y) |
-| MOX, 0 % | 58.4 (0 y) | 62.6 (5 y) | 66.8 (2 y) |
-| MOX, 20 % | 58.6 (1 y) | 64.1 (8 y) | 67.6 (3 y) |
-| MOX, 100 % | 71.4 (40 y) | 79.5 (40 y) | 82.5 (40 y) |
+| UO2, 0 % of decay He released | 58.6 (0 y) | 59.8 (4 y) | 65.3 (8 y) |
+| UO2, 20 % | 58.6 (0 y) | 60.1 (5 y) | 65.8 (8 y) |
+| UO2, 100 % | 59.0 (2 y) | 62.3 (15 y) | 68.0 (10 y) |
+| MOX, 0 % | 58.6 (0 y) | 63.8 (5 y) | 68.6 (2 y) |
+| MOX, 20 % | 58.8 (1 y) | 65.5 (8 y) | 69.6 (3 y) |
+| MOX, 100 % | 74.8 (50 y) | 84.6 (50 y) | 88.3 (45 y) |
 
-At 100 years the free volume is 20.0 cm3 without swelling, 18.0 cm3 with the
-best estimate (10 % less) and 17.3 cm3 with the upper limit (13 % less). The gap
-stays open (70 um at 100 years with the best estimate).
+At 100 years the free volume is 17.5 cm3 without swelling, 15.5 cm3 with the
+best estimate (11 % less) and 14.9 cm3 with the upper limit (15 % less). The gap
+stays open (66 um at 100 years with the best estimate).
 
 Without swelling, cooling wins over helium in every case but MOX with full
 release. Swelling raises the maximum stress: with the best estimate by 1 to 3 MPa
-for UO2 and 4 to 8 MPa for MOX, with the upper limit by 6 to 7 MPa for UO2 and 9
-to 11 MPa for MOX. No case reaches 90 MPa; the highest is 82.5 MPa.
+for UO2 and 5 to 10 MPa for MOX, with the upper limit by 7 to 9 MPa for UO2 and 10
+to 14 MPa for MOX. No case reaches 90 MPa; the highest is 88.3 MPa.
 
 ## Result with creep (reference helium source, best-estimate swelling)
 
@@ -81,15 +114,15 @@ Irradiated set, fast fluence 9e21 n/cm2:
 
 | | max hoop stress (MPa) | hoop creep strain at 1 y / 100 y (%) |
 |---|---|---|
-| UO2, 0 % | 58.4 (0 y) | 0.09 / 0.23 |
-| UO2, 20 % | 58.4 (0 y) | 0.09 / 0.24 |
-| UO2, 100 % | 58.5 (1 y) | 0.09 / 0.25 |
-| MOX, 0 % | 60.3 (2 y) | 0.09 / 0.26 |
-| MOX, 20 % | 61.1 (2 y) | 0.09 / 0.27 |
-| MOX, 100 % | 73.4 (40 y) | 0.10 / 0.33 |
+| UO2, 0 % | 58.6 (0 y) | 0.09 / 0.24 |
+| UO2, 20 % | 58.6 (0 y) | 0.09 / 0.24 |
+| UO2, 100 % | 58.8 (1 y) | 0.09 / 0.25 |
+| MOX, 0 % | 60.9 (2 y) | 0.10 / 0.26 |
+| MOX, 20 % | 61.7 (3 y) | 0.10 / 0.28 |
+| MOX, 100 % | 76.8 (48 y) | 0.10 / 0.34 |
 
 The clad creeps outwards, the free volume grows and the pressure falls: the
-maximum stress is 1 to 6 MPa lower than with the elastic clad. The strain levels
+maximum stress is 1 to 8 MPa lower than with the elastic clad. The strain levels
 off after about 20 years, as the rod cools. For comparison, the ENIGMA example
 cited above reports 0.32 % for a UO2 rod.
 
@@ -97,14 +130,14 @@ As-received set, about 25 times faster at these stresses:
 
 | | max hoop stress (MPa) | hoop stress at 100 y (MPa) | hoop creep strain at 1 y / 100 y (%) |
 |---|---|---|---|
-| UO2, 0 % | 58.4 (0 y) | 18.6 | 1.61 / 3.23 |
-| UO2, 20 % | 58.4 (0 y) | 19.4 | 1.61 / 3.24 |
-| UO2, 100 % | 58.4 (0 y) | 22.8 | 1.62 / 3.30 |
-| MOX, 0 % | 58.4 (0 y) | 18.3 | 1.64 / 3.32 |
-| MOX, 20 % | 58.4 (0 y) | 21.9 | 1.65 / 3.39 |
-| MOX, 100 % | 58.4 (0 y) | 35.2 | 1.68 / 3.66 |
+| UO2, 0 % | 58.6 (0 y) | 18.0 | 1.56 / 3.09 |
+| UO2, 20 % | 58.6 (0 y) | 18.9 | 1.57 / 3.11 |
+| UO2, 100 % | 58.6 (0 y) | 22.5 | 1.57 / 3.17 |
+| MOX, 0 % | 58.6 (0 y) | 17.7 | 1.60 / 3.19 |
+| MOX, 20 % | 58.6 (0 y) | 21.5 | 1.61 / 3.26 |
+| MOX, 100 % | 58.6 (0 y) | 35.9 | 1.64 / 3.55 |
 
-The free volume grows from 19.5 to 33-35 cm3 and the hoop stress only falls,
+The free volume grows from 17.1 to 30-32 cm3 and the hoop stress only falls,
 whatever the helium release. These strains are far beyond the fitted range of
 the law (16000 h), so this set is a bound, not a prediction.
 
@@ -112,7 +145,64 @@ Which set applies is open: the irradiated one was fitted at hoop stresses of
 121 MPa and above, and below that its authors use the as-received one. This rod
 is at about 60 MPa.
 
+## Storage from a computed state at discharge (first version)
+
+`irradiation/` runs the same rod slice through cycles 1 and 2 of the report (one
+power level per cycle, 26.8 then 24.5 kW/m, the cycle-average rating), with
+fission gas behaviour from SCIANTIX, pellet-clad contact, clad creep and a rod
+pressure computed from the helium fill. State at discharge
+(`discharge_<fuel>.yaml`):
+
+| | UO2, 50.7 MWd/kgU | MOX, 40 MWd/kgHM |
+|---|---|---|
+| peak fuel temperature (K) | 1336 | 1336 |
+| fission gas release (%) | 5.7 | 7.0 |
+| fission gas released (mol; helium fill 0.0180) | 0.0061 | 0.0055 |
+| fuel swelling, volume (%) | 4.4 | 3.5 |
+| clad creep hoop strain (%) | -0.35 | -0.60 |
+| gap closes at (MWd/kgHM) | 28 | 27 |
+| cold gap at discharge (um; 80 as fabricated) | 5 | 7 |
+| cold free volume at discharge (cm3; 17.5 as fabricated) | 7.5 | 8.3 |
+| cold rod pressure at discharge (MPa; 2.5 as fabricated) | 7.8 | 6.9 |
+
+The storage stage then starts after 5 years in the pool, with pellet-clad contact
+on. Reference helium source, best-estimate lattice swelling, hoop stress as wall
+average:
+
+| | UO2, 0 / 20 / 100 % of decay He released | MOX, 0 / 20 / 100 % |
+|---|---|---|
+| rod pressure at 400 °C (MPa) | 20.6 / 20.7 / 21.1 | 19.7 / 20.2 / 22.1 |
+| elastic clad: hoop stress at the start (MPa) | 150 / 150 / 154 | 252 / 252 / 255 |
+| elastic clad: maximum (MPa) | 257 / 257 / 261 | 277 / 279 / 285 |
+| irradiated creep set: hoop stress after 1 y (MPa) | 101 / 101 / 103 | 101 / 102 / 107 |
+| irradiated creep set: hoop stress at 100 y (MPa) | 48 / 50 / 59 | 44 / 53 / 85 |
+| irradiated creep set: creep strain at 100 y (%) | 1.26 / 1.28 / 1.34 | 1.26 / 1.33 / 1.59 |
+
+What these numbers say and do not say:
+- The gas alone gives 150 MPa in UO2, more than twice the placeholder (59 MPa). The
+  gas amount is the same (0.024 against 0.025 mol): the difference is the free
+  volume, which falls from 17.5 to 7.5 cm3 during irradiation. Fuel swelling
+  closes the gap (7.6 cm3 as fabricated) and the longer fuel stack takes 2.3 (MOX)
+  to 2.9 cm3 (UO2) of plenum.
+- That loss is overestimated: clad irradiation growth, which lengthens the plenum,
+  is not modelled, and all the fuel swelling is taken as outward and axial growth
+  (none goes into the dishes).
+- With an elastic clad the fuel pushes on the clad: by thermal expansion at the
+  start (MOX) and by lattice swelling later. The fuel is elastic and uncracked
+  here, so these stresses (up to 285 MPa) are an upper bound of a pellet-clad
+  interaction that creep removes: with the irradiated creep set the gap opens in
+  the first days and stays open (51 to 70 um at 100 y).
+- With creep the hoop stress falls below 90 MPa after about 4 years, except MOX
+  with full helium release, which stays near 90 MPa. The creep strain passes 1 %
+  in every case.
+- The fission gas release is not compared with the results of the FUMEX-II
+  exercise: enrichment and grain size differ from the specification.
+
 ## Limits
+
+- Computed start: one slice stands for the rod (no axial profile), the power
+  history is one level per cycle, the fuel has UO2 properties also for MOX, the pool years
+  are not simulated, the helium table is extended beyond 100 y with its last slope.
 
 - Creep: time hardening is exact only at constant stress and temperature. The
   fit covers 350-420 °C, 55-225 MPa and 16000 h; the case leaves it in time and
@@ -120,10 +210,11 @@ is at about 60 MPa.
 - `hoop_inner_MPa` is the cell value in the cells along the inner surface. With
   creep the stress is meaningful as a cell value only: the creep strain is one
   value per cell.
-- The initial gas amount is the same for UO2 and MOX and is not computed.
+- Placeholder start: the initial gas amount is the same for UO2 and MOX and is
+  not computed.
 - The axial effect of the outside pressure on the end caps is neglected.
-- The helium tables come from generic pin-cell inventories, not from a
-  referenced benchmark.
+- The helium tables come from generic pin-cell inventories (4.5 % UO2 at 55 and
+  8 % Pu MOX at 40 MWd/kgHM), not from the irradiation of this rod.
 - The swelling correlation is for UO2 and is applied to MOX unchanged; the dose
   is uniform in the pellet.
 - The two fuels differ only in the helium source and, through it, in the dose.

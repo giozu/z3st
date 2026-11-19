@@ -8,9 +8,11 @@
 
 SetFactory("OpenCASCADE");
 
-r_1_o = 0.004096;    // pellet outer radius (m)
-r_2_i = 0.00418;    // clad inner radius (m)
-r_2_o = 0.00475;    // clad outer radius (m)
+// The radii can be set from the command line (gmsh -setnumber, see mesh_args.txt).
+
+DefineConstant[ r_1_o = 0.0041 ];   // pellet outer radius (m)
+DefineConstant[ r_2_i = 0.00418 ];    // clad inner radius (m)
+DefineConstant[ r_2_o = 0.00475 ];    // clad outer radius (m)
 h1    = 0.010;      // axial segment height (m)
 h2    = 0.010;      // axial segment height (m)
 

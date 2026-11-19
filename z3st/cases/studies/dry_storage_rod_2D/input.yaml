@@ -1,4 +1,4 @@
-# Written by make_inputs.py: fuel = uo2, release fraction = 1, helium source = ref, lattice swelling = best, clad creep = none. Do not edit by hand.
+# Written by make_inputs.py: fuel = uo2, release fraction = 1, helium source = ref, lattice swelling = best, clad creep = none, start = placeholder. Do not edit by hand.
 mesh_path: mesh.msh
 geometry_path: geometry.yaml
 boundary_conditions_path: boundary_conditions.yaml
@@ -15,42 +15,42 @@ models:
   mechanical: true
   rod_pressure:
     gas_moles:
-    - 0.0281843932
-    - 0.0282870351
-    - 0.0283540496
-    - 0.0284140395
-    - 0.0284740294
-    - 0.0286041559
-    - 0.028694105
-    - 0.0287840542
-    - 0.0288740033
-    - 0.0290817192
-    - 0.0292894351
-    - 0.0296782153
-    - 0.0300669955
-    - 0.030424127
-    - 0.0307812584
-    - 0.0311117382
-    - 0.0314422181
-    - 0.0317404661
-    - 0.0320387142
-    - 0.0323369622
-    - 0.0326352103
-    - 0.0329000606
-    - 0.0331649108
-    - 0.0334297611
-    - 0.0336946114
-    - 0.0339353086
-    - 0.0341760059
-    - 0.0344167031
-    - 0.0346574004
-    plenum_volume: 1.200662e-05
+    - 0.0247266305
+    - 0.0248284242
+    - 0.0248948849
+    - 0.0249543791
+    - 0.0250138732
+    - 0.0251429243
+    - 0.0252321301
+    - 0.025321336
+    - 0.0254105418
+    - 0.0256165412
+    - 0.0258225406
+    - 0.026208108
+    - 0.0265936754
+    - 0.0269478555
+    - 0.0273020357
+    - 0.0276297845
+    - 0.0279575333
+    - 0.0282533167
+    - 0.0285491001
+    - 0.0288448835
+    - 0.0291406669
+    - 0.0294033285
+    - 0.0296659901
+    - 0.0299286517
+    - 0.0301913133
+    - 0.0304300214
+    - 0.0306687296
+    - 0.0309074378
+    - 0.031146146
+    plenum_volume: 9.934063e-06
     gap_volume:
       outer_surface: inner_2
       inner_surface: lateral_1
       clad_top_surface: top_2
       fuel_top_surface: top_1
-      axial_scale: 366.0
+      axial_scale: 365.8
 mechanical:
   solver: linear
   linear_solver: direct_mumps
