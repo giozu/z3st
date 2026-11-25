@@ -10,7 +10,7 @@ IAEA VP2 (benchmark N1, example 2, non-linear thermal gradient, corner to
 corner): z3st against the published results.
 
 Reference data (SOURCES), IWGFR/75 (Part I) and IWGFR/76 (Part II):
-  * ../iwgfr.py: IWGFR/75 linear theory (DT1BOW, DT1LEN), the AT1BOW
+  * ../ib.py: IWGFR/75 linear theory (DT1BOW, DT1LEN), the AT1BOW
     AVERAGE(10) at the URP, Y of the 11 participants (DT1BOW), the outer
     across-flats increase (SISCO) and the sensitivity studies of Part II
     (ARKAS shell, HIBEACON standard: other T);
@@ -50,10 +50,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
-import benchmark as bc  # noqa: E402
-import iwgfr  # noqa: E402
-from benchmark import Z_ABOVE, Z_BELOW  # noqa: E402
-hp = bc.hp
+import iwgfr_benchmark as ib  # noqa: E402
+from iwgfr_benchmark import Z_ABOVE, Z_BELOW  # noqa: E402
+hpl = ib.hpl
 
 PREFIX, TITLE = "IAEA_VP2_vs_benchmark", "IAEA VP2: z3st vs IAEA benchmark N1, example 2"
 
@@ -101,20 +100,20 @@ SOURCES = {
 }
 
 # IWGFR/75 theory and declared average, the participants (DT1BOW, AT1LEN) and the
-# sensitivity studies of Part II: data in ../iwgfr.py, example 2
+# sensitivity studies of Part II: data in ../ib.py, example 2
 EX = "ex2"
-SOURCES["IWGFR/75 theory"]["Z"] = dict(zip(iwgfr.STATIONS, iwgfr.AXIAL_THEORY))   # DT1LEN, same for both examples
+SOURCES["IWGFR/75 theory"]["Z"] = dict(zip(ib.STATION_NAMES, ib.AXIAL_THEORY))   # DT1LEN, same for both examples
 SOURCES["IWGFR/75 AVERAGE(10)"] = {
     "label": "IWGFR/75 AT1BOW, AVERAGE(10)", "T_ref_C": 20.0, "same_case": True, "marker": "*", "color": "tab:orange",
-    "Y": {"URP": iwgfr.DECLARED_URP[EX]["AVERAGE(10)"][0]}, "Z": {}, "dims": {},
+    "Y": {"URP": ib.DECLARED_URP[EX]["AVERAGE(10)"][0]}, "Z": {}, "dims": {},
 }
-for _name, _c in {**iwgfr.CODES, **iwgfr.SENSITIVITY}.items():
-    _code = _name in iwgfr.CODES
+for _name, _c in {**ib.CODES, **ib.SENSITIVITY}.items():
+    _code = _name in ib.CODES
     SOURCES[_name] = {
         "label": "IWGFR/75 DT1BOW, participants" if _code else "IWGFR/76, sensitivity studies",
         "T_ref_C": 20.0, "same_case": _c.get("same_case", True), "marker": "x" if _code else "+", "color": "0.45",
-        "Y": dict(zip(iwgfr.STATIONS, _c[EX])), "Z": {}, "dims": {},
-        "dH": {"hot, above core top": iwgfr.LATERAL[EX][_name]} if _name in iwgfr.LATERAL[EX] else {},
+        "Y": dict(zip(ib.STATION_NAMES, _c[EX])), "Z": {}, "dims": {},
+        "dH": {"hot, above core top": ib.LATERAL[EX][_name]} if _name in ib.LATERAL[EX] else {},
     }
 
 # Interpretation of a benchmark value, shown next to it
@@ -123,28 +122,28 @@ NOTES = {
     ("S1", "Z", None): "S1 Z matches T_ref = 20 C up to a constant, as in VP1",
     ("Table IV, non adiabatic", None, None): "other T field (sensitivity study), not the z3st case",
 }
-NOTES.update({(_n, None, None): _c["note"] for _n, _c in iwgfr.SENSITIVITY.items()})
-NOTES[(iwgfr.REJECTED, None, None)] = "out of the IAEA AVERAGE(10) (IWGFR/75 para 19)"
-NOTES[("IWGFR/75 AVERAGE(10)", None, None)] = f"IAEA declared, spread {iwgfr.DECLARED_URP[EX]['AVERAGE(10)'][1]} %"
+NOTES.update({(_n, None, None): _c["note"] for _n, _c in ib.SENSITIVITY.items()})
+NOTES[(ib.REJECTED, None, None)] = "out of the IAEA AVERAGE(10) (IWGFR/75 para 19)"
+NOTES[("IWGFR/75 AVERAGE(10)", None, None)] = f"IAEA declared, spread {ib.DECLARED_URP[EX]['AVERAGE(10)'][1]} %"
 NOTES[("IWGFR/75 theory", "Z", None)] = "DT1LEN, average temperature inlet -> station"
 
 
 def note(src, qty, station):
-    return bc.note(NOTES, src, qty, station)
+    return ib.note(NOTES, src, qty, station)
 
 
 def z3st_profiles(xdmf=None):
     """Section-mean bow, u_z, dimensions and closed forms of this run (benchmark.profiles)."""
-    return bc.profiles(HERE, xdmf)
+    return ib.profiles(HERE, xdmf)
 
 
 def shift_per_m(p, T_ref_C):
-    return bc.shift_per_m(p, T_ref_C)
+    return ib.shift_per_m(p, T_ref_C)
 
 
-def compare(p, tol_mm=bc.TOL_MM, tol_rel=bc.TOL_REL):
+def compare(p, tol_mm=ib.TOL_MM, tol_rel=ib.TOL_REL):
     """benchmark.compare of SOURCES."""
-    return bc.compare(SOURCES, NOTES, p, tol_mm, tol_rel)
+    return ib.compare(SOURCES, NOTES, p, tol_mm, tol_rel)
 
 
 def figure(p, rows, tol_mm, tol_rel):
@@ -158,7 +157,7 @@ def figure(p, rows, tol_mm, tol_rel):
     ax.plot(p["w"] * 1e3, zmm, "-", color="tab:blue", lw=2, label="z3st")
     ax.plot(p["w_cf"] * 1e3, zmm, "--", color="k", lw=1,
             label=rf"closed form $\kappa={p['C']:.3f}\,\alpha\,\Delta T/D$")
-    bc.source_markers(ax, SOURCES, "Y")
+    ib.source_markers(ax, SOURCES, "Y")
     for zc, lab in ((1500, "core bottom"), (2500, "core top")):
         ax.axhline(zc, color="0.6", lw=0.8, ls=":")
         ax.text(0.2, zc + 30, lab, fontsize=8, color="0.4")
@@ -171,7 +170,7 @@ def figure(p, rows, tol_mm, tol_rel):
     # bow residual
     ax = fig.add_subplot(gs[0, 1], sharey=fig.axes[0])
     ax.plot((p["w"] - p["w_cf"]) * 1e3, zmm, "-", color="k", lw=1, label="z3st - closed form")
-    bc.source_markers(ax, SOURCES, "Y", p, residual=True)
+    ib.source_markers(ax, SOURCES, "Y", p, residual=True)
     ax.axvline(0, color="k", lw=0.8)
     ax.set_xlabel("z3st - benchmark (mm)")
     ax.set_title("Bow: z3st - benchmark")
@@ -179,11 +178,11 @@ def figure(p, rows, tol_mm, tol_rel):
     ax.legend(fontsize=7, loc="lower right")
 
     # axial
-    bc.axial_panel(fig.add_subplot(gs[0, 2], sharey=fig.axes[0]), p, SOURCES)
+    ib.axial_panel(fig.add_subplot(gs[0, 2], sharey=fig.axes[0]), p, SOURCES)
 
     # flagged points
-    bc.flagged_table(fig.add_subplot(gs[1, :]), rows, tol_mm, tol_rel)
-    return hp.finish(fig, TITLE, "bottom clamped at z = 0, core 1500-2500 mm, corners 1, 2, 6 / 3, 4, 5 at "
+    ib.flagged_table(fig.add_subplot(gs[1, :]), rows, tol_mm, tol_rel)
+    return hpl.finish(fig, TITLE, "bottom clamped at z = 0, core 1500-2500 mm, corners 1, 2, 6 / 3, 4, 5 at "
                       "500 / 550 C above the core; Z rebased to the T_ref of each source (S1 20 C, STRAW 0 C)",
                       top=0.91)
 
@@ -192,8 +191,8 @@ def figure_tables(rows, tol_mm, tol_rel):
     """Every benchmark value against z3st, flagged rows highlighted."""
     fig = plt.figure(figsize=(17, 1.6 + 0.32 * (len(rows) + 1)))
     ax = fig.add_axes([0.01, 0.02, 0.98, 0.84])
-    bc.put_table(ax, rows, highlight=[r["flagged"] for r in rows])
-    return hp.finish(fig, TITLE, f"IWGFR/75 (../iwgfr.py), S1 Table 2 and STRAW Tables III / IV against z3st; "
+    ib.put_table(ax, rows, highlight=[r["flagged"] for r in rows])
+    return hpl.finish(fig, TITLE, f"IWGFR/75 (../ib.py), S1 Table 2 and STRAW Tables III / IV against z3st; "
                       f"highlighted: |diff| > {tol_mm} mm and > {100 * tol_rel:.0f} %. Dimensions at mid-wall, "
                       f"z = {Z_BELOW * 1e3:.0f} / {Z_ABOVE * 1e3:.0f} mm, rebased to T_ref = 0 C; "
                       "cold = undeformed mesh", top=0.88)
@@ -204,8 +203,8 @@ def main():
     p = z3st_profiles()
     rows = compare(p)
     print(f"[INFO] section factor C = {p['C']:.5f} (thin-wall theory 4/3)")
-    bc.write(PREFIX, p, rows, {"": figure(p, rows, bc.TOL_MM, bc.TOL_REL),
-                               "_tables": figure_tables(rows, bc.TOL_MM, bc.TOL_REL)}, bc.TOL_MM, bc.TOL_REL)
+    ib.write(PREFIX, p, rows, {"": figure(p, rows, ib.TOL_MM, ib.TOL_REL),
+                               "_tables": figure_tables(rows, ib.TOL_MM, ib.TOL_REL)}, ib.TOL_MM, ib.TOL_REL)
 
 
 if __name__ == "__main__":

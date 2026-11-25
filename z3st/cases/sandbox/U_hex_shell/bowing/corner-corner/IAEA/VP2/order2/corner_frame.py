@@ -59,9 +59,10 @@ import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VP2 = os.path.dirname(HERE)
-U_HEX = os.path.abspath(os.path.join(VP2, *[os.pardir] * 4))   # U_hex_shell, home of hex_post.py
+U_HEX = os.path.abspath(os.path.join(VP2, *[os.pardir] * 4, "post-utils"))   # U_hex_shell, home of hex_post.py
 sys.path.insert(0, U_HEX)
-import hex_post as hp  # noqa: E402
+import hex_compute as hc  # noqa: E402
+import hex_plot as hpl  # noqa: E402
 
 # runs of the same case and option: (label, case folder whose vp2_temperature the run used, fields file)
 RUNS = (("z3st Q1", VP2, os.path.join(VP2, "output", "vp2_fields_3d.xdmf")),
@@ -174,21 +175,21 @@ def measures(res, cf):
 
 
 # --. figures --..
-def fig_along_s(runs, cf, fr0, hc):
+def fig_along_s(runs, cf, fr0, sides):
     k, z = at_z(runs[0][1], Z_PLOT)
     fig, ax = plt.subplots(figsize=(16, 5.5))
     p = np.linspace(0, 6 * fr0["L_mid"], 1201)
-    _, y, _ = hp.perimeter_point(fr0, p, 0.0)
-    ax.plot(p * MM, 6 * cf["H"] * y / cf["t"] ** 2 * MPA, **hp.REF_STYLE["slab"],
+    _, y, _ = hc.perimeter_point(fr0, p, 0.0)
+    ax.plot(p * MM, 6 * cf["H"] * y / cf["t"] ** 2 * MPA, **hpl.REF_STYLE["slab"],
             label="closed form (hyperstatic frame), 6 H y / t²")
-    for (label, res), color in zip(runs, hp.RUN_COLORS):
+    for (label, res), color in zip(runs, hc.RUN_COLORS):
         for i, r in enumerate(res):
             o = np.argsort(r["p"][k])
             ax.plot(r["p"][k][o] * MM, r["sigma"][k][o] * MPA, "o-", ms=3, color=color, lw=1.4,
                     label=f"{label}, 6 D_b (κ_ss + ν κ_zz) / t²" if i == 0 else None)
-    hp.s_axes(ax, fr0, "ss", flats=True, xlabel=True, hc=hc)
+    hpl.s_axes(ax, fr0, "ss", flats=True, xlabel=True, hc=sides)
     ax.set_ylabel("plate bending σ_ss at the inner face (MPa)\n(outer face: opposite sign)")
-    return hp.finish(fig, "IAEA VP2: hyperstatic ring moment at the corners",
+    return hpl.finish(fig, "IAEA VP2: hyperstatic ring moment at the corners",
                       f"z = {z * MM:.0f} mm (above the core; the part odd along each wall depends on z, see along_z); M_c = {cf['M_c']:.3f} N m/m, "
                       f"σ_c = 6 M_c / t² = {cf['sigma_c'] * MPA:.2f} MPa at the cold and hot corners (V2, V5), "
                       "half at the others",
@@ -197,13 +198,13 @@ def fig_along_s(runs, cf, fr0, hc):
 
 def fig_along_z(runs, cf):
     fig, axes = plt.subplots(1, 2, figsize=(15, 5), sharey=True)
-    for (label, res), color in zip(runs, hp.RUN_COLORS):
+    for (label, res), color in zip(runs, hc.RUN_COLORS):
         z, mean, slope = measures(res, cf)
         axes[0].plot(z, mean, color=color, lw=1.4, label=label)
         axes[1].plot(z, slope, color=color, lw=1.4, label=label)
     for ax, title in zip(axes, ("mean σ on the inclined walls (normal 60°, 120°, 240°, 300°)",
                                 "slope dσ/dy on the walls parallel to y (normal 0°, 180°)")):
-        ax.axhline(1.0, **hp.REF_STYLE["slab"], label="closed form")
+        ax.axhline(1.0, **hpl.REF_STYLE["slab"], label="closed form")
         ax.axvline(Z_PLOT, color="0.5", lw=0.8, ls=":")
         ax.set_title(title, fontsize=10, loc="left")
         ax.set_xlabel("z (m); dotted: along-s figure")
@@ -211,7 +212,7 @@ def fig_along_z(runs, cf):
         ax.legend(fontsize=8)
     axes[0].set_ylabel("z3st / closed form (-)")
     axes[0].set_ylim(-1.0, 2.5)
-    return hp.finish(fig, "IAEA VP2: hyperstatic ring moment along z",
+    return hpl.finish(fig, "IAEA VP2: hyperstatic ring moment along z",
                       "Plane strain away from the ends only: end zones of slow decay at the core top "
                       "(axial kink of T) and at the free end", top=0.86)
 
@@ -222,18 +223,18 @@ def main():
         cfg = yaml.safe_load(fh)
     if cfg["option"] != "z-gradient":
         sys.exit(f"option {cfg['option']}: the closed form is written for the VP2 z-gradient case")
-    mat = hp.load_material(os.path.join(VP2, cfg["material"]))
-    tm = hp.import_case(cfg["temperature"].rsplit(".", 1)[0], VP2)
+    mat = hc.load_material(os.path.join(VP2, cfg["material"]))
+    tm = hc.import_case(cfg["temperature"].rsplit(".", 1)[0], VP2)
     dT = tm.T2_TOP - tm.T1_TOP   # (K) hot - cold corner above the core
 
     runs, d0 = [], None
     for label, case, path in RUNS:
-        d = hp.load_z3st(path, temperature=cfg["temperature"], case_dir=case)
+        d = hc.load_z3st(path, temperature=cfg["temperature"], case_dir=case)
         if d0 is not None and (d["X"].shape != d0["X"].shape or not np.allclose(d["X"], d0["X"])
                                or np.abs(d["T"] - d0["T"]).max() > 1e-9):
             sys.exit(f"{label}: mesh or T differs from z3st Q1: not the same case option")
-        fr = hp.frame(d)
-        if not hp.wall_layers(fr)[1]:
+        fr = hc.frame(d)
+        if not hpl.wall_layers(fr)[1]:
             sys.exit("more than one cell through the wall: mid-wall from the two faces does not apply")
         if d0 is None:
             d0, fr0 = d, fr
@@ -249,7 +250,7 @@ def main():
     if not np.allclose(M_dsm * np.sign(M_dsm[0]), cf["M_c"] * y_c, rtol=1e-3):
         sys.exit(f"direct-stiffness frame {np.round(M_dsm, 4)} != closed form M_c y / R, M_c {cf['M_c']:.4f} N m/m")
 
-    figs = [("along_s", fig_along_s(runs, cf, fr0, hp.hot_cold({"frame": fr0, "data": d0}, Z_PLOT))),
+    figs = [("along_s", fig_along_s(runs, cf, fr0, hpl.hot_cold({"frame": fr0, "data": d0}, Z_PLOT))),
             ("along_z", fig_along_z(runs, cf))]
     for name, f in figs:
         f.savefig(f"{OUT}{name}.png", dpi=140)

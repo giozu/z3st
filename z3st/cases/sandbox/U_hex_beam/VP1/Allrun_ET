@@ -1,0 +1,12 @@
+#!/bin/bash
+# beam_ET: IAEA VP1, Timoshenko beam with E(T) and alpha(T) hooks. Constant card
+# (input.yaml), then the T-dependent Sobolev card, then the checks.
+# Needs output/fields.npz and mesh.msh (./Allrun of beam1d, gmsh of beam_fx).
+set -e
+cd "${0%/*}" || exit 1
+export PYTHONPATH="$(cd .. && pwd)${PYTHONPATH:+:$PYTHONPATH}"
+
+python3 beam_ET.py --tag const > log_beam_ET.md
+python3 beam_ET.py --tag Sobolev \
+    --card ../../U_hex_shell/bowing/corner-corner/IAEA/VP1/1515Ti_Tdependent/1515Ti_Tdep_local.yaml >> log_beam_ET.md
+python3 non-regression_ET.py

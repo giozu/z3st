@@ -1,5 +1,6 @@
-# Post-processing of this subfolder: python <U_hex_shell>/hex_post.py . (paths relative to here)
+# Post-processing of this subfolder: python <U_hex_shell>/post-utils/hex_post.py . (paths relative to here)
 # IAEA VP1 step 1 without axial gradient (Z_UNIFORM): the case the Ansys exports reproduce
+title: "IAEA VP1 step 1: corner-to-corner thermal bow, no axial gradient (core-top section over the whole height)"   # shown in every figure
 fields: output/vp1_step1_fields_3d.xdmf
 material: ../15_15Ti_local.yaml
 temperature: vp1_temperature.T_vp1   # thermal model off: T imposed, not in the fields file

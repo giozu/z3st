@@ -37,7 +37,7 @@ from case_params import (
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)  # gui_fields reads the case in the working directory, at import
-sys.path.insert(0, os.path.dirname(HERE))  # U_hex_shell/gui_fields.py
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "post-utils"))  # U_hex_shell/post-utils/gui_fields.py
 from gui_fields import load_grid, plot_3d  # noqa: E402
 OUT = os.path.join(HERE, "output")
 

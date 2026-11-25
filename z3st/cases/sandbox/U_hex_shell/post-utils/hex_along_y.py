@@ -18,7 +18,7 @@ thermal strain alpha (T - T_ref).
 
 Usage (z3st conda env)::
 
-    python along_y.py <case> [<case> ...]     # e.g. VP1 VP2 VP1/z_uniform
+    python hex_along_y.py <case> [<case> ...]     # e.g. VP2 (or `along_y: true` in the post.yaml of the case)
 
 Output: ``U_hex_shell/results/IAEA_<case>_along_y.png``.
 """
@@ -32,9 +32,9 @@ import numpy as np  # noqa: E402
 import yaml  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-U_HEX = os.path.abspath(os.path.join(HERE, *[os.pardir] * 3))
-sys.path.insert(0, U_HEX)
-import hex_post as hp  # noqa: E402
+IAEA = os.path.join(os.path.dirname(HERE), "bowing", "corner-corner", "IAEA")   # the case name is relative to it
+import hex_compute as hc  # noqa: E402
+import hex_plot as hpl  # noqa: E402
 
 C2K = 273.15
 
@@ -45,24 +45,24 @@ def profiles(case_dir):
     with open(os.path.join(case_dir, "post.yaml")) as fh:
         cfg = yaml.safe_load(fh)
     path = lambda p: os.path.normpath(os.path.join(case_dir, p))
-    mat = hp.load_material(path(cfg["material"]))
-    d = hp.load_z3st(path(cfg["fields"]), temperature=cfg["temperature"], case_dir=case_dir)
-    res = hp.analyse(d, cfg.get("support", "clamped"))
+    mat = hc.load_material(path(cfg["material"]))
+    d = hc.load_z3st(path(cfg["fields"]), temperature=cfg["temperature"], case_dir=case_dir)
+    res = hc.analyse(d, cfg.get("support", "clamped"))
     module, func = cfg["temperature"].rsplit(".", 1)
-    m = hp.import_case(module, case_dir)
+    m = hc.import_case(module, case_dir)
     if abs(np.cos(m.PHI_HOT)) > 1e-9:
         sys.exit(f"{case_dir}: corners not on +-y (orientation 'vertical' expected)")
     T_of = getattr(m, func)
 
     fr = res["frame"]
     c = fr["cells"]
-    x_mid, y_mid, _ = hp.perimeter_point(fr, c["p"], 0.0)
+    x_mid, y_mid, _ = hc.perimeter_point(fr, c["p"], 0.0)
     out = {}
     for name, z in cfg["along_s_z"].items():
-        sel = hp.nearest(c["z"], z) & (x_mid > 0)
+        sel = hpl.nearest(c["z"], z) & (x_mid > 0)
         pu, inv = np.unique(np.round(c["p"][sel], 9), return_inverse=True)
         mean = lambda v: np.bincount(inv, weights=v[sel]) / np.bincount(inv)   # through the wall
-        x, y, _ = hp.perimeter_point(fr, pu, 0.0)
+        x, y, _ = hc.perimeter_point(fr, pu, 0.0)
         T = np.ravel(T_of(np.array([x, y, np.full_like(x, z)])))
         k = np.argsort(y)
         out[name] = {"z": z, "y": y[k], "T": T[k], "s_ss": mean(res["ss"])[k], "s_zz": mean(res["data"]["S"][:, 2, 2])[k],
@@ -77,7 +77,7 @@ def profiles(case_dir):
 
 def figure(case, prof, corners):
     fig, axes = plt.subplots(3, 1, figsize=(12, 13), sharex=True)
-    for (name, p), col in zip(prof.items(), hp.LEVEL_COLORS):
+    for (name, p), col in zip(prof.items(), hpl.LEVEL_COLORS):
         y = p["y"] * 1e3
         axes[0].plot(y, p["T"] - C2K, ".-", color=col, lw=1.8, label=f"{name}, z = {p['z'] * 1e3:.0f} mm")
         axes[1].plot(y, p["s_ss"] * 1e-6, ".-", color=col, lw=1.8)
@@ -103,28 +103,34 @@ def figure(case, prof, corners):
     for lab, yc in corners.items():
         axes[0].text(yc * 1e3, 1.01, f"corner {lab}", ha="center", va="bottom", fontsize=9,
                      transform=axes[0].get_xaxis_transform())
-    return hp.finish(fig, f"IAEA {case}: along y at mid-wall",
+    return hpl.finish(fig, f"IAEA {case}: along y at mid-wall",
                       "cell centres (dots), cells through the wall averaged; components in the local frame (s along the flat); "
                       "vertical lines = corners", top=0.93)
+
+
+def run(case_dir):
+    """Figure along y of the case in ``case_dir``; returns its path."""
+    case_dir = os.path.abspath(case_dir)
+    case = os.path.relpath(case_dir, IAEA).replace(os.sep, "_")
+    prof, corners = profiles(case_dir)
+    fig = figure(case, prof, corners)
+    os.makedirs(hc.RESULTS, exist_ok=True)
+    path = os.path.join(hc.RESULTS, f"IAEA_{case}_along_y.png")
+    fig.savefig(path, dpi=130)
+    plt.close(fig)
+    print(f"[INFO] {path}")
+    for name, p in prof.items():
+        print(f"{case} {name}: max|σ_ss| = {np.abs(p['s_ss']).max() * 1e-6:.1f} MPa, "
+              f"max|σ_zz| = {np.abs(p['s_zz']).max() * 1e-6:.1f} MPa")
+    return path
 
 
 def main():
     matplotlib.use("Agg")   # headless when run as a script; imported, the caller keeps its backend
     if len(sys.argv) < 2:
-        sys.exit("usage: python along_y.py <case> [<case> ...]")
-    os.makedirs(hp.RESULTS, exist_ok=True)
+        sys.exit("usage: python hex_along_y.py <case> [<case> ...]")
     for arg in sys.argv[1:]:
-        case_dir = os.path.abspath(arg)
-        case = os.path.relpath(case_dir, HERE).replace(os.sep, "_")
-        prof, corners = profiles(case_dir)
-        fig = figure(case, prof, corners)
-        path = os.path.join(hp.RESULTS, f"IAEA_{case}_along_y.png")
-        fig.savefig(path, dpi=130)
-        plt.close(fig)
-        print(f"[INFO] {path}")
-        for name, p in prof.items():
-            print(f"{case} {name}: max|σ_ss| = {np.abs(p['s_ss']).max() * 1e-6:.1f} MPa, "
-                  f"max|σ_zz| = {np.abs(p['s_zz']).max() * 1e-6:.1f} MPa")
+        run(arg)
 
 
 if __name__ == "__main__":

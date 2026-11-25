@@ -39,6 +39,7 @@ import numpy as np
 from z3st.materials import steel_1515Ti_Tdep as st
 from z3st.utils.non_regression import case_hypotheses, finish, load_yaml, metric, tracked
 from z3st.utils.utils_extract_xdmf import extract_field_xdmf
+from z3st.utils.writer import _von_mises
 
 # --.. ..- .-.. .-.. --- configuration --.. ..- .-.. .-.. ---
 CASE_DIR = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(__file__))
@@ -89,17 +90,10 @@ def beam_uy(z):
     return np.concatenate([[0.0], np.cumsum(0.5 * (slope[1:] + slope[:-1]) * np.diff(z))])
 
 
-def von_mises(S):
-    sxx, syy, szz = S[:, 0], S[:, 4], S[:, 8]
-    sxy, syz, sxz = S[:, 1], S[:, 5], S[:, 2]
-    return np.sqrt(0.5 * ((sxx - syy) ** 2 + (syy - szz) ** 2 + (szz - sxx) ** 2)
-                   + 3.0 * (sxy**2 + syz**2 + sxz**2))
-
-
 # --.. ..- .-.. .-.. --- read fields --.. ..- .-.. .-.. ---
 _, _, zU, U = extract_field_xdmf(XDMF_FILE, field_name="Displacement", step_index=-1)
 _, _, _, S = extract_field_xdmf(XDMF_FILE, field_name="Stress", step_index=-1)
-vm = von_mises(S)
+vm = _von_mises(S.reshape(-1, 3, 3))
 
 # Section mean of u_y at every node level
 z_lev, inv = np.unique(np.round(zU, 9), return_inverse=True)

@@ -38,7 +38,8 @@ import numpy as np  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import hex_post as hp  # noqa: E402
+ROOT = os.path.dirname(HERE)   # U_hex_shell
+import hex_compute as hc  # noqa: E402
 
 COL = {"n": "tab:purple", "s": "tab:green", "z": "tab:blue", "shear": "0.45"}
 
@@ -97,7 +98,7 @@ def fig_section(ax, a0, title):
                 ha="center", va="center", fontsize=10, fontweight="bold")
         phi = ang[m] + np.pi / 6
         deg = int(round(np.degrees(phi))) % 360
-        ax.text(0.66 * a_mid * np.cos(phi), 0.66 * a_mid * np.sin(phi), hp.COMPASS.get(deg, f"normal {deg}°"),
+        ax.text(0.66 * a_mid * np.cos(phi), 0.66 * a_mid * np.sin(phi), hc.COMPASS.get(deg, f"normal {deg}°"),
                 ha="center", va="center", fontsize=7.5, color="0.3", rotation=np.degrees(phi) % 180 - 90)
         # hoop direction on every flat
         n = np.array([np.cos(phi), np.sin(phi)])
@@ -205,10 +206,10 @@ def main():
     fig_table(fig.add_subplot(gs[1, :]))
     fig.suptitle("U_hex_shell results: stress σ_ij and strain ε_ij components in the local frame (n, s, z)",
                  fontweight="bold", fontsize=13)
-    path = os.path.join(hp.RESULTS, "components.png")
+    path = os.path.join(hc.RESULTS, "components.png")
     fig.savefig(path, dpi=130, bbox_inches="tight")
     plt.close(fig)
-    print(f"[INFO] {os.path.relpath(path, HERE)}")
+    print(f"[INFO] {os.path.relpath(path, ROOT)}")
 
 
 if __name__ == "__main__":

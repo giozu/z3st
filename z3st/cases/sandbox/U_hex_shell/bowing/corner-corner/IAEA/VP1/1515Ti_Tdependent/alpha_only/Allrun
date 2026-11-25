@@ -1,8 +1,9 @@
 #!/bin/bash
-# IAEA VP1, separate effects: eta(T) of the Sobolev set, E constant. Mesh of ../../
-# (run ../../Allrun first), BCs of ../. No gold: compared by ../compare_alpha_E.py.
+# IAEA VP1, separate effects: eta(T) of the Sobolev set, E constant; compared by ../compare_alpha_E.py.
+# Mesh of VP1 (run ../Allrun first), no gold.
 set -e
 cd "${0%/*}" || exit 1
-export HDF5_USE_FILE_LOCKING=FALSE
+export PYTHONPATH="$PWD/..:$PYTHONPATH"   # vp1_temperature.py of 1515Ti_Tdependent/
 
 python3 -m z3st > log_z3st.md
+python3 -m z3st.utils.plot_convergence log_z3st.md

@@ -1,9 +1,9 @@
 #!/bin/bash
-# IAEA VP1 with the T-dependent 15-15Ti card, Di Marcello set (E, eta, k, cp): mesh of ../../
-# (run ../../Allrun first), BCs and non-regression of ../ run on this folder (Sobolev set, same mesh, BCs and T).
+# IAEA VP1, T-dependent 15-15Ti, Di Marcello set: mesh of ../../ (run ../../Allrun first); the
+# non-regression of ../ runs on this folder.
 set -e
 cd "${0%/*}" || exit 1
-export HDF5_USE_FILE_LOCKING=FALSE
+export PYTHONPATH="$PWD/..:$PYTHONPATH"   # vp1_temperature.py of 1515Ti_Tdependent/
 
 python3 -m z3st > log_z3st.md
 python3 ../non-regression.py .

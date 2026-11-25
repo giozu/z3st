@@ -1,4 +1,5 @@
-# Post-processing of this subfolder: python ../hex_post.py . (paths relative to here)
+# Post-processing of this subfolder: python ../post-utils/hex_post.py . (paths relative to here)
+title: "Hexagonal duct, through-wall gradient: inner heat flux 7000 W/m², outer wall at 500 K"   # shown in every figure
 fields: output/fields.xdmf
 material: 15_15Ti_local.yaml
 temperature: field   # field | module.func

@@ -40,7 +40,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # [TBC] rule 4 — drop the chdir comment? loses: gui_fields reads cwd at import,
 # so chdir must precede the import.
 os.chdir(HERE)  # gui_fields reads the case in the working directory
-sys.path.insert(0, os.path.join(HERE, "..", "..", ".."))  # U_hex_shell/gui_fields.py
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "post-utils"))  # U_hex_shell/post-utils/gui_fields.py
 from gui_fields import A0, H, flat_frame, load_grid, plot_3d  # noqa: E402
 
 OUT = os.path.join(HERE, "output")

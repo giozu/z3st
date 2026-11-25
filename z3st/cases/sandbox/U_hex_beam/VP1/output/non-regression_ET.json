@@ -1,0 +1,97 @@
+{
+  "constant card vs beam1d, u_z_s": {
+    "error": 5.2345280887600154e-15,
+    "tolerance": 1e-12,
+    "status": "PASS"
+  },
+  "constant card vs beam1d, theta_y_s": {
+    "error": 2.7806142804953637e-12,
+    "tolerance": 1e-10,
+    "status": "PASS"
+  },
+  "constant card vs beam1d, w_y_s": {
+    "error": 4.25298760575385e-09,
+    "tolerance": 1e-07,
+    "status": "PASS"
+  },
+  "E(T) free bow vs D^-1 r*, u_z_s": {
+    "error": 7.730455501425704e-09,
+    "tolerance": 1e-08,
+    "status": "PASS"
+  },
+  "E(T) free bow vs D^-1 r*, theta_y_s": {
+    "error": 2.8005009155424032e-08,
+    "tolerance": 1e-07,
+    "status": "PASS"
+  },
+  "E(T) free bow vs D^-1 r*, w_y_s": {
+    "error": 3.085941671122916e-08,
+    "tolerance": 1e-07,
+    "status": "PASS"
+  },
+  "Sobolev closed form, uy_core_top": {
+    "error": 3.9130873279082795e-09,
+    "tolerance": 1e-08,
+    "status": "PASS"
+  },
+  "Sobolev closed form, uy_ACLP": {
+    "error": 3.74462018077476e-09,
+    "tolerance": 1e-08,
+    "status": "PASS"
+  },
+  "Sobolev closed form, uy_duct_top": {
+    "error": 3.4375586682733328e-09,
+    "tolerance": 1e-08,
+    "status": "PASS"
+  },
+  "tip force, w_x(H) vs F H^3/(3EI) + F H/GA": {
+    "error": 5.278816744835879e-09,
+    "tolerance": 1e-08,
+    "status": "PASS"
+  },
+  "axial pull, u_z(H) vs F H/EA": {
+    "error": 2.6471473667591394e-17,
+    "tolerance": 1e-12,
+    "status": "PASS"
+  },
+  "tip force, w_y(H) vs F H^3/(3EI) + F H/GA": {
+    "error": 5.280044117206284e-09,
+    "tolerance": 1e-08,
+    "status": "PASS"
+  },
+  "tip moment m_x, theta_x(H) vs m H/EI": {
+    "error": 7.115532121848567e-13,
+    "tolerance": 1e-10,
+    "status": "PASS"
+  },
+  "tip moment m_x, w_x(H) vs m H^2/(2EI)": {
+    "error": 2.0474854450780455e-12,
+    "tolerance": 1e-10,
+    "status": "PASS"
+  },
+  "tip moment m_x, M_x = m": {
+    "error": 2.1885750811634352e-07,
+    "tolerance": 1e-06,
+    "status": "PASS"
+  },
+  "tip moment m_y, theta_y(H) vs m H/EI": {
+    "error": 8.776373724983522e-13,
+    "tolerance": 1e-10,
+    "status": "PASS"
+  },
+  "tip moment m_y, w_y(H) vs m H^2/(2EI)": {
+    "error": 2.4981492569020602e-12,
+    "tolerance": 1e-10,
+    "status": "PASS"
+  },
+  "tip moment m_y, M_y = m": {
+    "error": 2.619154884087038e-07,
+    "tolerance": 1e-06,
+    "status": "PASS"
+  },
+  "rotation at LRP": {
+    "error": 0.0,
+    "tolerance": 1e-12,
+    "status": "PASS"
+  }
+}

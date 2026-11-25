@@ -1,4 +1,5 @@
-# Post-processing of this subfolder: python ../../../../hex_post.py . (paths relative to here)
+# Post-processing of this subfolder: python ../../../../post-utils/hex_post.py . (paths relative to here)
+title: "IAEA VP1 (IWGFR/75 example 1): corner-to-corner thermal bow, axial gradient, constant 15-15Ti"   # shown in every figure
 fields: output/vp1_const_fields_3d.xdmf
 material: 15_15Ti_const.yaml
 temperature: field                  # thermal model on: T(y, z) of VP1 as Dirichlet, in the fields file
@@ -11,3 +12,4 @@ along_s_z:                           # heights of the along-s figures (m): core 
   mid core: 2.0
   outlet core: 2.5
   tip: 4.0
+corners: true   # extra figure, see post-utils/hex_corners.py

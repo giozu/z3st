@@ -5,27 +5,27 @@
       "dofs_total": 115488,
       "dofs_free": 115200,
       "processes": 1,
-      "time_s": 8.54,
-      "time_label": "8.5",
-      "w_tip_mm": 12.231107533668052,
-      "w_tip_closed_form_mm": 12.250000055234722,
-      "w_tip_err_pct": -0.15422466515497157,
-      "max_abs_w_err_mm": 0.01889252156666958,
-      "kappa_above_core_err_pct": -0.038233184165225184,
-      "w_tip_vs_Q2_pct": -0.04143364926527368
+      "time_s": 4.08,
+      "time_label": "4.1",
+      "w_tip_mm": 12.231107533736724,
+      "w_tip_closed_form_mm": 12.250000004999878,
+      "w_tip_err_pct": -0.1542242551464653,
+      "max_abs_w_err_mm": 0.01889247126315302,
+      "kappa_above_core_err_pct": -0.03823277420709111,
+      "w_tip_vs_Q2_pct": -0.04143364874320252
     },
     "z3st Q2": {
       "element": "Lagrange Q2 hex",
       "dofs_total": 692064,
       "dofs_free": 691200,
       "processes": 1,
-      "time_s": 50.35,
-      "time_label": "50.4",
-      "w_tip_mm": 12.236177428507256,
-      "w_tip_closed_form_mm": 12.250000055234722,
-      "w_tip_err_pct": -0.11283776869501695,
-      "max_abs_w_err_mm": 0.013830905921379194,
-      "kappa_above_core_err_pct": -8.388919906247222e-06,
+      "time_s": 62.73,
+      "time_label": "62.7",
+      "w_tip_mm": 12.236177428512049,
+      "w_tip_closed_form_mm": 12.250000004999878,
+      "w_tip_err_pct": -0.11283735903827025,
+      "max_abs_w_err_mm": 0.013830901172522721,
+      "kappa_above_core_err_pct": -7.978824372034678e-06,
       "w_tip_vs_Q2_pct": 0.0
     },
     "Ansys SOLID185 KEYOPT(2)=3": {
@@ -50,13 +50,13 @@
         0,
         0
       ],
-      "max_abs_T_diff_K": 6.580072522410774e-06,
+      "max_abs_T_diff_K": 6.580072408723936e-06,
       "w_tip_mm": 12.23631708854167,
-      "w_tip_closed_form_mm": 12.250000055234722,
-      "w_tip_err_pct": -0.11169768678658824,
-      "max_abs_w_err_mm": 0.013705141091885928,
-      "kappa_above_core_err_pct": 0.00013325833800426328,
-      "w_tip_vs_Q2_pct": 0.001141369804660619
+      "w_tip_closed_form_mm": 12.250000004999878,
+      "w_tip_err_pct": -0.111697277164279,
+      "max_abs_w_err_mm": 0.013705136479162747,
+      "kappa_above_core_err_pct": 0.0001336684303897042,
+      "w_tip_vs_Q2_pct": 0.0011413697654926232
     }
   },
   "vm_along_s": {
@@ -64,57 +64,57 @@
       "z_m": 1.5,
       "closed_form": false,
       "z3st Q1": {
-        "max_vm_MPa": 2.7182089714107582,
-        "max_abs_diff_vs_Q2_MPa": 0.2788412560858585
+        "max_vm_MPa": 2.7182089713105415,
+        "max_abs_diff_vs_Q2_MPa": 0.2788412560461189
       },
       "z3st Q2": {
-        "max_vm_MPa": 2.457710364441125
+        "max_vm_MPa": 2.457710364436263
       },
       "Ansys SOLID185 KEYOPT(2)=3": {
         "max_vm_MPa": 2.73097234130259,
-        "max_abs_diff_vs_Q2_MPa": 0.2732620301789436
+        "max_abs_diff_vs_Q2_MPa": 0.2732620301944227
       }
     },
     "mid core": {
       "z_m": 2.0,
       "closed_form": false,
       "z3st Q1": {
-        "max_vm_MPa": 0.2594263197386435,
-        "max_abs_diff_vs_Q2_MPa": 0.2569396887246627
+        "max_vm_MPa": 0.259426319718016,
+        "max_abs_diff_vs_Q2_MPa": 0.2569396887115092
       },
       "z3st Q2": {
-        "max_vm_MPa": 0.007339369483684453
+        "max_vm_MPa": 0.007339369488236386
       },
       "Ansys SOLID185 KEYOPT(2)=3": {
-        "max_vm_MPa": 0.04159190056955112,
-        "max_abs_diff_vs_Q2_MPa": 0.03673057912879067
+        "max_vm_MPa": 0.04159190056955113,
+        "max_abs_diff_vs_Q2_MPa": 0.03673057913570079
       }
     },
     "outlet core": {
       "z_m": 2.5,
       "closed_form": false,
       "z3st Q1": {
-        "max_vm_MPa": 2.7164553943412724,
-        "max_abs_diff_vs_Q2_MPa": 0.29937609834327406
+        "max_vm_MPa": 2.7164553943818777,
+        "max_abs_diff_vs_Q2_MPa": 0.2993760983642945
       },
       "z3st Q2": {
-        "max_vm_MPa": 2.4577148161369777
+        "max_vm_MPa": 2.4577148161478073
       },
       "Ansys SOLID185 KEYOPT(2)=3": {
-        "max_vm_MPa": 2.7311798571197965,
-        "max_abs_diff_vs_Q2_MPa": 0.27346506355541383
+        "max_vm_MPa": 2.731179857119796,
+        "max_abs_diff_vs_Q2_MPa": 0.27346506355829114
       }
     },
     "tip": {
       "z_m": 4.0,
       "closed_form": true,
       "z3st Q1": {
-        "max_vm_MPa": 0.49501476502568986,
-        "max_err_vs_closed_form_MPa": 0.49501476502568986
+        "max_vm_MPa": 0.49501476504986486,
+        "max_err_vs_closed_form_MPa": 0.49501476504986486
       },
       "z3st Q2": {
-        "max_vm_MPa": 2.8619475130946892e-08,
-        "max_err_vs_closed_form_MPa": 2.8619475130946892e-08
+        "max_vm_MPa": 2.86301871941986e-08,
+        "max_err_vs_closed_form_MPa": 2.86301871941986e-08
       },
       "Ansys SOLID185 KEYOPT(2)=3": {
         "max_vm_MPa": 0.08347689312178469,

@@ -1,5 +1,6 @@
-# Post-processing of this subfolder: python <U_hex_shell>/hex_post.py . (paths relative to here)
+# Post-processing of this subfolder: python <U_hex_shell>/post-utils/hex_post.py . (paths relative to here)
 # IAEA VP1 with the T-dependent 15-15Ti card; compare_const.py overlays ../ (constant card)
+title: "IAEA VP1, axial gradient, temperature-dependent 15-15Ti (Sobolev set)"   # shown in every figure
 fields: output/vp1_tdep_fields_3d.xdmf
 material: 1515Ti_Tdep_local.yaml
 temperature: field                   # thermal model on: T from the Dirichlet, in the fields file

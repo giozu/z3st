@@ -20,7 +20,7 @@ Reference data (SOURCES):
   * Table II "Sensitivity studies": zero thickness (Y, Z) and non adiabatic
     wrapper (Y, Z, dimensions). The non adiabatic wrapper has another
     temperature field: listed for reference, not the z3st case;
-  * ../iwgfr.py: IWGFR/75 linear theory (DT1BOW, DT1LEN), the AT1BOW
+  * ../ib.py: IWGFR/75 linear theory (DT1BOW, DT1LEN), the AT1BOW
     AVERAGE(10) at the URP, Y of the 11 participants (DT1BOW), their Z at the
     URP (AT1LEN), the outer across-flats increase (SISCO, SOLO) and the
     sensitivity studies of Part II (ARKAS shell, HIBEACON standard: other T).
@@ -56,10 +56,9 @@ import numpy as np  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
-import benchmark as bc  # noqa: E402
-import iwgfr  # noqa: E402
-from benchmark import Z_ABOVE, Z_BELOW  # noqa: E402
-hp = bc.hp
+import iwgfr_benchmark as ib  # noqa: E402
+from iwgfr_benchmark import Z_ABOVE, Z_BELOW  # noqa: E402
+hpl = ib.hpl
 
 PREFIX, TITLE = "IAEA_VP1_vs_benchmark", "IAEA VP1: z3st vs IAEA benchmark N1, example 1"
 
@@ -107,24 +106,24 @@ SOURCES = {
 }
 
 # IWGFR/75 theory and declared average, the participants (DT1BOW, AT1LEN) and the
-# sensitivity studies of Part II: data in ../iwgfr.py, example 1
+# sensitivity studies of Part II: data in ../ib.py, example 1
 EX = "ex1"
 SOURCES["IWGFR/75 theory"] = {
     "label": "IWGFR/75 DT1BOW / DT1LEN, linear theory", "T_ref_C": 20.0, "same_case": True, "marker": "s",
-    "color": "tab:red", "Y": dict(zip(iwgfr.STATIONS, iwgfr.THEORY[EX])),
-    "Z": dict(zip(iwgfr.STATIONS, iwgfr.AXIAL_THEORY)), "dims": {},
+    "color": "tab:red", "Y": dict(zip(ib.STATION_NAMES, ib.THEORY[EX])),
+    "Z": dict(zip(ib.STATION_NAMES, ib.AXIAL_THEORY)), "dims": {},
 }
 SOURCES["IWGFR/75 AVERAGE(10)"] = {
     "label": "IWGFR/75 AT1BOW, AVERAGE(10)", "T_ref_C": 20.0, "same_case": True, "marker": "*", "color": "tab:orange",
-    "Y": {"URP": iwgfr.DECLARED_URP[EX]["AVERAGE(10)"][0]}, "Z": {}, "dims": {},
+    "Y": {"URP": ib.DECLARED_URP[EX]["AVERAGE(10)"][0]}, "Z": {}, "dims": {},
 }
-for _name, _c in {**iwgfr.CODES, **iwgfr.SENSITIVITY}.items():
-    _code = _name in iwgfr.CODES
+for _name, _c in {**ib.CODES, **ib.SENSITIVITY}.items():
+    _code = _name in ib.CODES
     SOURCES[_name] = {
         "label": "IWGFR/75 DT1BOW, participants" if _code else "IWGFR/76, sensitivity studies",
         "T_ref_C": 20.0, "same_case": _c.get("same_case", True), "marker": "x" if _code else "+", "color": "0.45",
-        "Y": dict(zip(iwgfr.STATIONS, _c[EX])), "Z": {"URP": iwgfr.AXIAL_URP[_name]} if _name in iwgfr.AXIAL_URP else {}, "dims": {},
-        "dH": {"hot, above core top": iwgfr.LATERAL[EX][_name]} if _name in iwgfr.LATERAL[EX] else {},
+        "Y": dict(zip(ib.STATION_NAMES, _c[EX])), "Z": {"URP": ib.AXIAL_URP[_name]} if _name in ib.AXIAL_URP else {}, "dims": {},
+        "dH": {"hot, above core top": ib.LATERAL[EX][_name]} if _name in ib.LATERAL[EX] else {},
     }
 
 # Interpretation of a benchmark value, shown next to it
@@ -134,31 +133,31 @@ NOTES = {
     ("Table II, non adiabatic", None, None): "other T field (sensitivity study), not the z3st case",
     ("S1", "Y", "LRP"): "misprint: DT1BOW gives 3.250",
 }
-NOTES.update({(_n, None, None): _c["note"] for _n, _c in iwgfr.SENSITIVITY.items()})
-NOTES[(iwgfr.REJECTED, None, None)] = "out of the IAEA AVERAGE(10) (IWGFR/75 para 19)"
-NOTES[("IWGFR/75 AVERAGE(10)", None, None)] = f"IAEA declared, spread {iwgfr.DECLARED_URP[EX]['AVERAGE(10)'][1]} %"
+NOTES.update({(_n, None, None): _c["note"] for _n, _c in ib.SENSITIVITY.items()})
+NOTES[(ib.REJECTED, None, None)] = "out of the IAEA AVERAGE(10) (IWGFR/75 para 19)"
+NOTES[("IWGFR/75 AVERAGE(10)", None, None)] = f"IAEA declared, spread {ib.DECLARED_URP[EX]['AVERAGE(10)'][1]} %"
 NOTES[("IWGFR/75 theory", "Z", None)] = "DT1LEN, average temperature inlet -> station"
 
 
 def note(src, qty, station):
-    return bc.note(NOTES, src, qty, station)
+    return ib.note(NOTES, src, qty, station)
 
 
 def z3st_profiles(xdmf=None):
     """Section-mean bow, u_z, dimensions and closed forms of this run (benchmark.profiles)."""
-    return bc.profiles(HERE, xdmf)
+    return ib.profiles(HERE, xdmf)
 
 
 def shift_per_m(p, T_ref_C):
-    return bc.shift_per_m(p, T_ref_C)
+    return ib.shift_per_m(p, T_ref_C)
 
 
-def compare(p, tol_mm=bc.TOL_MM, tol_rel=bc.TOL_REL):
+def compare(p, tol_mm=ib.TOL_MM, tol_rel=ib.TOL_REL):
     """benchmark.compare of SOURCES, and the bow at the digitized points of Fig. 2."""
-    rows = bc.compare(SOURCES, NOTES, p, tol_mm, tol_rel)
+    rows = ib.compare(SOURCES, NOTES, p, tol_mm, tol_rel)
     for z_mm, dt in FIG2:
         w = float(np.interp(z_mm / 1e3, p["z"], p["w"]) * 1e3)
-        rows.append(bc.row("S1", "DT (Fig. 2)", "", z_mm / 1e3, w, dt, note("S1", "DT", None), tol_mm, tol_rel))
+        rows.append(ib.row("S1", "DT (Fig. 2)", "", z_mm / 1e3, w, dt, note("S1", "DT", None), tol_mm, tol_rel))
     return rows
 
 
@@ -174,7 +173,7 @@ def figure(p, rows, tol_mm, tol_rel):
     ax.plot(p["w_cf"] * 1e3, zmm, "--", color="k", lw=1, label=r"closed form $\kappa=\alpha\,\Delta T/D$")
     ax.errorbar(FIG2[:, 1], FIG2[:, 0], xerr=FIG2_ERR, fmt="s", ms=4, color="tab:red",
                 capsize=2, label="S1, Fig. 2 (digitized)")
-    bc.source_markers(ax, SOURCES, "Y")
+    ib.source_markers(ax, SOURCES, "Y")
     for zc, lab in ((1500, "core bottom"), (2500, "core top")):
         ax.axhline(zc, color="0.6", lw=0.8, ls=":")
         ax.text(0.2, zc + 30, lab, fontsize=8, color="0.4")
@@ -190,7 +189,7 @@ def figure(p, rows, tol_mm, tol_rel):
     ax.axvspan(-FIG2_ERR, FIG2_ERR, color="tab:red", alpha=0.1, label="Fig. 2 reading band")
     ax.plot([r["diff_mm"] for r in fig2], [r["z_mm"] for r in fig2], "s-", ms=4, color="tab:red",
             label="z3st - Fig. 2")
-    bc.source_markers(ax, SOURCES, "Y", p, residual=True)
+    ib.source_markers(ax, SOURCES, "Y", p, residual=True)
     ax.axvline(0, color="k", lw=0.8)
     ax.set_xlabel("z3st - benchmark (mm)")
     ax.set_title("Bow: z3st - benchmark")
@@ -198,11 +197,11 @@ def figure(p, rows, tol_mm, tol_rel):
     ax.legend(fontsize=7, loc="lower right")
 
     # axial
-    bc.axial_panel(fig.add_subplot(gs[0, 2], sharey=fig.axes[0]), p, SOURCES)
+    ib.axial_panel(fig.add_subplot(gs[0, 2], sharey=fig.axes[0]), p, SOURCES)
 
     # flagged points
-    bc.flagged_table(fig.add_subplot(gs[1, :]), rows, tol_mm, tol_rel)
-    return hp.finish(fig, TITLE, "bottom clamped at z = 0, core 1500-2500 mm, corners 500/550 C above "
+    ib.flagged_table(fig.add_subplot(gs[1, :]), rows, tol_mm, tol_rel)
+    return hpl.finish(fig, TITLE, "bottom clamped at z = 0, core 1500-2500 mm, corners 500/550 C above "
                       "the core; Z rebased to the T_ref of each source (S1 20 C, Table I/II 0 C)", top=0.91)
 
 
@@ -211,8 +210,8 @@ def figure_tables(rows, tol_mm, tol_rel):
     tab = [r for r in rows if r["quantity"] != "DT (Fig. 2)"]
     fig = plt.figure(figsize=(17, 1.6 + 0.32 * (len(tab) + 1)))
     ax = fig.add_axes([0.01, 0.02, 0.98, 0.84])
-    bc.put_table(ax, tab, highlight=[r["flagged"] for r in tab])
-    return hp.finish(fig, TITLE, f"S1 Table 1, Table I / II and IWGFR/75 (../iwgfr.py) against z3st; highlighted: |diff| > {tol_mm} mm "
+    ib.put_table(ax, tab, highlight=[r["flagged"] for r in tab])
+    return hpl.finish(fig, TITLE, f"S1 Table 1, Table I / II and IWGFR/75 (../ib.py) against z3st; highlighted: |diff| > {tol_mm} mm "
                       f"and > {100 * tol_rel:.0f} %. Dimensions at mid-wall, z = {Z_BELOW * 1e3:.0f} / "
                       f"{Z_ABOVE * 1e3:.0f} mm, rebased to T_ref = 0 C; cold = undeformed mesh", top=0.88)
 
@@ -225,7 +224,7 @@ def figure_fig2(p):
     ax.plot(FIG2[:, 1], FIG2[:, 0], "-s", color="k", ms=4, lw=1.2, label="benchmark AIEA N1, Fig. 2 (S1, digitized)")
     ax.plot(p["w"] * 1e3, zmm, "-", color="tab:blue", lw=2, alpha=0.85, label="z3st")
     ax.plot(p["w_cf"] * 1e3, zmm, "--", color="tab:red", lw=1, label=r"closed form $\kappa=\alpha\,\Delta T/D$")
-    bc.source_markers(ax, SOURCES, "Y")
+    ib.source_markers(ax, SOURCES, "Y")
     for zc in (1500, 2500):
         ax.axhline(zc, color="0.7", lw=0.8, ls=":")
     ax.text(12.4, 1500 + 40, "core bottom", fontsize=8, color="0.4", ha="right")
@@ -251,8 +250,8 @@ def main():
     matplotlib.use("Agg")   # headless when run as a script; imported, the caller keeps its backend
     p = z3st_profiles()
     rows = compare(p)
-    bc.write(PREFIX, p, rows, {"": figure(p, rows, bc.TOL_MM, bc.TOL_REL), "_fig2": figure_fig2(p),
-                               "_tables": figure_tables(rows, bc.TOL_MM, bc.TOL_REL)}, bc.TOL_MM, bc.TOL_REL)
+    ib.write(PREFIX, p, rows, {"": figure(p, rows, ib.TOL_MM, ib.TOL_REL), "_fig2": figure_fig2(p),
+                               "_tables": figure_tables(rows, ib.TOL_MM, ib.TOL_REL)}, ib.TOL_MM, ib.TOL_REL)
 
 
 if __name__ == "__main__":

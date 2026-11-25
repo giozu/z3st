@@ -81,3 +81,20 @@ z3st/cases/sandbox/U_hex_shell/**/*.ipynb
 z3st/cases/sandbox/U_hex_beam/**/*.ipynb
 z3st/cases/sandbox/U_hex_shell/**/compare_*.py
 z3st/cases/sandbox/U_hex_shell/**/fine_check.*
+
+# --. U_hex_shell: superseded by post-utils/ and beamFEM/, kept locally only --..
+z3st/cases/sandbox/U_hex_shell/bowing/corner-corner/IAEA/VP1/cylinder/
+z3st/cases/sandbox/U_hex_shell/bowing/corner-corner/IAEA/VP1/VP1_notes.txt
+z3st/cases/sandbox/U_hex_shell/bowing/corner-corner/IAEA/VP2/VP2_notes.txt
+z3st/cases/sandbox/U_hex_shell/bowing/corner-corner/IAEA/along_y.py
+z3st/cases/sandbox/U_hex_shell/bowing/corner-corner/IAEA/beam_timoshenko_fx.py
+z3st/cases/sandbox/U_hex_shell/bowing/corner-corner/IAEA/beam_timoshenko_fx_NOTES_figures/
+z3st/cases/sandbox/U_hex_shell/bowing/corner-corner/IAEA/corners.py
+z3st/cases/sandbox/U_hex_shell/bowing/corner-corner/IAEA/iwgfr.py
+z3st/cases/sandbox/U_hex_shell/bowing/corner-corner/IAEA/iwgfr_table.py
+z3st/cases/sandbox/U_hex_shell/gui_fields.py
+z3st/cases/sandbox/U_hex_shell/hex_post.py
+z3st/cases/sandbox/U_hex_shell/peaks_catalogue.py
+z3st/cases/sandbox/U_hex_shell/results_components.py
+z3st/cases/sandbox/U_hex_shell/results_organize.py
+z3st/cases/sandbox/U_hex_shell/results/IAEA_VP1_vs_benchmark_summary.json

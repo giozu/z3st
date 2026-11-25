@@ -1,4 +1,5 @@
-# Post-processing of this subfolder: python ../hex_post.py . (paths relative to here)
+# Post-processing of this subfolder: python ../post-utils/hex_post.py . (paths relative to here)
+title: "Hexagonal duct, flat-to-flat temperature asymmetry (north flat 600 K, south flat 1700 K), free bowing"   # shown in every figure
 fields: output/fields.xdmf
 material: 15_15Ti_local.yaml
 temperature: field   # field | module.func

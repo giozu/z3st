@@ -21,7 +21,7 @@ PHI_HOT of the case temperature module) and the cold corner opposite (T1).
 
 Usage (z3st conda env), from the case folder::
 
-    python ../corners.py .
+    python <U_hex_shell>/post-utils/hex_corners.py <case>     # or `corners: true` in the post.yaml of the case
 
 The case post.yaml must have a vp1: or vp2: closed form (T1, T2, PHI_HOT of its
 module). Output: ``U_hex_shell/results/IAEA_<case>_corners_z.png``, <case> the folder name.
@@ -36,8 +36,8 @@ import numpy as np  # noqa: E402
 import yaml  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.abspath(os.path.join(HERE, *[os.pardir] * 3)))
-import hex_post as hp  # noqa: E402
+import hex_compute as hc  # noqa: E402
+import hex_plot as hpl  # noqa: E402
 
 COLORS = {"hot": "tab:red", "cold": "tab:blue"}
 
@@ -49,11 +49,11 @@ def corner_profiles(case_dir):
     case_dir = os.path.abspath(case_dir)
     with open(os.path.join(case_dir, "post.yaml")) as fh:
         cfg = yaml.safe_load(fh)
-    mat = hp.load_material(os.path.join(case_dir, cfg["material"]))
-    d = hp.load_z3st(os.path.join(case_dir, cfg["fields"]), temperature=cfg["temperature"], case_dir=case_dir)
-    fr = hp.frame(d)
-    cf = hp.closed_form(cfg, mat, case_dir, fr)
-    res = hp.analyse(d, cfg.get("support", "clamped"), cf)
+    mat = hc.load_material(os.path.join(case_dir, cfg["material"]))
+    d = hc.load_z3st(os.path.join(case_dir, cfg["fields"]), temperature=cfg["temperature"], case_dir=case_dir)
+    fr = hc.frame(d)
+    cf = hc.closed_form(cfg, mat, case_dir, fr)
+    res = hc.analyse(d, cfg.get("support", "clamped"), cf)
     X, u, S, E = d["X"], d["u"], d["S"], d["E"]
     C = X[d["cells"]].mean(axis=1)
     r_mid = fr["a_mid"] / np.cos(np.pi / 6)            # mid-wall circumradius
@@ -65,12 +65,12 @@ def corner_profiles(case_dir):
         # nodes: inner and outer corner node of each section
         dn = np.hypot(*(X[:, :2] - c).T)
         sel = dn < 1.01 * np.sort(np.unique(np.round(dn, 9)))[0] + 1e-9
-        zn, u_y = hp.level_mean(X[sel, 2], u[sel, 1])
+        zn, u_y = hc.level_mean(X[sel, 2], u[sel, 1])
         # cells: the two cells next to the corner in each layer
         dc = np.hypot(*(C[:, :2] - c).T)
         selc = dc < dc.min() * (1 + 1e-6) + 1e-12
-        mean = lambda v: hp.level_mean(C[selc, 2], v[selc])[1]
-        zc = hp.levels(C[selc, 2])[0]
+        mean = lambda v: hc.level_mean(C[selc, 2], v[selc])[1]
+        zc = hc.levels(C[selc, 2])[0]
         T = T_corner(zc)
         out["corners"][name] = {
             "z_nodes": zn, "u_y": u_y, "z_cells": zc,
@@ -123,25 +123,26 @@ def figure_corners(p):
     axes[0].text(0.02, 2540, "core top", fontsize=8, color="0.4", transform=axes[0].get_yaxis_transform())
     hot = p["corners"]["hot"]["T"].max() - 273.15
     cold = p["corners"]["cold"]["T"].max() - 273.15
-    return hp.finish(fig, f"IAEA {p['case']}: hot and cold corner along z",
+    return hpl.finish(fig, f"IAEA {p['case']}: hot and cold corner along z",
                      f"corners at mid-wall; T above the core: hot {hot:.1f} C, cold {cold:.1f} C, "
                      "400 C below the core (= T_ref); bottom clamped", top=0.91)
 
 
-def main():
-    matplotlib.use("Agg")   # headless when run as a script; imported, the caller keeps its backend
-    p = corner_profiles(sys.argv[1] if len(sys.argv) > 1 else ".")
-    os.makedirs(hp.RESULTS, exist_ok=True)
-    path = os.path.join(hp.RESULTS, f"IAEA_{p['case']}_corners_z.png")
+def run(case_dir):
+    """Figure of the corners of the case in ``case_dir``; returns its path."""
+    p = corner_profiles(case_dir)
+    os.makedirs(hc.RESULTS, exist_ok=True)
+    path = os.path.join(hc.RESULTS, f"IAEA_{p['case']}_corners_z.png")
     fig = figure_corners(p)
     fig.savefig(path, dpi=130)
     plt.close(fig)
     print(f"[INFO] {path}")
-    for name, c in p["corners"].items():
-        name = {"hot": "hot corner (T2)", "cold": "cold corner (T1)"}[name]
-        print(f"{name}: u_y(top) = {c['u_y'][-1] * 1e3:.3f} mm, max|σ_zz| = {np.abs(c['s_zz']).max() * 1e-6:.1f} MPa "
-              f"at z = {c['z_cells'][np.argmax(np.abs(c['s_zz']))] * 1e3:.0f} mm, "
-              f"max σ_vm = {c['s_vm'].max() * 1e-6:.1f} MPa at z = {c['z_cells'][np.argmax(c['s_vm'])] * 1e3:.0f} mm")
+    return path
+
+
+def main():
+    matplotlib.use("Agg")   # headless when run as a script; imported, the caller keeps its backend
+    run(sys.argv[1] if len(sys.argv) > 1 else ".")
 
 
 if __name__ == "__main__":

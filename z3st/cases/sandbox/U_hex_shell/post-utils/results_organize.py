@@ -46,9 +46,11 @@ import yaml  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import hex_post as hp  # noqa: E402
+ROOT = os.path.dirname(HERE)   # U_hex_shell
+import hex_compute as hc  # noqa: E402
+import hex_plot as hpl  # noqa: E402
 
-RESULTS = hp.RESULTS
+RESULTS = hc.RESULTS
 ZERO = 1e-4
 
 # (subfolder of results/, case folder, {prefix in results/: prefix in the subfolder}, one-line description).
@@ -78,27 +80,27 @@ PROBLEMS = (
      "non-linear (corners 1, 2, 6 at 500 °C, 3, 4, 5 at 550 °C above the core, linear between corners); "
      "clamped bottom. Comparison with the published benchmark and the CRP codes."),
 )
-GROUPS = dict(hp.ALONG_S_GROUPS)
+GROUPS = dict(hpl.ALONG_S_GROUPS)
 PANEL_NAMES = {"vm": "σ_vm", "ss": "hoop σ_ss", "eps_ss": "ε_ss", "eps_zz": "ε_zz",
                "eps_nn": "ε_nn", "u_n": "u_n"}
 
 
 # --. data --..
 def fields_h5(case_rel):
-    case_dir = os.path.join(HERE, case_rel)
+    case_dir = os.path.join(ROOT, case_rel)
     with open(os.path.join(case_dir, "post.yaml")) as fh:
         cfg = yaml.safe_load(fh)
     return os.path.splitext(os.path.normpath(os.path.join(case_dir, cfg["fields"])))[0] + ".h5", cfg
 
 
 def load(case_rel):
-    case_dir = os.path.join(HERE, case_rel)
+    case_dir = os.path.join(ROOT, case_rel)
     h5, cfg = fields_h5(case_rel)
     xdmf = os.path.splitext(h5)[0] + ".xdmf"
     if not os.path.isfile(h5):
         return None
-    d = hp.load_z3st(xdmf, temperature=cfg.get("temperature", "field"), case_dir=case_dir)
-    return hp.analyse(d, cfg.get("support", "free"), None)
+    d = hc.load_z3st(xdmf, temperature=cfg.get("temperature", "field"), case_dir=case_dir)
+    return hc.analyse(d, cfg.get("support", "free"), None)
 
 
 def hot_cold_text(res, z, th, name=None):
@@ -112,7 +114,7 @@ def hot_cold_text(res, z, th, name=None):
              f"cold flat {names[f.argmin()]} ({f.min() - 273.15:.1f} °C); "
              f"hot vertex V{v.argmax() + 1} ({v.max() - 273.15:.1f} °C), "
              f"cold vertex V{v.argmin() + 1} ({v.min() - 273.15:.1f} °C)"]
-    if hp.same_around(th):
+    if hpl.same_around(th):
         lines[0] = (head + f"every flat at the same T (spread {np.ptp(f):.1e} K, D6 symmetric): "
                     "no hot or cold flat/vertex")
     dT = th["inner"] - th["outer"]
@@ -126,14 +128,14 @@ def hot_cold_text(res, z, th, name=None):
 def along_s_flags(res, z, keys=None):
     """Panels (``keys``, default all) along s at z whose scale is at the statistical zero."""
     fr = res["frame"]
-    layers, single = hp.wall_layers(fr)
+    layers, single = hpl.wall_layers(fr)
     out = []
-    for key, scale, _ in hp.PANELS:
+    for key, scale, _ in hpl.PANELS:
         if keys is not None and key not in keys:
             continue
         f = fr["nodes"] if key == "u_n" else fr["cells"]
-        sides = hp.drawn_sides(key, single)
-        v = np.concatenate([hp.ring(f, res[key], z, layers[s][1] if key == "u_n" else layers[s][0])[1]
+        sides = hpl.drawn_sides(key, single)
+        v = np.concatenate([hpl.ring(f, res[key], z, layers[s][1] if key == "u_n" else layers[s][0])[1]
                             for s in sides]) * scale
         amax, span = np.abs(v).max(), np.ptp(v)
         if amax < ZERO:
@@ -159,7 +161,7 @@ def beam_flags(res):
 # --. geometry figures --..
 def _outline(fr, xi):
     p = np.arange(7) * fr["L_mid"]
-    x, y, _ = hp.perimeter_point(fr, np.minimum(p, 6 * fr["L_mid"] - 1e-12), xi)
+    x, y, _ = hc.perimeter_point(fr, np.minimum(p, 6 * fr["L_mid"] - 1e-12), xi)
     x[-1], y[-1] = x[0], y[0]
     return x * 1e3, y * 1e3
 
@@ -172,14 +174,14 @@ def fig_geometry_2d(res, zs, title, path):
     nrow = -(-len(zs) // ncol)
     fig, axes = plt.subplots(nrow, ncol, figsize=(7.5 * ncol, 7.8 * nrow), squeeze=False)
     for ax, (tag, z) in zip(axes.flat, zs.items()):
-        at_z = hp.nearest(nd["z"], z)
+        at_z = hpl.nearest(nd["z"], z)
         X = res["data"]["X"][at_z]
         sc = ax.scatter(X[:, 0] * 1e3, X[:, 1] * 1e3, c=T[at_z] - 273.15, cmap="coolwarm", s=14, zorder=3)
         fig.colorbar(sc, ax=ax, shrink=0.7, label="T (°C)")
         for xi in (-half_t, half_t):
             ax.plot(*_outline(fr, xi), color="k", lw=0.8)
-        th = hp.thermal_sides(res, z)
-        uniform = th["span"] < 1e-3 or hp.same_around(th)
+        th = hpl.thermal_sides(res, z)
+        uniform = th["span"] < 1e-3 or hpl.same_around(th)
         R = fr["a_mid"] / np.cos(np.pi / 6)
         for m in range(6):
             ang = fr["a0"] + m * np.pi / 3
@@ -202,7 +204,7 @@ def fig_geometry_2d(res, zs, title, path):
                     rotation=np.degrees(phi) % 180 - 90, rotation_mode="anchor")
         # s from V1 counter-clockwise, xi outward, on the first flat
         p0 = np.array([0.35, 0.65]) * fr["L_mid"]
-        x0, y0, n = hp.perimeter_point(fr, p0, 0.0)
+        x0, y0, n = hc.perimeter_point(fr, p0, 0.0)
         ax.annotate("", (x0[1] * 1e3, y0[1] * 1e3), (x0[0] * 1e3, y0[0] * 1e3),
                     arrowprops=dict(arrowstyle="->", color="tab:green", lw=2))
         ax.text(x0.mean() * 1e3, y0.mean() * 1e3, "  s", color="tab:green", fontsize=11, fontweight="bold")
@@ -237,7 +239,7 @@ def fig_geometry_3d(res, zs, title, path):
     fr, d = res["frame"], res["data"]
     nd = fr["nodes"]
     X, T = d["X"], d["T"] - 273.15
-    outer = hp.nearest(nd["xi"], nd["xi"].max())
+    outer = hpl.nearest(nd["xi"], nd["xi"].max())
     R = (fr["a_mid"] + fr["t"] / 2) / np.cos(np.pi / 6) * 1e3
     z0, z1 = fr["z0"] * 1e3, (fr["z0"] + fr["H"]) * 1e3
     # outer faces: one strip per flat and z band, coloured by the mean nodal T
@@ -352,8 +354,8 @@ def main():
             print(f"[SKIP] {sub}: no output in {case_rel}")
             continue
         _, cfg = fields_h5(case_rel)
-        heights = cfg.get("along_s_z") or hp.s_heights(res)
-        notes = {t: hot_cold_text(res, z, hp.thermal_sides(res, z), t) for t, z in heights.items()}
+        heights = cfg.get("along_s_z") or hpl.s_heights(res)
+        notes = {t: hot_cold_text(res, z, hpl.thermal_sides(res, z), t) for t, z in heights.items()}
         flags = {t: along_s_flags(res, z) for t, z in heights.items()}
         beam = beam_flags(res)
         # new along-s figures replace every older along-s figure of the same series
@@ -374,7 +376,7 @@ def main():
                 if kind is not None:
                     annotate(f, "bowing along z", [beam[kind]])
             shutil.move(f, os.path.join(dest, name))
-            print(f"[INFO] {os.path.relpath(os.path.join(dest, name), HERE)}")
+            print(f"[INFO] {os.path.relpath(os.path.join(dest, name), ROOT)}")
         fig_geometry_2d(res, heights, sub, os.path.join(dest, "geometry_2d.png"))
         fig_geometry_3d(res, heights, sub, os.path.join(dest, "geometry_3d.png"))
         files = [f for f in os.listdir(dest) if f != "README.md"]
