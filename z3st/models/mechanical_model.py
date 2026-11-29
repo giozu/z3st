@@ -36,6 +36,28 @@ class MechanicalModel:
         for key, value in self.mech_cfg.items():
             print(f"  {key:<20}: {value}")
 
+        # Inserisco il blocco del modello gas
+        try:
+            from gas_pressure import GasPressureModel
+        except ImportError:
+            from .gas_pressure import GasPressureModel
+
+        p0_init = float(self.mech_cfg.get("gas_p0", 4.1e6))
+        T0_init = float(self.mech_cfg.get("gas_T0", 823.0))
+        r_clad_in0 = float(self.mech_cfg.get("r_clad_in0", 4.18e-3))
+        r_fuel0 = float(self.mech_cfg.get("r_fuel0", 4.095e-3))
+        height0 = float(self.mech_cfg.get("height0", 77.0e-3))
+
+        self.gas_pressure_model = GasPressureModel(
+            p0=p0_init,
+            T0=T0_init,
+            r_clad_in0=r_clad_in0,
+            r_fuel0=r_fuel0,
+            height0=height0,
+        )
+        self._last_gas_step = -1
+        # --- Fine blocco
+
     # BC types handled per displacement component (single sub-space).
     _COMPONENT_BC_TYPES = (
         "Dirichlet_x", "Dirichlet_y", "Dirichlet_z",
@@ -818,6 +840,27 @@ class MechanicalModel:
                         val = self._value_at_step(raw)
                         bc["const"].value = np.array(val, dtype=dolfinx.default_scalar_type)
                         print(f"  [INFO] Updating Displacement Dirichlet on region {bc['id']} → {val}")
+
+                # --- INSERISCI QUI (16 spazi) ---
+                if self.current_step > 0 and self._last_gas_step != self.current_step:
+                    if T_current is not None and hasattr(T_current, "x"):
+                        T_gas_curr = float(np.mean(T_current.x.array))
+                    else:
+                        t_curr = float(getattr(self, "current_time", self.current_step * getattr(self, "dt", 1.0)))
+                        T_gas_curr = min(1173.0, 823.0 + 4.0 * t_curr)
+
+                    p_gas_curr = self.gas_pressure_model.pressure(T_gas=T_gas_curr, u=u_old)
+                    for _, bc_list in self.traction.items():
+                        for bc in bc_list:
+                            if bc.get("region_name") == "inner":
+                                bc["raw"] = -float(p_gas_curr)
+                                bc["const"].value = np.array(-float(p_gas_curr), dtype=dolfinx.default_scalar_type)
+                                print(
+                                    f"  [INFO] Ideal-gas inner pressure update (step {self.current_step}): "
+                                    f"T={T_gas_curr:.2f} K -> p={p_gas_curr/1e6:.4f} MPa (traction={-p_gas_curr:.2f} Pa)"
+                                )
+                    self._last_gas_step = self.current_step
+                # --- FINE BLOCCO ---        
 
             # --- update step-dependent tractions ---
             for _, bc_list in self.traction.items():
