@@ -1,0 +1,20 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# beam1d: IAEA VP2
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+
+# IAEA VP2 temperature (vp2_temperature.py of the Z3ST 3D case): axial ramp of VP1 (400 °C below
+# 1.5 m, linear over the core, constant above); at the top corners 500 °C (cold, +y) and 550 °C (hot, -y),
+# section shape clip(2 h / D + 0.5, 0, 1), h = -y (m), D = 0.15 m mid-wall corner-to-corner.
+thermal:
+  steel:
+  - type: expression
+    region: all
+    temperature: "673.15 + np.clip((z - 1.5) / 1.0, 0.0, 1.0) * (100.0 + 50.0 * np.clip(-2.0 * y / 0.15 + 0.5, 0.0, 1.0))"   # (K)
+
+# Clamp at the base as in the 3D case, tip free.
+mechanical:
+  steel:
+  - type: Dirichlet
+    region: bottom
+    displacement: [0.0, 0.0, 0.0]   # (u_x, u_y, u_z)
+    rotation: [0.0, 0.0]            # (u_x', u_y'): the section stays normal to the axis

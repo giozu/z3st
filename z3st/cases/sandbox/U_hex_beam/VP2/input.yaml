@@ -1,0 +1,21 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# beam_ET: IAEA VP2 (non-linear section T), Timoshenko beam
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+
+geometry_path: geometry.yaml
+boundary_conditions_path: boundary_conditions.yaml
+
+materials:  # the card of the Z3ST VP2 run (E, alpha, T_ref)
+  steel: ../../U_hex_shell/bowing/corner-corner/IAEA/VP2/15_15Ti_local.yaml
+
+models:
+  bending: true
+  axial: true
+
+section:
+  n_gauss: 4
+
+element:
+  n_gauss: 3
+
+case_3d: ../../U_hex_shell/bowing/corner-corner/IAEA/VP2
