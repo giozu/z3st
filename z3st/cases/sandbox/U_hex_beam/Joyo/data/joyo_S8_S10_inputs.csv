@@ -1,0 +1,12 @@
+# Temperature difference dT (degC) between the heated wall and the opposite parallel wall, centre line of the flats (Ohgama et al. 2025, documentazione/Cases/2025_JoyoExperimentalData_Bowing_Ohgama.pdf).
+# z_mm from the core support plate (beam coordinate z = z_mm + 530 mm).
+# Rows 800 to 2310 (source Table3): transcribed from Table 3 of the paper, no program involved.
+# Row 600 (source Fig3): onset of the heating, not tabulated; read from Fig. 3 on the page image (+/- 1 degC), not digitised.
+# Below 600 mm dT = 0; above 2310 mm constant. S10 is identical to IWGFR EX-1B (PNC Table 2, printed p. 155 of IWGFR/75 Part I: 55, 60, 50, 55, 5 degC at the same stations).
+z_mm,S8_dT_C,S9_dT_C,S10_dT_C,source
+600,0,0,0,Fig3
+800,15,37.5,55,Table3
+1040,20,42.5,60,Table3
+1340,15,35,50,Table3
+1840,17.5,40,55,Table3
+2310,2.5,2.5,5,Table3

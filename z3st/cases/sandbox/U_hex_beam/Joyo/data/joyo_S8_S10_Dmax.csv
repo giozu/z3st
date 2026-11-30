@@ -1,0 +1,7 @@
+# Maximum displacement at z = 2370 mm (Dmax_exp_mm, measured) and MAE of the three codes (ANL NUBOW-3D, CRIEPI ARKAS, JAEA FINAS), Ohgama et al. 2025, Table 4
+# (documentazione/Cases/2025_JoyoExperimentalData_Bowing_Ohgama.pdf). Transcribed from the table, no program involved; checked on the image of Table 4.
+# MAE = mean |computed - measured| over the 10 stations (Eq. 1 of the paper).
+case,Dmax_exp_mm,MAE_ANL_mm,MAE_CRIEPI_mm,MAE_JAEA_mm
+S8,5.5,0.3,0.4,0.2
+S9,9.8,0.4,0.1,0.6
+S10,13.5,0.7,0.3,0.9

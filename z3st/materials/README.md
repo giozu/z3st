@@ -63,6 +63,7 @@ conductivity model (`type: neural_network`, `gpr` or `magni`).
 | `magni_mox_thermal.py` | `k(T, ...)` and numpy versions, MA-MOX conductivity of Magni et al. (INSPYRE coefficients) |
 | `zircaloy_E.py` | `E(T)`, a constant 99.3 GPa written as a UFL expression |
 | `steel_1515Ti_Tdep.py` | 15-15Ti correlations of a PoliMi master thesis (Sobolev 2011, Di Marcello 2013, Többe 1975): `k_*`, `cp_*`, `E_*`, `eta_*`, `eigenstrain` (η(T) + optional void swelling), `sinh_creep_SI` (thesis units → `creep: nabarro_herring_structure` card keys), `creep_irr_B`; post-processing `rho`, yield/ultimate strength, creep rates, rupture time, CDF |
+| `steel_SUS316_Tdep.py` | SUS316 mean thermal expansion of the IWGFR/75 Part I specification (PNC SN9450 88-003): `alpha_m(T)`, `eta` (α_m (T − 293.15 K), from 20 °C, the room temperature of the PNC attachment), `thermal_strain(T, T_ref)` read by beam_ET and beam_EB; no `eigenstrain()` yet, needed before a 3D run |
 | `fuel_swelling.py` | `solid_gas_densification`, solid and gaseous swelling with early-life densification as an eigenstrain driven by burnup |
 | `sciantix_swelling.py` | eigenstrains from the SCIANTIX gaseous-swelling field, alone or with solid swelling and densification |
 | `fuel_profiles.py` | radial and axial power form factors: `rim_peaking`, `chopped_cosine`, `tabulated_axial`, `olander_plutonium_redistribution` |

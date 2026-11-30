@@ -1,0 +1,25 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# beam_ET / beam_EB: Joyo free bowing S9 (Ohgama et al. 2025)
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+
+# T = T0 + dT(z) (0.5 - x / d): linear across the flats, dT(z) the difference between the heated wall (x = -d/2)
+# and the opposite wall (x = +d/2), d = 0.07687 m = 0.07832 - 0.00145 (distance between the mid-wall lines; the paper gives T on the center line of the wall surface, so the depth in the thickness is an assumption).
+# dT(z): Table 3 of the paper at z_paper = 800, 1040, 1340, 1840, 2310 mm, plus 0 at 600 mm read from Fig. 3
+# (dT = 0 below 600 mm, constant above 2310 mm: no data). T0 = 293.15 K (room temperature, uniform part: no bow).
+# The distribution of T on the inclined walls is not given by the paper: linear in x is an assumption.
+thermal:
+  steel:
+  - type: expression
+    region: all
+    temperature: "293.15 + np.interp(z - 0.53, [0.6, 0.8, 1.04, 1.34, 1.84, 2.31], [0.0, 37.5, 42.5, 35.0, 40.0, 2.5]) * (0.5 - x / 0.07687)"   # (K)
+
+# Pivot at the plate (position fixed, rotation free) and bottom of the nozzle held in x and y (clearance 0.15 mm ignored):
+# no reaction in the free bow, theta(plate) = 0. Rotation not given = free; null = free component.
+mechanical:
+  steel:
+  - type: Dirichlet
+    region: plate
+    displacement: [0.0, 0.0, 0.0]   # (u_x, u_y, u_z)
+  - type: Dirichlet
+    region: bottom
+    displacement: [0.0, 0.0, null]  # (u_x, u_y, u_z): u_z free

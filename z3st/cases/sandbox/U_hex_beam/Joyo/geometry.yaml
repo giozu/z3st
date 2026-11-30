@@ -1,0 +1,28 @@
+name: hex_beam_Joyo
+geometry_type: hex_beam
+
+# Joyo single duct (Ohgama et al. 2025, Table 1 and Fig. 1): SUS316, 2970 mm long, 78.32 mm outer width
+# (flat to flat), 1.45 mm wall. z = 0 is the bottom of the entrance nozzle, the core support plate is at z = 0.53 m
+# (the paper z = 0), so z_paper = z - 0.53 m.
+D: 0.090432     # outer circumscribed diameter (m): 2 * 0.03916 / cos(30 deg), outer apothem 0.03916
+t: 0.00145      # wall thickness (m)
+H: 2.970        # height (m)
+orientation: vertical # corners on +-y, flats facing +-x: the heater is on the flat at -x, the duct bows towards +x
+wall: midline   # real | midline: exact annulus of thickness t, or thin wall (t ds) on the mid-wall contour as the IAEA closed forms (beam_ET, beam_EB)
+
+nz: 297         # elements along the height, h = 0.01 m: every station is a node
+
+stations:       # name: z (m); D01..D10 are the 10 measured heights, 570 to 2370 mm above the plate
+  bottom: 0.0       # bottom of the entrance nozzle (clearance 0.15 mm in the connecting tube)
+  plate: 0.53       # core support plate: pivot
+  D01: 1.10
+  D02: 1.30
+  D03: 1.50
+  D04: 1.70
+  D05: 1.90
+  D06: 2.10
+  D07: 2.30
+  D08: 2.50
+  D09: 2.70
+  D10: 2.90
+  top: 2.97

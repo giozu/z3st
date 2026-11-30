@@ -1,0 +1,19 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# beam_ET / beam_EB: Joyo single duct, free bowing S8-S10 (Ohgama et al. 2025)
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+
+geometry_path: geometry.yaml
+boundary_conditions_path: boundary_conditions_S10.yaml   # S8 | S9 | S10: one file per case
+
+materials:  # constant SUS316 card (E, nu, alpha, T_ref)
+  steel: SUS316_RT.yaml
+
+models:
+  bending: true
+  axial: true
+
+section:
+  n_gauss: 4  # Gauss points along the flat and through the wall (per trapezoid); the T kinks of VP2 needed 8, here T is linear in x
+
+element:
+  n_gauss: 3

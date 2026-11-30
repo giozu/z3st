@@ -1,0 +1,26 @@
+# Measured horizontal displacement D(z) of the free-bowing ducts S8, S9 and S10 (Ohgama et al. 2025, Fig. 4), z in mm from the core support plate.
+# The columns come from different sources and methods:
+# S10_mm: IWGFR/75 Part I (documentazione/biblio/IAEA_1990_IWGFR-75_VV-LMFBR-static-core-mechanics-codes_Part-I.pdf), ANALYSIS TABLE 2/1B (AT21B), printed p. 48, column EXPT, accuracy +/- 0.25 mm.
+#   S10 is the same experiment as IWGFR EX-1B (same dT and Dmax 13.5 mm). The ten values were first taken from the workbook S8-S10_and_IWGFR_free_bow_export.xlsx
+#   (made by Anara, an AI assistant, so not a primary source) and then checked against the page of the PDF. PNC Table 2 (printed p. 155) prints 14.6 mm at 2370 mm: not used (13.5 mm is also Table 4 of the paper).
+# S8_mm, S9_mm: DIGITISED from Fig. 4 of documentazione/Cases/2025_JoyoExperimentalData_Bowing_Ohgama.pdf with scripts/digitise_fig4.py (Python, numpy and Pillow; not a plot digitiser).
+#   Fig. 4 is a raster image of 1211 x 774 px in the PDF (no vector data), extracted with PyMuPDF (command in the script). Axes calibrated on the grid lines: 11.3 px per mm of D.
+#   The measured points (EXP) are black squares, mostly covered by the markers of the codes. The visible edge +/- 0.53 mm (half width of a visible square) gives the centre.
+#   The values are the ones printed by the script, rounded to 0.01 mm; the top station (2370 mm) is Dmax of Table 4 instead.
+# flag: left_edge, right_edge = black visible on one side, centre from the visible edge; Table4 = Dmax of Table 4; IWGFR = value printed in AT21B;
+#       hidden_code_mean = square covered by the markers: centroid of the code markers (proxy, NOT an experimental value; the MAE of the codes is 0.1 to 0.9 mm).
+# unc_mm: estimated error of the reading, not a measurement error. Calibrated on S10 (known profile): edge flags 0.01 to 0.07 mm typical, up to 0.27 mm; the proxy was off by 0.62 mm at z = 2170 mm.
+#   For S10 it is the accuracy quoted in AT21B.
+# Filter on flag to use only the visible data: an MAE on the visible stations only is higher than on all 10, because the black shows where EXP differs from the codes.
+# S8, S9: to be replaced by the numerical dataset if it arrives. Load with comment='#'.
+z_mm,S8_mm,S8_unc,S8_flag,S9_mm,S9_unc,S9_flag,S10_mm,S10_unc,S10_flag
+570,0.00,0.60,hidden_code_mean,0.00,0.60,hidden_code_mean,0.0,0.25,IWGFR
+770,0.35,0.25,right_edge,0.35,0.25,right_edge,0.2,0.25,IWGFR
+970,0.35,0.25,right_edge,0.27,0.60,hidden_code_mean,0.4,0.25,IWGFR
+1170,0.44,0.60,hidden_code_mean,0.88,0.60,hidden_code_mean,1.0,0.25,IWGFR
+1370,0.71,0.60,hidden_code_mean,1.59,0.60,hidden_code_mean,1.6,0.25,IWGFR
+1570,1.51,0.25,right_edge,2.65,0.60,hidden_code_mean,3.2,0.25,IWGFR
+1770,1.86,0.60,hidden_code_mean,3.54,0.25,left_edge,5.4,0.25,IWGFR
+1970,2.65,0.60,hidden_code_mean,5.75,0.60,hidden_code_mean,7.2,0.25,IWGFR
+2170,4.34,0.25,right_edge,7.74,0.60,hidden_code_mean,10.8,0.25,IWGFR
+2370,5.50,0.05,Table4,9.80,0.05,Table4,13.5,0.25,IWGFR

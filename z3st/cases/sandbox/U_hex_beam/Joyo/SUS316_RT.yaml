@@ -1,0 +1,24 @@
+name: SUS316 (Joyo duct, room temperature)
+
+# Joyo ex-core single-duct tests S8-S10 (Ohgama et al. 2025): duct and pads in SUS316 (Table 1), tests at room temperature
+# with the duct walls between about 20 and 80 degC (assumed: the paper gives no wall temperature level).
+# The paper gives no thermal expansion coefficient: alpha_m(T) is that of the IWGFR/75 Part I specification (PNC SN9450 88-003
+# section 4, file page 137), through the eigenstrain hook as in the 15-15Ti card. E, rho, k, cp: Brown Metals data sheet for
+# types 316 and 316L (a supplier sheet, not a paper); nu is the usual 0.3 of austenitic steels, TBC.
+# Neither E nor nu changes the free bow (S_E = S_nu = 0).
+
+# Mechanical properties
+E: 2.0e+11        # Young modulus (Pa), data sheet: 29e6 psi (200 GPa)
+nu: 0.3           # Poisson ratio (-), typical value TBC
+# Thermal expansion: eps* = (eta(T) - eta(T_ref)) / (1 + eta(T_ref)), eta = alpha_m(T) (T - 293.15 K), alpha_m referred to 20 degC (assumed)
+eigenstrain: materials.steel_SUS316_Tdep.eigenstrain   # beam_ET / beam_EB use only the module (thermal_strain); eigenstrain() for the 3D case, TBD
+expansion_law: IWGFR                                   # label: one correlation
+swelling_law: none
+T_ref: 293.15     # Stress-free temperature (K): room temperature, 20 degC
+
+# Thermal properties (T is imposed by the expression of boundary_conditions: no effect)
+k: 14.6           # (W/m.K), data sheet 20-100 degC
+cp: 450.0         # (J/kg.K), data sheet 68 degF
+
+# Physical properties
+rho: 8030         # Density (kg/m3), data sheet 8.03 g/cm3
