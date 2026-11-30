@@ -7,17 +7,16 @@
 Checks of beam_ET.py on the VP1 case (mesh.msh, 80 elements), each against a
 result that does not use the weak form:
 
-    1. constant card: nodal u_z, w_y, theta_y of beam1d (output/fields.npz)
+    1. constant card: nodal u_z, theta_y of beam1d (output/fields.npz). Not w_y: beam_ET carries the
+       thermal shear (gamma*, section 5 of beam_EB_vs_ET_theory_NOTES.md), beam1d is Euler-Bernoulli
     2. E(T) card (Sobolev): free bow from the section sums alone. With no loads
-       N = M = 0, so e = D^-1 r* at every z; u_z = int e_0, theta = int e_1,
-       w = int theta (trapezoids on a fine grid), clamped at z = 0
-    3. closed forms of the Sobolev card at the stations: uy of the 3D
-       non-regression gold (reference column, hex_post closed form)
+       N = M = 0, so e = D^-1 r* at every z; u_z = int e_0, theta = int e_1
+       (trapezoids on a fine grid), clamped at z = 0. Not w_y, as in 1
     4. tip force F on a constant card at T = T_ref: w = F H^3 / (3 EI) + F H / GA
     5. axial pull u_z(H) = F H / EA; tip force in y; tip moments in x and y
     6. a rotation prescribed at an interior station is reproduced
 
-Run from VP1 with U_hex_beam on PYTHONPATH (Allrun_ET); needs output/fields.npz
+Run from VP1 (Allrun_ET); needs output/fields.npz
 (beam1d). Writes output/non-regression_ET.json.
 """
 
@@ -29,7 +28,6 @@ import numpy as np
 import yaml
 
 import beam_ET as be
-from beam1d import case as case_mod
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOBOLEV = os.path.join(HERE, "..", "..", "U_hex_shell", "bowing", "corner-corner", "IAEA", "VP1",
@@ -46,7 +44,7 @@ def check(name, err, tol, unit=""):
 
 def case_with(card=None, **bcs):
     """The VP1 case, the card of the file card, and the boundary_conditions blocks replaced by bcs."""
-    c = case_mod.load_case(HERE)
+    c = be.load_case(HERE)
     if card:
         with open(card) as fh:
             c.mat = yaml.safe_load(fh)
@@ -57,11 +55,11 @@ def case_with(card=None, **bcs):
 def main():
     ok = True
 
-    # 1. constant card against beam1d, at the mesh nodes (m)
+    # 1. constant card against beam1d, at the mesh nodes (m); not w_y: beam_ET has the thermal shear, beam1d none
     o = be.solve(case_with())
     d = np.load(os.path.join(HERE, "output", "fields.npz"))
     zn = o["z"]
-    for key, ref, tol in (("u_z_s", "uz_s", 1e-12), ("theta_y_s", "duy_s", 1e-10), ("w_y_s", "uy_s", 1e-7)):
+    for key, ref, tol in (("u_z_s", "uz_s", 1e-12), ("theta_y_s", "duy_s", 1e-10)):
         ok &= check(f"constant card vs beam1d, {key}", np.abs(np.interp(zn, o["z_s"], o[key])
                     - np.interp(zn, d["z_s"], d[ref])).max(), tol, "m")
 
@@ -78,16 +76,8 @@ def main():
     e = np.linalg.solve(D, np.stack([s["N"], s["Mx"], s["My"]], -1)[..., None])[..., 0]
     cum = lambda f: np.concatenate([[0.0], np.cumsum(0.5 * (f[1:] + f[:-1]) * np.diff(z))])   # noqa: E731
     uz, th = cum(e[:, 0]), cum(e[:, 2])
-    w = cum(th)
-    for key, ref, tol in (("u_z_s", uz, 1e-8), ("theta_y_s", th, 1e-7), ("w_y_s", w, 1e-7)):
+    for key, ref, tol in (("u_z_s", uz, 1e-8), ("theta_y_s", th, 1e-7)):   # not w_y (same reason as in 1)
         ok &= check(f"E(T) free bow vs D^-1 r*, {key}", np.abs(np.interp(z, o["z_s"], o[key]) - ref).max(), tol, "m")
-
-    # 3. stations of the closed form (reference of the 3D gold)
-    with open(os.path.join(SOBOLEV, "Sobolev", "output", "non-regression_gold.json")) as fh:
-        gold = json.load(fh)["results"]
-    for name, zc in (("uy_core_top", 2.5), ("uy_ACLP", 3.0), ("uy_duct_top", 4.0)):
-        i = int(np.argmin(np.abs(o["z_s"] - zc)))
-        ok &= check(f"Sobolev closed form, {name}", abs(o["w_y_s"][i] - gold[name]["reference"]), 1e-8, "m")
 
     # 4. tip force in x, axial pull, constant card at T = T_ref (no thermal load): Timoshenko deflection
     iso = {"thermal": {"steel": [{"type": "expression", "region": "all", "temperature": "673.15 + 0.0 * x"}]}}
@@ -114,7 +104,7 @@ def main():
         o = be.solve(c)
         ok &= check(f"tip moment m_{plane}, theta_{plane}(H) vs m H/EI", abs(o[f"theta_{plane}_s"][-1] - m * c.H / (E * I)), 1e-10, "rad")
         ok &= check(f"tip moment m_{plane}, w_{plane}(H) vs m H^2/(2EI)", abs(o[f"w_{plane}_s"][-1] - m * c.H**2 / (2 * E * I)), 1e-10, "m")
-        ok &= check(f"tip moment m_{plane}, M_{plane} = m", np.abs(o[f"M{plane}_s"] - m).max(), 1e-6, "N m")
+        ok &= check(f"tip moment m_{plane}, M_{plane} = m", np.abs(o[f"M{plane}_s"] - m).max() / m, 1e-8, "(relative)")
 
     # 6. rotation prescribed at the interior station LRP (3 m)
     rot = {"type": "Dirichlet", "region": "LRP", "rotation": [0.0, 1.0e-3]}

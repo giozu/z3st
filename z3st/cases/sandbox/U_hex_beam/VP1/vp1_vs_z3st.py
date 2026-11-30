@@ -132,7 +132,7 @@ def main():
     ax2.plot((w3 - wb) * 1e6, z3 * 1e3, "-", color="k", lw=1.6, label="Z3ST - beam")
     ax2.plot(dw_shear * 1e6, z3 * 1e3, "--", color="#D55E00", lw=1.4,
              label=r"thermal shear $-c\,(\kappa^* - \kappa^*_0)$")
-    ax2.plot((w3 - wb - dw_shear) * 1e6, z3 * 1e3, ":", color="#009E73", lw=1.6, label="rest")
+    ax2.plot((w3 - wb - dw_shear) * 1e6, z3 * 1e3, ":", color="#009E73", lw=1.6, label="remainder: Z3ST - beam - thermal shear")
     ax2.axvline(0.0, color="#0072B2", lw=1.0)
     ax2.set_xlabel(r"Z3ST - beam ($\mu$m)")
     ax2.set_title("Difference from the beam (= closed form)")
@@ -157,7 +157,7 @@ def main():
     axt = fig.add_subplot(gs[1, :])
     axt.axis("off")
     head = ["station", "z (mm)", "IWGFR/75\nlinear theory", "beam 1D-1", "Z3ST 3D", "Z3ST - beam\n(mm)",
-            "Z3ST - beam\n(%)", "of which\nthermal shear", "rest", "AVERAGE(10)\n[min, max]"]
+            "Z3ST - beam\n(%)", "of which\nthermal shear", "remainder\n(Z3ST - beam\n- thermal shear)", "AVERAGE(10)\n[min, max]"]
     cells = [[r["station"], f"{r['z_mm']:.0f}", f"{r['theory_mm']:.3f}", f"{r['beam_mm']:.3f}", f"{r['z3st_mm']:.3f}",
               f"{r['z3st_minus_beam_mm']:+.4f}", f"{r['z3st_minus_beam_pct']:+.2f} %", f"{r['thermal_shear_mm']:+.4f}",
               f"{r['rest_mm']:+.4f}", f"{r['avg10_mm']:.3f} [{r['avg10_min_mm']:.3f}, {r['avg10_max_mm']:.3f}]"]

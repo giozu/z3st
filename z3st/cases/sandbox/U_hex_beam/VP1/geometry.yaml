@@ -6,6 +6,7 @@ D: 0.153464101  # outer circumscribed diameter (m): 2 * 0.066451905 / cos(30 deg
 t: 0.003        # wall thickness (m)
 H: 4.000        # height (m)
 orientation: vertical # flat | vertical; corners on +-y as the 3D case (MOOSE VP1)
+wall: real            # real | midline: exact annulus of thickness t, or thin wall (t ds) on the mid-wall contour as the IAEA closed forms (beam_ET, beam_EB)
 
 nz: 80  # elements along the height, h = 0.05 m: every station is a node; 120 or more fail the 1e-8 non-regression by round-off
 
