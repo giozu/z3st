@@ -1,0 +1,30 @@
+#!/bin/bash
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Z3ST: An open-source FEniCSx framework for thermo-mechanical analysis
+# Author: Bianca Funaro
+# Version: 0.4.1 (2026)
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+#
+# IAEA VP1, Q1: bow at the stations against the element size, one size at a time.
+# Each run is a copy of the case of .. with nf (along the flat), nt (through the wall) and nz (layers)
+# of the list, in $WORK outside the repository; a run with its fields file already there is skipped.
+# mesh_study.py reads the runs and writes results/bowing_corner-corner_IAEA_VP1/mesh_study/summary.json.
+set -e
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+CASE=$(dirname "$HERE")                      # VP1
+WORK=${WORK:-$HOME/vp1_mesh_study}
+RUNS="8,1,200 8,1,400 8,1,800 4,1,400 16,1,400 16,1,800 32,1,400 32,1,800 8,3,400 16,2,800 16,3,800"   # nf,nt,nz
+
+dirs=()
+for r in $RUNS; do
+    IFS=, read -r nf nt nz <<< "$r"
+    D="$WORK/nf${nf}_nt${nt}_nz${nz}"
+    dirs+=("$D")
+    [ -f "$D/output/vp1_const_fields_3d.h5" ] && continue
+    mkdir -p "$D"
+    cp "$CASE"/{input.yaml,boundary_conditions.yaml,mesh.geo,15_15Ti_const.yaml,vp1_temperature.py} "$D"
+    sed -e "s/^nf: .*/nf: $nf/" -e "s/^nt: .*/nt: $nt/" -e "s/^nz: .*/nz: $nz/" "$CASE/geometry.yaml" > "$D/geometry.yaml"
+    (cd "$D" && gmsh $(python3 -m z3st.utils.geo_args) mesh.geo -3 > log_mesh.md && python3 -m z3st > log_z3st.md)
+    echo "done: nf $nf, nt $nt, nz $nz"
+done
+python3 "$HERE/mesh_study.py" "${dirs[@]}"
