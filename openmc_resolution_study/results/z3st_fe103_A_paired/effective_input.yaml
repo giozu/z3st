@@ -1,0 +1,32 @@
+regime: axisymmetric
+lhr_W_m: 2624.671916010499
+wall_temperature_K: 300.0
+reference_temperature_K: 293.15
+gas_temperature_K: 300.0
+solver_settings:
+  max_iters: 100
+  relax_T: 0.85
+  relax_u: 1.0
+  relax_adaptive: false
+models:
+  thermal: true
+  mechanical: true
+  gap_conductance:
+    type: Fixed
+    value: 1589.7922251500222
+    surface_a: stack_gap
+    surface_b: clad_gap
+thermal:
+  solver: linear
+  linear_solver: direct_mumps
+  analysis: stationary
+  rtol: 1.0e-10
+  stag_tol: 1.0e-09
+  convergence: rel_norm
+mechanical:
+  solver: linear
+  linear_solver: direct_mumps
+  rtol: 1.0e-10
+  stag_tol: 1.0e-09
+  convergence: rel_norm
+boundary_conditions_path: /home/simone/z3st/z3st/cases/verification/fuel_element/fe103_full_2D/boundary_conditions.yaml

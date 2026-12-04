@@ -1,0 +1,12 @@
+{
+  "fe101_10x20": {
+    "geometry_entities_equal_to_archive": 497,
+    "fine_bin_material_or_cell_checks": 800,
+    "A_B_geometry_materials_and_tallies_equal": true
+  },
+  "fe103_3x20": {
+    "geometry_entities_equal_to_archive": 4571,
+    "fine_bin_material_or_cell_checks": 240,
+    "A_B_geometry_materials_and_tallies_equal": true
+  }
+}

@@ -1,0 +1,54 @@
+regime: axisymmetric
+geometry_path: geometry.yaml
+boundary_conditions_path: /home/simone/z3st/mesh_convergence_study/fe101_intermediate/boundary_conditions.yaml
+mesh_path: mesh.msh
+materials:
+  fuel: fuel.yaml
+  aluminum: aluminum.yaml
+  graphite: graphite.yaml
+  sm_disk: sm_disk.yaml
+lhr_W_m: 8780.0
+solver_settings:
+  max_iters: 120
+  relax_T: 0.85
+  relax_u: 1.0
+  relax_adaptive: false
+models:
+  thermal: true
+  mechanical: true
+  gap_conductance:
+    type: Gas
+    value: 15.8
+    relax: 0.5
+    contact_coupling:
+      enabled: false
+      meyer_hardness: 9.65e8
+      gas_thickness: 4.0e-06
+    surface_a: fuel_gap
+    surface_b: clad_gap
+  contact:
+    surface_a: fuel_gap
+    surface_b: clad_gap
+    penalty_stiffness: 5.0e13
+    initial_gap: 0.00013
+thermal:
+  solver: linear
+  linear_solver: direct_mumps
+  analysis: stationary
+  rtol: 1.0e-10
+  stag_tol: 1.0e-09
+  convergence: rel_norm
+mechanical:
+  solver: linear
+  linear_solver: direct_mumps
+  rtol: 1.0e-10
+  stag_tol: 1.0e-09
+  convergence: rel_norm
+coupling:
+  native_fima:
+    enabled: true
+    material: fuel
+    axial_origin_cm: 10.2
+    history_path: /home/simone/z3st/z3st/cases/verification/neutronics/fe101_10x10_depletion/preparation/high_statistics_40000_40_15/run_3500h_ED/postprocessing/zest_FIMA_2D_10x10.csv
+time:
+- 12600000

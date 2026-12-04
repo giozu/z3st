@@ -1,0 +1,16 @@
+{
+  "mesh_path": "/home/simone/z3st/mesh_convergence_study/fe103_coarse/mesh.msh",
+  "mesh_sha256": "e152b1d964289e0df91a66dcdfed6d88694a94baa8e86364a9bdd7d1867c4322",
+  "cell_count": 1188,
+  "power_source_W": 4471.9243458267765,
+  "power_mapped_W": 4471.924345826784,
+  "power_delta_W": 7.275957614183426e-12,
+  "max_coverage_error": 5.329070518200751e-15,
+  "FIMA_DG0_sha256": null,
+  "source": {
+    "data_path": "/home/simone/z3st/openmc_resolution_study/results/fe103_A.json",
+    "data_sha256": "71f67c434bc0ad82ae9381c54f813d5be846cdb70ebf1ac2d0439e2682031faa",
+    "key": "paired_coarse"
+  },
+  "bin_count": 30
+}

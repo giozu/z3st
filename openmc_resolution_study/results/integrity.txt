@@ -1,0 +1,6 @@
+PASS: 3139 percorsi e SHA-256 sotto z3st/cases e mesh_convergence_study coincidono prima/dopo.
+PASS: git status --short coincide fuori da openmc_resolution_study.
+PASS: digest di git diff --binary identico allo snapshot delle modifiche preesistenti.
+Unica voce nuova in git status --short: ?? openmc_resolution_study/
+Eseguiti solo i due trasporti A (10×20 FE101, 3×20 FE103) e le sei solve Z3ST appaiate.
+Nessuna nuova depletion, nessun raffinamento radiale, nessun commit o push.

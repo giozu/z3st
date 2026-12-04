@@ -1,0 +1,11 @@
+# The compact setup.json and timing.json files are retained beside each pilot.
+/*/[AB]/model.xml
+/results/protected.*.sha256
+/results/diff.before.sha256
+/results/status.*.txt
+
+# Publish just the final figures and compact per-bin CSVs for this study.
+!/results/fe101_A_profiles.png
+!/results/fe103_A_profiles.png
+!/results/fe101_A_bins.csv
+!/results/fe103_A_bins.csv

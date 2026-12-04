@@ -1,0 +1,136 @@
+{
+  "face_connected_components": 1,
+  "bonded_interior_facets": 132,
+  "max_axis_abs_ur_m": 0.0,
+  "max_support_abs_uz_m": 0.0,
+  "power_by_material_W": {
+    "fuel": 5253.22858031612,
+    "aluminum": 0.0,
+    "graphite": 0.0,
+    "sm_disk": 0.0
+  },
+  "sink_reaction_W": 5253.228589757295,
+  "energy_imbalance_W": 9.441174370294902e-06,
+  "power_across_open_gap_W": 4987.97785526308,
+  "Tmax_K": 482.41245965425446,
+  "Tmin_K": 299.99999996126076,
+  "fuel_axis_temperature_K_by_active_fraction": {
+    "0": 318.68720410853945,
+    "0.1": 413.56564302960817,
+    "0.25": 445.7902448791051,
+    "0.5": 480.69635062754224,
+    "0.75": 454.66419066948094,
+    "0.9": 414.05011260646666,
+    "1": 318.232058358209
+  },
+  "midplane_gap_temperature_jump_K": 111.60552577637522,
+  "midplane_fuel_surface_ur_m": 2.2958211793852322e-05,
+  "minimum_deformed_gap_m": 0.00010513754760909215,
+  "max_abs_ur_m": 2.317262958184538e-05,
+  "max_abs_uz_m": 0.0003823283333593916,
+  "sections": {
+    "fuel": {
+      "delta_length_m": 0.0003390039411868593,
+      "bottom_mean_uz_m": 1.9003104135703682e-05,
+      "top_mean_uz_m": 0.00035800704532256295,
+      "top_uz_range_m": [
+        0.00035703798520656655,
+        0.00035922182571600014
+      ]
+    },
+    "cladding": {
+      "delta_length_m": 0.0003601323716107009,
+      "bottom_mean_uz_m": 8.366472532065276e-06,
+      "top_mean_uz_m": 0.0003684988441427662,
+      "top_uz_range_m": [
+        0.00036845553868824907,
+        0.00036853610639666663
+      ]
+    },
+    "assembly": {
+      "delta_length_m": 0.00038232833274997057,
+      "bottom_mean_uz_m": 0.0,
+      "top_mean_uz_m": 0.00038232833274997057,
+      "top_uz_range_m": [
+        0.0003823283312510354,
+        0.0003823283333593916
+      ]
+    }
+  },
+  "materials": {
+    "fuel": {
+      "von_mises_cell_max_Pa": 23698203.526854347,
+      "max_abs_uz_m": 0.00035922182571600014,
+      "max_abs_ur_m": 2.317262958184538e-05
+    },
+    "aluminum": {
+      "von_mises_cell_max_Pa": 88604415.56537722,
+      "max_abs_uz_m": 0.0003823283333593916,
+      "max_abs_ur_m": 3.7149525024240042e-06
+    },
+    "graphite": {
+      "von_mises_cell_max_Pa": 706739.0378490202,
+      "max_abs_uz_m": 0.0003686119668344757,
+      "max_abs_ur_m": 3.370919481393378e-06
+    },
+    "sm_disk": {
+      "von_mises_cell_max_Pa": 55003431.89489479,
+      "max_abs_uz_m": 0.00035922182571600014,
+      "max_abs_ur_m": 3.7149525024240042e-06
+    }
+  },
+  "gap": {
+    "minimum_m": 0.00010513754760909215,
+    "minimum_z_m": 0.19261666666623242,
+    "mean_m": 0.00011024876791526755
+  },
+  "delta_length_m": {
+    "fuel": 0.0003390039411868593,
+    "cladding": 0.0003601323716107009,
+    "assembly": 0.00038232833274997057
+  },
+  "contact_pressure_Pa": 0.0,
+  "Tmax_rz_m": [
+    4.3853809472595335e-20,
+    0.19261666666623237
+  ],
+  "h_gap_W_m2K": 1439.3497420721997,
+  "stress_fixed_bands_Pa": {
+    "fuel": {
+      "interior": 23698203.526854347,
+      "lower": 13024079.232453218,
+      "upper": 12791041.739618357
+    },
+    "aluminum": {
+      "interior": 55395710.23987318,
+      "lower": 88549789.00963461,
+      "upper": 88604415.56537722
+    },
+    "graphite": {
+      "interior": null,
+      "lower": 705995.8427395449,
+      "upper": 706739.0378490202
+    },
+    "sm_disk": {
+      "interior": null,
+      "lower": 55003431.89489479,
+      "upper": 54522853.24549131
+    }
+  },
+  "preflight": {
+    "mesh_path": "/home/simone/z3st/mesh_convergence_study/fe101_intermediate/mesh.msh",
+    "mesh_sha256": "a755018e32a1ff1e466c4f7a58cf7526b9e75d4bbbe28ee7701f04a2024b2975",
+    "cell_count": 1426,
+    "power_source_W": 5253.22858031611,
+    "power_mapped_W": 5253.228580316123,
+    "power_delta_W": 1.2732925824820995e-11,
+    "max_coverage_error": 1.5987211554602254e-14,
+    "FIMA_DG0_sha256": "7309af5bd79338ecb1c40a1c49b6d04b54807c319ed6c4cdb3c5c557a366e7ae",
+    "source": {
+      "data_path": "/home/simone/z3st/openmc_resolution_study/results/fe101_A.json",
+      "data_sha256": "a979d647e1ab8529ff4055922d26e05a25db800c0d0bdec8e2c995ba4f5f01c5",
+      "key": "paired_coarse"
+    },
+    "bin_count": 100
+  }
+}
