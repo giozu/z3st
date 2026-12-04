@@ -103,6 +103,26 @@ Il confronto appaiato a histories costanti dà +30,9% e +29,5% sull’errore med
 
 L’opzione B, preparata e lasciata senza esecuzione, è sopra i budget stimati per media e massimo, ossia 2,0 M contro circa 1,8–1,9 M per FE101 e 7,0 M contro circa 5,9–6,3 M per FE103. Il rispetto effettivo della precisione andrebbe verificato con i tally della B. Il pilot A è stato usato per il confronto termo-meccanico esplorativo perché chiude il bilancio appaiato, mostra struttura assiale osservabile e i risultati globali sono vicini al tally originale sulla stessa mesh.
 
+## Stress interni a mesh FEM fissata
+
+La misura è il **von Mises del tensore di Cauchy 3D assialsimmetrico interpolato in DG0**, un valore per cella. Uso le bande assiali interne definite nella Fase 1, selezionando le celle dal centroide: 17,780–337,820 mm per FE101 e 15,875–365,125 mm per FE103. Le coordinate `(r, z)` dei massimi, quando presenti, sono i centroidi delle celle, con z misurata dal fondo del fuel attivo. I digest delle due mesh coincidono all’interno di ciascun confronto (1426 celle FE101, 1188 FE103). Le variazioni sono fine meno paired coarse, con la percentuale riferita al paired coarse.
+
+| Caso / materiale | Massimo coarse (MPa) | Massimo fine (MPa) | Centroide coarse → fine (r, z in mm) | Δ (MPa) | Δ % |
+| --- | ---: | ---: | --- | ---: | ---: |
+| FE101 10×10 → 10×20, fuel | 23,698204 | 23,908435 | — | +0,210232 | +0,88712% |
+| FE101 10×10 → 10×20, alluminio | 55,395710 | 55,396152 | — | +0,000442 | +0,00080% |
+| FE103 3×10 → 3×20, fuel | 228,845160 | 229,759504 | (3,0333; 179,9167) → stessa cella | +0,914344 | +0,39955% |
+| FE103 3×10 → 3×20, SS304 | 7,525712 | 7,563324 | (18,3325; 179,9167) → stessa cella | +0,037612 | +0,49978% |
+| FE103 3×10 → 3×20, zirconio | 73,555797 | 73,819023 | (2,5650; 179,9167) → stessa cella | +0,263226 | +0,35786% |
+
+Per FE103 il massimo per materiale salvato con le coordinate coincide con il massimo interno e ricade effettivamente nella banda. Per FE101 sono stati salvati i massimi scalari per banda, senza centroidi o campo per cella. La posizione del gap minimo e quella di Tmax non determinano la posizione dello stress massimo. Grafite e dischi Sm, ove presenti, sono fuori dalla banda interna.
+
+**Verifica meno dipendente da una singola cella.** Per FE103 ho calcolato il P95 dei massimi di ciascuno dei 16 strati assiali interni. È un percentile per strato, senza pesi volumetrici. Nel fuel passa da **228,302522 a 229,304088 MPa** (+1,001566 MPa, +0,43870%). Nel clad SS304 passa da **7,510843 a 7,550354 MPa** (+0,039511 MPa, +0,52605%). Le variazioni hanno lo stesso ordine dei massimi. I profili di strato archiviati coprono solo fuel e SS304. Per FE101, e per lo zirconio FE103, gli output non contengono una distribuzione da cui ricavare un percentile.
+
+**FE101, interfaccia del gap.** La pressione del modello di contatto è **0 Pa** in entrambe le solve. Il gap minimo passa da **105,138 a 105,036 µm**, in entrambi i casi a z = 192,617 mm. Il gap è aperto e la trazione di contatto è nulla. Gli stress nella fascia di solido adiacente al gap non sono disponibili separatamente negli output. Il massimo interno nel clad resta una metrica del solido e non rappresenta una pressione di contatto.
+
+Le variazioni riportate misurano la sensibilità al solo raffinamento assiale di q‴ sul FEM fissato. I confronti di mesh della Fase 1 hanno mostrato una sensibilità maggiore dei massimi interni nel fuel e nel clad FE103. Questi risultati non dimostrano convergenza assoluta dello stress. [Dati e riferimenti alle solve già archiviate](results/paired_stress.json)
+
 ## Interpretazione
 
 1. **FE101 e FE103 mostrano struttura assiale risolta dal tally 2×.** In entrambi il massimo locale sale di circa il 2% rispetto al tally appaiato, ma il segnale di struttura è più leggibile dal profilo complessivo e dai contrasti fra sotto-bin. FE103 mostra evidenza più netta di contrasto locale, con 9 coppie su 30 sopra tre errori standard, contro 3 su 100 in FE101. Il massimo FE101 va interpretato insieme al rumore e allo scarto del replay grossolano rispetto all’archivio.

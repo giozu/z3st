@@ -1,0 +1,127 @@
+{
+  "measure": "von Mises from the 3D axisymmetric Cauchy stress tensor interpolated to DG0 per cell",
+  "coordinate_origin": "z=0 at active fuel bottom; positions are cell centroids",
+  "delta_definition": "fine minus paired coarse, percent relative to paired coarse",
+  "cases": {
+    "fe101": {
+      "metrics": [
+        "results/z3st_fe101_A_paired/metrics.json",
+        "results/z3st_fe101_A_fine/metrics.json"
+      ],
+      "mesh_sha256": "a755018e32a1ff1e466c4f7a58cf7526b9e75d4bbbe28ee7701f04a2024b2975",
+      "mesh_cells": 1426,
+      "interior_z_range_mm": [
+        17.780000000000005,
+        337.82
+      ],
+      "materials": {
+        "fuel": {
+          "coarse_MPa": 23.698203526854346,
+          "fine_MPa": 23.908435045601024,
+          "coarse_peak_rz_mm": null,
+          "fine_peak_rz_mm": null,
+          "fine_minus_coarse_MPa": 0.21023151874667778,
+          "absolute_difference_MPa": 0.21023151874667778,
+          "fine_minus_coarse_percent": 0.8871200659089938
+        },
+        "aluminum": {
+          "coarse_MPa": 55.395710239873175,
+          "fine_MPa": 55.39615228613647,
+          "coarse_peak_rz_mm": null,
+          "fine_peak_rz_mm": null,
+          "fine_minus_coarse_MPa": 0.00044204626329243183,
+          "absolute_difference_MPa": 0.00044204626329243183,
+          "fine_minus_coarse_percent": 0.0007979792322876513
+        }
+      },
+      "contact": {
+        "pressure_Pa": [
+          0.0,
+          0.0
+        ],
+        "minimum_gap_um": [
+          105.13754760909215,
+          105.03568461564112
+        ],
+        "minimum_gap_z_mm": [
+          192.61666666623242,
+          192.61666666623242
+        ],
+        "near_gap_solid_stress_available": false
+      }
+    },
+    "fe103": {
+      "metrics": [
+        "results/z3st_fe103_A_paired/metrics.json",
+        "results/z3st_fe103_A_fine/metrics.json"
+      ],
+      "mesh_sha256": "e152b1d964289e0df91a66dcdfed6d88694a94baa8e86364a9bdd7d1867c4322",
+      "mesh_cells": 1188,
+      "interior_z_range_mm": [
+        15.875,
+        365.12500000000006
+      ],
+      "materials": {
+        "fuel": {
+          "coarse_MPa": 228.84516013276792,
+          "fine_MPa": 229.75950365777186,
+          "coarse_peak_rz_mm": [
+            3.0333333333329238,
+            179.9166666662326
+          ],
+          "fine_peak_rz_mm": [
+            3.0333333333329238,
+            179.9166666662326
+          ],
+          "fine_minus_coarse_MPa": 0.9143435250039399,
+          "absolute_difference_MPa": 0.9143435250039399,
+          "fine_minus_coarse_percent": 0.39954680469251347,
+          "P95_axial_layer_maxima": {
+            "layer_count": 16,
+            "coarse_MPa": 228.30252157726488,
+            "fine_MPa": 229.30408798744122,
+            "fine_minus_coarse_MPa": 1.0015664101763377,
+            "fine_minus_coarse_percent": 0.4387014226811225
+          }
+        },
+        "ss304": {
+          "coarse_MPa": 7.525712312242636,
+          "fine_MPa": 7.56332425493939,
+          "coarse_peak_rz_mm": [
+            18.332499999999776,
+            179.9166666662326
+          ],
+          "fine_peak_rz_mm": [
+            18.332499999999776,
+            179.9166666662326
+          ],
+          "fine_minus_coarse_MPa": 0.03761194269675482,
+          "absolute_difference_MPa": 0.03761194269675482,
+          "fine_minus_coarse_percent": 0.499779172206313,
+          "P95_axial_layer_maxima": {
+            "layer_count": 16,
+            "coarse_MPa": 7.510842947134454,
+            "fine_MPa": 7.550353692889797,
+            "fine_minus_coarse_MPa": 0.039510745755343635,
+            "fine_minus_coarse_percent": 0.5260494199311919
+          }
+        },
+        "zirconium": {
+          "coarse_MPa": 73.55579733583033,
+          "fine_MPa": 73.8190232416226,
+          "coarse_peak_rz_mm": [
+            2.564999999999227,
+            179.9166666662326
+          ],
+          "fine_peak_rz_mm": [
+            2.564999999999227,
+            179.9166666662326
+          ],
+          "fine_minus_coarse_MPa": 0.2632259057922661,
+          "absolute_difference_MPa": 0.2632259057922661,
+          "fine_minus_coarse_percent": 0.35785881647162043
+        }
+      }
+    }
+  }
+}
