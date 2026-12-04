@@ -9,9 +9,11 @@ Thin ctypes binding to the SCIANTIX C-linkage coupling entry point.
 SCIANTIX already exposes, for the TRANSURANUS coupling, an ``extern "C"`` API in
 ``coupling/TUSrcCoupling.h``::
 
-    void getSciantixOptions(int options[], double scaling_factors[]);
+    void getSciantixOptions(int options[], double scaling_factors[],
+                            double thermochemistry[], ThermochemistrySettings** settings);
     void callSciantix(int options[], double history[], double variables[],
-                      double scaling_factors[], double diffusion_modes[]);
+                      double scaling_factors[], double diffusion_modes[],
+                      double thermochemistry[], const ThermochemistrySettings* settings);
 
 so no new C/C++ is needed beyond compiling SCIANTIX as a SHARED library (see
 README.md). This wrapper loads that library, owns the per-point state arrays,
@@ -22,16 +24,18 @@ Arrays in, arrays out: all state is carried in ``history`` (old/new pairs) and
 ``variables`` between calls. One ``SciantixSolver`` instance == one integration
 point (e.g. a radial ring).
 
-Index map and array sizes verified 2026-06-18 against SCIANTIX v2.2.1 source
+Entry points, array sizes and index map verified 2026-12-04 against SCIANTIX v2.5
+(``main``, commit 6f4d60c1); they were first written against v2.2.1, whose entry
+points had two and five arguments. Sources
 (``include/MainVariables.h``, ``src/operations/SetVariablesFunctions.C``,
 ``src/operations/SetVariables.C``, ``src/coupling/TUSrcCoupling.C``): array sizes
-options[40]/history[20]/variables[300]/scaling_factors[20]/diffusion_modes[720];
+options[40]/history[20]/variables[300]/scaling_factors[20]/thermochemistry[300];
+diffusion_modes is 480 in a -DCOUPLING_TU build and 720 otherwise (720 allocated);
 history slots and the swelling(24/36)/burnup(38) output slots confirmed;
 ``history[6]`` is the time step in seconds (drives ``physics_variable["Time step"]``).
 
 Validated end-to-end against the SCIANTIX standalone regression case
-``regression/baker/test_Baker1977__1273K`` (see ``validate_baker.py``): all four
-engineering outputs match the standalone gold to ~1e-7 relative error.
+``validation/baker/test_Baker1977__1273K`` (see ``validate_baker.py``).
 
 Two non-obvious facts, both handled in ``load_initial_conditions`` /
 ``_apply_initialization``:
@@ -62,12 +66,13 @@ import os
 
 import numpy as np
 
-# --. array sizes (SCIANTIX include/MainVariables.h, v2.2.1; verified 2026-06-18) --..
+# --. array sizes (SCIANTIX include/MainVariables.h, v2.5; verified 2026-12-04) --..
 OPTIONS_SIZE = 40
 HISTORY_SIZE = 20
 VARIABLES_SIZE = 300
 SCALING_FACTORS_SIZE = 20
-DIFFUSION_MODES_SIZE = 720    # = N_MODE_BLOCKS(18) * N_DIFFUSION_MODES(40), exact
+DIFFUSION_MODES_SIZE = 720    # 18 mode blocks x 40 modes; a -DCOUPLING_TU build uses the first 480
+THERMOCHEMISTRY_SIZE = 300
 
 # --. history[] layout — what the HOST writes each step (old/new pairs) --..
 # (src/operations/SetVariablesFunctions.C::initializeHistoryVariable)
@@ -112,28 +117,29 @@ _FG_STATES = {
     "released":       (V_XE_RELEASED, V_KR_RELEASED),
 }
 
-# --. initial-conditions slot map: (variables[] start index, count) per data
-# line of a standalone input_initial_conditions.txt, IN FILE ORDER. Mirrors
-# src/file_manager/InputReading.C:154-232. The coupling entry (callSciantix)
-# does NOT read that file, so the host must seed these before the first call.
-# Values are passed verbatim (the U line is % of heavy atoms; SCIANTIX converts
-# to at/m^3 internally using the fuel density).
-_IC_SLOTS = [
-    (0, 1),    # grain radius (m)
-    (1, 6),    # Xe:  produced, intragranular, intra-solution, intra-bubbles, gb, released
-    (7, 6),    # Kr:  same six
-    (13, 6),   # He:  same six
-    (19, 2),   # intragranular bubbles: concentration (at/m^3), radius (m)
-    (38, 1),   # burnup (MWd/kgUO2)
-    (39, 1),   # effective burnup (MWd/kgUO2)
-    (65, 1),   # irradiation time (h)
-    (40, 1),   # fuel density (kg/m^3)
-    (41, 5),   # U234 U235 U236 U237 U238 (% of heavy atoms)
-    (48, 7),   # Xe133: produced, intragranular, solution, bubbles, decayed, gb, released
-    (57, 7),   # Kr85m: same seven
-    (66, 1),   # stoichiometry deviation
-    (150, 1),  # chromium content (ppm)
-]
+# --. initial conditions: entry name -> (variables[] start index, count), as in
+# src/file_manager/InputReading.C. A line of input_initial_conditions.txt reads
+# "values  # Name (description)". The coupling entry (callSciantix) does not read
+# that file, so the host seeds these before the first call. Values are passed
+# verbatim (the U line is % of heavy atoms, converted in _apply_initialization).
+_IC_SLOTS = {
+    "Grain_radius[0]": (0, 1),                     # (m)
+    "Initial_composition_Xe": (1, 6),              # produced, intragranular, solution, bubbles, gb, released
+    "Initial_composition_Kr": (7, 6),
+    "Initial_composition_He": (13, 6),
+    "Initial_intragranular_bubbles": (19, 2),      # concentration (bub/m3), radius (m)
+    "Burn_up[0]": (38, 1),                         # (MWd/kgUO2)
+    "Effective_burn_up[0]": (39, 1),
+    "Irradiation_time[0]": (65, 1),                # (h)
+    "Fuel_density[0]": (40, 1),                    # (kg/m3)
+    "Initial_composition_U": (41, 5),              # U234 U235 U236 U237 U238 (% of heavy atoms)
+    "Initial_composition_Xe133": (48, 7),
+    "Initial_composition_Kr85m": (57, 7),
+    "Initial_stoichiometry_deviation[0]": (66, 1),
+    "Chromium_content": (150, 1),
+    "Intergranular_bubble_concentration[0]": (25, 1),  # optional (bub/m2)
+    "Surface_tension": (203, 1),                       # optional
+}
 
 
 class SciantixSolver:
@@ -142,7 +148,8 @@ class SciantixSolver:
     Holds the persistent state arrays and advances them one step per call.
     """
 
-    def __init__(self, libpath=None, lib=None, options=None, scaling_factors=None):
+    def __init__(self, libpath=None, lib=None, options=None, scaling_factors=None,
+                 settings=None):
         """Create one integration point.
 
         ``lib`` (a pre-loaded ``ctypes.CDLL``) and ``options`` / ``scaling_factors``
@@ -159,15 +166,21 @@ class SciantixSolver:
             self._lib = ctypes.CDLL(libpath)
         c_int_p = ctypes.POINTER(ctypes.c_int)
         c_dbl_p = ctypes.POINTER(ctypes.c_double)
-        self._lib.callSciantix.argtypes = [c_int_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p]
+        self._lib.callSciantix.argtypes = [c_int_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p,
+                                           c_dbl_p, ctypes.c_void_p]
         self._lib.callSciantix.restype = None
-        self._lib.getSciantixOptions.argtypes = [c_int_p, c_dbl_p]
+        self._lib.getSciantixOptions.argtypes = [c_int_p, c_dbl_p, c_dbl_p,
+                                                 ctypes.POINTER(ctypes.c_void_p)]
         self._lib.getSciantixOptions.restype = None
 
         # persistent state (contiguous, C-typed, owned by this instance)
         self.history = np.zeros(HISTORY_SIZE, dtype=np.float64)
         self.variables = np.zeros(VARIABLES_SIZE, dtype=np.float64)
         self.diffusion_modes = np.zeros(DIFFUSION_MODES_SIZE, dtype=np.float64)
+        self.thermochemistry = np.zeros(THERMOCHEMISTRY_SIZE, dtype=np.float64)
+        # Thermochemistry settings, allocated by SCIANTIX only with iThermochimica > 0;
+        # a null pointer otherwise.
+        self.settings = settings if settings is not None else ctypes.c_void_p()
 
         if options is not None:
             # share the model selection / scaling factors read once elsewhere
@@ -177,7 +190,9 @@ class SciantixSolver:
             self.options = np.zeros(OPTIONS_SIZE, dtype=np.int32)
             self.scaling_factors = np.ones(SCALING_FACTORS_SIZE, dtype=np.float64)
             # pull SCIANTIX's default options + scaling factors (which models are on)
-            self._lib.getSciantixOptions(self._ip(self.options), self._dp(self.scaling_factors))
+            self._lib.getSciantixOptions(
+                self._ip(self.options), self._dp(self.scaling_factors),
+                self._dp(self.thermochemistry), ctypes.byref(self.settings))
         self._initialised = False
 
     # ctypes pointer helpers
@@ -197,28 +212,30 @@ class SciantixSolver:
         (``callSciantix``) does not read this file — that is standalone-only
         (``file_manager/InputReading.C``) — so without seeding, fuel density and
         heavy-metal content are zero and burnup -> inf, gas -> nan. This mirrors
-        ``InputReading.C:154-232``: data lines (blank/``#`` lines skipped) are
-        consumed in file order and mapped to ``variables[]`` via ``_IC_SLOTS``.
+        ``InputReading.C``: data lines (blank and comment-only lines skipped) are
+        mapped by entry name to ``variables[]`` via ``_IC_SLOTS``.
         Returns self so it can be chained after the constructor.
         """
-        data_lines = []
+        seen = set()
         with open(path) as fh:
             for line in fh:
-                s = line.strip()
-                if not s or s.startswith("#"):
+                values, _, comment = line.partition("#")
+                name = comment.split()[0] if comment.split() else ""
+                if not values.strip():
                     continue
-                data_lines.append([float(tok) for tok in s.replace(",", " ").split()])
-        if len(data_lines) < len(_IC_SLOTS):
-            raise ValueError(
-                f"{path}: {len(data_lines)} data lines, expected >= {len(_IC_SLOTS)}"
-            )
-        for (start, count), vals in zip(_IC_SLOTS, data_lines):
-            if len(vals) < count:
-                raise ValueError(
-                    f"{path}: data line for variables[{start}:{start+count}] has "
-                    f"{len(vals)} values, expected {count}"
-                )
-            self.variables[start:start + count] = vals[:count]
+                if name not in _IC_SLOTS:
+                    raise ValueError(f"{path}: entry '{name}' is not a SCIANTIX initial condition "
+                                     "(each line reads 'values  # Name (description)')")
+                start, count = _IC_SLOTS[name]
+                vals = [float(tok) for tok in values.split()]
+                if len(vals) != count:
+                    raise ValueError(f"{path}: {name} has {len(vals)} values, expected {count}")
+                self.variables[start:start + count] = vals
+                seen.add(name)
+        missing = [n for n in ("Grain_radius[0]", "Fuel_density[0]", "Initial_composition_U")
+                   if n not in seen]
+        if missing:
+            raise ValueError(f"{path}: missing {', '.join(missing)}")
         self._apply_initialization()
         return self
 
@@ -231,7 +248,8 @@ class SciantixSolver:
         """
         v = self.variables
         # grain-boundary defaults (NOT in input_initial_conditions.txt; hardcoded)
-        v[25] = 2.0e13   # intergranular bubble concentration (bub/m2)
+        if v[25] <= 0.0:
+            v[25] = 2.0e13   # intergranular bubble concentration (bub/m2)
         v[35] = 0.5      # intergranular saturation fractional coverage
         v[37] = 1.0      # intergranular fractional intactness
         # heavy-metal content: % of heavy atoms -> at/m^3 (uses fuel density v[40];
@@ -240,6 +258,10 @@ class SciantixSolver:
         for idx, mass in ((41, 234.04095), (42, 235.04393), (43, 236.04557),
                           (44, 237.04873), (45, 238.05079)):
             v[idx] *= density * 6.022e24 * 0.8815 / mass
+        # heavy-metal and oxygen content (mol/m3), UO2 only (no Pu)
+        v[161] = sum(v[41:46]) / 6.022e23
+        v[163] = 0.0
+        v[162] = (2.0 + v[66]) * v[161]
         v[64] = 1.0      # intragranular similarity ratio
         # fabrication / residual porosity (theoretical density 10960 kg/m^3)
         v[70] = v[71] = 1.0 - density / 10960.0
@@ -284,6 +306,7 @@ class SciantixSolver:
         self._lib.callSciantix(
             self._ip(self.options), self._dp(self.history), self._dp(self.variables),
             self._dp(self.scaling_factors), self._dp(self.diffusion_modes),
+            self._dp(self.thermochemistry), self.settings,
         )
         self._initialised = True
         return self.results()
@@ -330,7 +353,8 @@ class SciantixField:
         self.points = [template]
         for _ in range(1, n_points):
             pt = SciantixSolver(lib=self._lib, options=template.options,
-                                scaling_factors=template.scaling_factors)
+                                scaling_factors=template.scaling_factors,
+                                settings=template.settings)
             pt.variables[:] = template.variables          # same seeded initial state
             pt.diffusion_modes[:] = template.diffusion_modes
             self.points.append(pt)

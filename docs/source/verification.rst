@@ -107,6 +107,11 @@ with the ``output/non-regression_gold.json`` of each case and, except for
      - as case 6, temperature cycles, B(T), thermal strain, pressure history
      - layered sphere, 1D reference; IAEA-TECDOC-1674, case 8
      - 6.7e-4
+   * - ``verification/mechanics/particle_gas_pressure``
+     - ax.
+     - lumped gas pressure of a coated particle on the coatings of case 6
+     - IAEA-TECDOC-1674, Eq. 9.3 and 9.16; layered sphere, 1D reference
+     - 6.8e-4
    * - ``verification/thermal/heated_layered_sphere``
      - ax.
      - conduction, k(T), ``power_density``

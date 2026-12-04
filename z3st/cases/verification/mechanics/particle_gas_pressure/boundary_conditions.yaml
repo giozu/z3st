@@ -1,0 +1,15 @@
+# Coatings of IAEA-TECDOC-1674, case 6. The internal pressure comes from models.particle_gas (input.yaml),
+# which replaces the traction on 'inner' at every step. Ambient pressure 0.1 MPa.
+# Neumann stores T = traction * n (n outward), so a pressure p is traction: -p.
+mechanical:
+  ipyc:
+  - {type: Clamp_y, region: midplane}
+  - {type: Clamp_x, region: axis}
+  - {type: Neumann, region: inner, traction: 0.0}   # (Pa) set by the gas model
+  sic:
+  - {type: Clamp_y, region: midplane}
+  - {type: Clamp_x, region: axis}
+  opyc:
+  - {type: Clamp_y, region: midplane}
+  - {type: Clamp_x, region: axis}
+  - {type: Neumann, region: outer, traction: -0.1e+6}    # (Pa)

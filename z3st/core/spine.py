@@ -435,6 +435,15 @@ class Spine(
         self.gas_swelling = None      # SCIANTIX total gaseous swelling ΔV/V (eigenstrain bus)
         self.fg_fields = None         # dict of per-dof FG concentration Functions (at/m^3, output)
         self.sciantix_field = None    # the per-dof SciantixField driver
+        # Lumped gas pressure of a coated particle (models.particle_gas; default off)
+        self.particle_gas = None
+        gas_cfg = self.input_file.get("models", {}).get("particle_gas")
+        if gas_cfg:
+            from z3st.models.particle_gas import ParticleGas
+            self.particle_gas = ParticleGas(
+                gas_cfg, self.input_file["time"],
+                energy_per_fission=self.sciantix_energy_per_fission,
+                sciantix_lib=self.sciantix_lib, sciantix_ic=self.sciantix_ic)
         self._sciantix_dofs = None    # V_t dof indices the field covers
         self.T = None
         self.u = None
@@ -820,6 +829,9 @@ class Spine(
         Called once per step, after ``set_power`` and *before* the solve, so the
         step sees bu^{n+1} = bu^n + q'''^{n+1}·dt (right-endpoint rule).
 
+        Particle gas: with ``models.particle_gas`` the lumped gas model advances
+        and its pressure replaces the traction on its boundary region.
+
         Fast fluence: a material with ``fast_flux`` (n/(m2 s)) on its card
         accumulates Phi += fast_flux * dt on its cells (field ``fluence``, n/m2).
 
@@ -844,6 +856,19 @@ class Spine(
                     self.fluence.x.array[cells] += float(mat["fast_flux"]) * dt
             self.fluence.x.scatter_forward()
             print(f"[update_state] fast fluence max = {self.fluence.x.array.max():.4e} n/m2")
+
+        # Particle gas pressure: the load of this step on its boundary region.
+        # ponytail: no rollback of the gas state, add it to snapshot_state for adaptive time steps
+        if self.particle_gas is not None and dt > 0.0:
+            pressure = self.particle_gas.advance(dt)
+            loaded = [bc for bcs in self.traction.values() for bc in bcs
+                      if bc["region_name"] == self.particle_gas.region]
+            if not loaded:
+                raise ValueError(f"particle_gas: no Neumann condition on region "
+                                 f"'{self.particle_gas.region}'")
+            for bc in loaded:
+                bc["raw"] = -pressure
+            self.particle_gas.write()
 
         if self.burnup is None or dt <= 0.0:
             return

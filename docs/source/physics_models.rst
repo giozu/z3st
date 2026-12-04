@@ -710,6 +710,49 @@ field linear in each cell. Without those keys it is the isotropic strain of
 the PARFUME report at the density of the card, evaluated at the current
 temperature.
 
+.. _particle-gas:
+
+Gas pressure in a coated particle
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+With ``models.particle_gas`` the kernel and the buffer of a coated fuel
+particle are a lumped model (:mod:`z3st.models.particle_gas`) that loads the
+inner surface of the meshed coating. The fission gas released by the kernel
+and the CO formed by the oxygen freed by fission fill the open volume of the
+buffer, and the pressure follows the ideal gas law (IAEA-TECDOC-1674, Eq. 9.3):
+
+.. math::
+
+   p = \frac{(F_d F_f + O_f)\, Bu\, R\, T}{V_m\, V_f / V_k}
+
+with :math:`F_d` the released fraction of the fission gas, :math:`F_f` its
+yield per fission, :math:`O_f` the oxygen atoms freed per fission, :math:`Bu`
+the burnup in fissions per initial heavy-metal atom, :math:`V_m` the molar
+volume of the heavy metal in the kernel, :math:`V_f` the free volume
+(``void_fraction`` of the buffer volume) and :math:`V_k` the kernel volume.
+
+``oxygen: proksch`` uses the correlation of Proksch et al. for UO2 kernels
+(Eq. 9.16 of the same report),
+:math:`\log_{10}[(O/f)/t^2] = -0.21 - 8500/T`, with :math:`t` the irradiation
+time in days and :math:`T` the time-averaged temperature in K, up to 0.625
+atoms per fission. A number sets :math:`O_f` directly (0 for a kernel that
+frees no oxygen).
+
+``release`` is a fraction, or ``sciantix``: one SCIANTIX point at the
+temperature of the block and at the fission rate that gives its burnup
+history, through the binding of ``z3st/coupling/sciantix``. SCIANTIX reads
+``input_settings.txt`` from the case folder and the binding seeds it from
+``input_initial_conditions.txt``. Recoil from the kernel surface is not in
+this release.
+
+The model advances once per time step, before the solve, and replaces the
+traction of the Neumann condition on ``region`` with the pressure at the end
+of the step. Each step is written to ``output/particle_gas.csv``. The
+temperature and the burnup are inputs of the block, not fields: the kernel is
+not meshed. The gas state is not rolled back by an adaptive time step.
+``verification/mechanics/particle_gas_pressure`` and
+``regression/particle_gas_sciantix`` use it.
+
 .. _model-restrictions:
 
 Combinations refused at load

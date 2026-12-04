@@ -1,0 +1,18 @@
+name: particle_gas_pressure
+geometry_type: cyl
+
+Ri: 0.0      # (m)
+Ro: 465e-6   # (m)
+Lz: 465e-6   # (m)
+
+# Layer radii (m), inner surface first: inner | ipyc | sic | opyc. Must match mesh.geo.
+radii: [350.0e-6, 390.0e-6, 425.0e-6, 465.0e-6]
+
+labels:
+  ipyc: 1
+  sic: 2
+  opyc: 3
+  inner: 4
+  outer: 5
+  midplane: 6
+  axis: 7

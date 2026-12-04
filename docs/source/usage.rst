@@ -553,6 +553,16 @@ it is non-empty.
      - SCIANTIX coupling. ``true`` or a block with ``enabled``, ``lib``,
        ``initial_conditions`` (default ``input_initial_conditions.txt``) and
        ``energy_per_fission`` (default 3.2e-11 J).
+   * - ``particle_gas``
+     - Lumped gas pressure of a coated fuel particle, applied on a boundary
+       region. A block with ``region``, ``kernel_radius``,
+       ``buffer_thickness``, ``void_fraction`` (default 0.5),
+       ``kernel_density``, ``kernel_molar_mass`` (default 0.27003 kg/mol,
+       UO2), ``burnup`` (FIMA, one value per entry of ``time``),
+       ``temperature`` (K, a number or one value per entry of ``time``),
+       ``gas_yield`` (default 0.31), ``release`` (a fraction, or ``sciantix``)
+       and ``oxygen`` (``proksch``, or atoms per fission). See
+       :ref:`particle-gas`.
 
 **models.contact.** Writing ``contact: true`` stops the run with
 ``AttributeError: 'bool' object has no attribute 'get'``: the switch must be a

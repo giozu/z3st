@@ -186,7 +186,8 @@ The Gaussian-process and Magni conductivity models need neither package.
 Optional: SCIANTIX coupling
 ---------------------------
 
-The fission-gas coupling (``models.fission_gas``) loads SCIANTIX as a shared library
+The fission-gas coupling (``models.fission_gas``, and ``models.particle_gas`` with
+``release: sciantix``) loads SCIANTIX as a shared library
 through ``ctypes``. The build command and the ``-DCOUPLING_TU`` flag it requires
 are in ``z3st/coupling/sciantix/README.md``. Point Z3ST at the library with
 

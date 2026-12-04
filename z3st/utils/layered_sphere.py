@@ -167,7 +167,7 @@ def _hook(path):
         return getattr(importlib.import_module("z3st." + module), name)
 
 
-def case_history(case_dir, substeps=1, theta=1.0):
+def case_history(case_dir, substeps=1, theta=1.0, pressure=None):
     """Reference solution of a particle case, built from its YAML files, and the
     Z3ST result at the written steps.
 
@@ -220,6 +220,8 @@ def case_history(case_dir, substeps=1, theta=1.0):
 
     mech = bcs["mechanical"]
     p_in = history(mech[names[0]], "inner", "traction", 0.0)
+    if pressure is not None:  # inner pressure (Pa) against the fluence, in place of the listed traction
+        p_in = lambda x: -pressure(x)
     p_out = history(mech[names[-1]], "outer", "traction", 0.0)
     thermal = [bc for bc_list in (bcs.get("thermal") or {}).values() for bc in bc_list]
     T = history(thermal, "outer", "temperature", None) if thermal else None

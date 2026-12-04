@@ -13,9 +13,18 @@ This is the only supported recipe. Run it from the SCIANTIX repository root:
 cd <sciantix>
 mkdir -p build
 g++ -O2 -std=c++17 -DCOUPLING_TU -fPIC -shared $(find include -type d | sed 's/^/-I/') \
-    $(find src -name '*.C') -o build/libsciantix_tu.so
+    $(find src -name '*.C' ! -name OCUtilsCoupling.C) -o build/libsciantix_tu.so
 export SCIANTIX_LIB=$PWD/build/libsciantix_tu.so   # add this line to ~/.bashrc
 ```
+
+The binding follows SCIANTIX v2.5 (`main`, commit 6f4d60c1). `OCUtilsCoupling.C` is left out:
+it links against OpenCalphad, as the SCIANTIX `CMakeLists.txt` does without `COUPLING_OC`.
+
+That commit needs one correction to run with `-DCOUPLING_TU`: in
+`src/operations/SetVariables.C` the loop that copies the diffusion modes of the non-uniform
+source solver runs over 18 mode blocks, while a coupling build allocates 12
+(`N_MODE_BLOCKS`), and writes past the end of the array. Replace `j <= 17` with
+`j < N_MODE_BLOCKS` in that loop before building.
 
 ### `Allmake.sh` and CMake do not produce this library
 
@@ -54,10 +63,19 @@ python3 smoke_test.py     # ramps T at fixed fission rate, prints swelling/bu/FG
 Compare the output with a SCIANTIX standalone run using the same
 `input_history.txt` (same T, fission rate, dt). The two must match.
 
-## 3. Array layout (verified against the SCIANTIX v2.2.1 source)
+## 3. Entry points and array layout (verified against SCIANTIX v2.5)
+
+`getSciantixOptions(options, scaling_factors, thermochemistry, &settings)` and
+`callSciantix(options, history, variables, scaling_factors, diffusion_modes, thermochemistry, settings)`:
+the binding passes a zero thermochemistry array and the settings pointer that SCIANTIX
+returns, null unless `iThermochimica` is on.
 
 `include/MainVariables.h`: `options[40]`, `history[20]`, `variables[300]`,
-`scaling_factors[20]`, `diffusion_modes[720]` (= 18 mode blocks × 40 modes).
+`scaling_factors[20]`, `thermochemistry[300]`, `diffusion_modes[480]` in a coupling build
+(12 mode blocks × 40 modes; 720 otherwise, and the binding allocates 720).
+
+`input_settings.txt` and `input_initial_conditions.txt` are read by entry name: each line is
+`values  # Name (description)`, as in the SCIANTIX test cases.
 
 | host writes: `history[]` | idx | reads: `variables[]` | idx |
 |---|---|---|---|
@@ -124,9 +142,9 @@ Both handled in `load_initial_conditions`:
 
 ## 6. Validation against the SCIANTIX Baker gold
 
-Binding written against SCIANTIX 2.2.1. Build the library as in §1, then run:
+Build the library as in §1, then run:
 ```bash
-cd <sciantix>/regression/baker/test_Baker1977__1273K
+cd <sciantix>/validation/baker/test_Baker1977__1273K
 SCIANTIX_LIB=<sciantix>/build/libsciantix_tu.so \
   PYTHONPATH=<z3st>/z3st/coupling/sciantix python3 \
   <z3st>/z3st/coupling/sciantix/validate_baker.py

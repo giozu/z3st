@@ -1,0 +1,48 @@
+{
+    "results": {
+        "pressure_outside_bounds": {
+            "numerical": 1.935044125095656e-20,
+            "reference": 0.0,
+            "abs_error": 1.935044125095656e-20,
+            "rel_error": 1.935044125095656e-20,
+            "status": "PASS"
+        },
+        "final_release": {
+            "numerical": 0.3192576613233594,
+            "reference": 0.3192576613233594,
+            "abs_error": 0.0,
+            "rel_error": 0.0,
+            "status": "PASS"
+        },
+        "final_gas_pressure": {
+            "numerical": 13254639.988092372,
+            "reference": 13254639.988092372,
+            "abs_error": 0.0,
+            "rel_error": 0.0,
+            "status": "PASS"
+        },
+        "final_sigma_tt_ipyc": {
+            "numerical": 44392508.05098742,
+            "reference": 44392508.05098742,
+            "abs_error": 0.0,
+            "rel_error": 0.0,
+            "status": "PASS"
+        },
+        "final_sigma_tt_sic": {
+            "numerical": -41718834.78159302,
+            "reference": -41718834.78159302,
+            "abs_error": 0.0,
+            "rel_error": 0.0,
+            "status": "PASS"
+        },
+        "final_sigma_tt_opyc": {
+            "numerical": 38673546.96475991,
+            "reference": 38673546.96475991,
+            "abs_error": 0.0,
+            "rel_error": 0.0,
+            "status": "PASS"
+        }
+    },
+    "tolerance": 1e-06,
+    "summary": "PASS"
+}

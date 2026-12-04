@@ -1,0 +1,16 @@
+#!/bin/bash
+cd "${0%/*}" || exit 1
+
+set -e
+
+# models.particle_gas with release: sciantix needs the SCIANTIX shared library
+# (z3st/coupling/sciantix/README.md, section 1).
+if [ -n "${SCIANTIX_LIB:-}" ] && [ ! -f "$SCIANTIX_LIB" ]; then
+  echo "[Allrun] ERROR: SCIANTIX_LIB='$SCIANTIX_LIB' does not exist." >&2
+  echo "        Build it as described in z3st/coupling/sciantix/README.md, section 1." >&2
+  exit 1
+fi
+
+gmsh mesh.geo -2 > log_mesh.md
+Z3ST_PLAIN_LOG=1 python3 -m z3st > log_z3st.md
+python3 non-regression.py

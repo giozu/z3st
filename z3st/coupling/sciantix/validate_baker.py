@@ -5,7 +5,7 @@
 # --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
 """
 Drive the ctypes binding through the SCIANTIX standalone regression case
-``regression/baker/test_Baker1977__1273K`` and compare the final-step engineering
+``validation/baker/test_Baker1977__1273K`` and compare the final-step engineering
 outputs against that case's ``output_gold.txt`` (last row). This closes the
 binding-correctness gap: same models (read from the case ``input_settings.txt``),
 same initial conditions (seeded from ``input_initial_conditions.txt``), same
@@ -13,7 +13,7 @@ isothermal history (1273 K, 1e19 fiss/m^3 s) and the same 100 x 55 h time grid a
 the standalone output, so the numbers must match.
 
 Run (after building SCIANTIX as a shared lib — see README.md), from the case dir:
-    cd <sciantix>/regression/baker/test_Baker1977__1273K
+    cd <sciantix>/validation/baker/test_Baker1977__1273K
     SCIANTIX_LIB=/path/to/libsciantix.so \
       PYTHONPATH=<z3st>/z3st/coupling/sciantix python3 validate_baker.py
 or pass the case dir explicitly: ``python3 validate_baker.py <case_dir>``.
