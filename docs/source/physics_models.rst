@@ -738,12 +738,24 @@ time in days and :math:`T` the time-averaged temperature in K, up to 0.625
 atoms per fission. A number sets :math:`O_f` directly (0 for a kernel that
 frees no oxygen).
 
-``release`` is a fraction, or ``sciantix``: one SCIANTIX point at the
-temperature of the block and at the fission rate that gives its burnup
-history, through the binding of ``z3st/coupling/sciantix``. SCIANTIX reads
+``release`` is a fraction, or one of two models evaluated at the temperature
+of the block and at the fission rate that gives its burnup history.
+``booth`` is the release by diffusion from an equivalent sphere of radius
+``grain_radius`` with a constant source (Booth, 1957), with
+:math:`\tau = \int D\,\mathrm dt / a^2` accumulated over the steps and the
+single-atom diffusivity :math:`D` of Turnbull et al. (1988).
+``sciantix`` is one SCIANTIX point, through the binding of
+``z3st/coupling/sciantix``. SCIANTIX reads
 ``input_settings.txt`` from the case folder and the binding seeds it from
-``input_initial_conditions.txt``. Recoil from the kernel surface is not in
-this release.
+``input_initial_conditions.txt``.
+
+With ``recoil: true`` the fraction :math:`F_r` of the gas that leaves the
+kernel by direct recoil is added to any of the above,
+:math:`F_d \leftarrow F_r + (1 - F_r) F_d`. :math:`F_r` follows from the
+ranges of krypton and xenon in the kernel and from the kernel radius (Jiang et
+al., J. Nucl. Mater. 548 (2021) 152795, Eqs. 33-36); ``oxygen_to_metal``
+(default 2) and ``carbon_to_metal`` (default 0) set the kernel composition. It
+is 1.2 % for a 500 µm UO2 kernel.
 
 The model advances once per time step, before the solve, and replaces the
 traction of the Neumann condition on ``region`` with the pressure at the end

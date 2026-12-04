@@ -24,9 +24,18 @@ O_f follows the correlation of Proksch et al. for UO2 kernels (IAEA-TECDOC-1674,
 Eq. 9.16), log10[(O/f)/t^2] = -0.21 - 8500/T with t in days and T in K, up to
 0.625 (Section 9.1.2.3 of the same report).
 
-F_d is a number, or comes from SCIANTIX (``release: sciantix``): one point at
-the kernel temperature and fission rate, through the binding of
-``z3st.coupling.sciantix``.
+F_d is a number, or one of two models at the kernel temperature and fission
+rate:
+
+- ``release: booth``: diffusion out of an equivalent sphere of radius
+  ``grain_radius`` with a constant source (Booth, 1957), with the single-atom
+  diffusivity of Turnbull et al. (1988), the one SCIANTIX uses for xenon;
+- ``release: sciantix``: one SCIANTIX point, through the binding of
+  ``z3st.coupling.sciantix``.
+
+With ``recoil: true`` the fraction of the gas that leaves the kernel by direct
+recoil, F_r, is added: F_d becomes F_r + (1 - F_r) F_d (Jiang et al., J. Nucl.
+Mater. 548 (2021) 152795, Eqs. 33-36).
 
 Input (``models.particle_gas`` in input.yaml)::
 
@@ -40,7 +49,11 @@ Input (``models.particle_gas`` in input.yaml)::
       burnup: [0.0, 0.10]        # (FIMA) at the breakpoints of ``time``
       temperature: 1273.0        # (K) number, or a list at the breakpoints of ``time``
       gas_yield: 0.31            # Xe + Kr atoms per fission (default 0.31)
-      release: 1.0               # released fraction, or ``sciantix``
+      release: 1.0               # released fraction, ``booth`` or ``sciantix``
+      grain_radius: 5.0e-6       # (m) radius of the equivalent sphere, for ``booth``
+      recoil: false              # add the direct recoil release (default false)
+      oxygen_to_metal: 2.0       # O/U and C/U of the kernel, for ``recoil`` (defaults 2 and 0)
+      carbon_to_metal: 0.0
       oxygen: proksch            # ``proksch`` or atoms per fission (0 for a UCO kernel)
 """
 
@@ -50,7 +63,41 @@ import numpy as np
 
 R_GAS = 8.314462618       # (J/(mol K))
 N_AVOGADRO = 6.02214076e23
+K_BOLTZMANN = 1.380649e-23  # (J/K)
 OXYGEN_LIMIT = 0.625      # (atoms per fission) IAEA-TECDOC-1674, Section 9.1.2.3
+
+
+def turnbull_diffusivity(T, fission_rate):
+    """Single-atom diffusivity of fission gas in UO2 (m2/s), Turnbull et al. (1988),
+    IWGFPT-32: thermal, irradiation-enhanced and athermal terms. T in K, fission
+    rate in fissions/(m3 s)."""
+    return (7.6e-10 * np.exp(-4.86e-19 / (K_BOLTZMANN * T))
+            + 4.0 * 1.41e-25 * np.sqrt(fission_rate) * np.exp(-1.91e-19 / (K_BOLTZMANN * T))
+            + 8.0e-40 * fission_rate)
+
+
+def booth_release(tau):
+    """Released fraction of a gas produced at a constant rate in a sphere, with
+    tau = D t / a^2 (Booth, 1957)."""
+    if tau <= 0.0:
+        return 0.0
+    if tau < 1.0e-3:  # the series converges slowly: short-time expansion
+        return 4.0 * np.sqrt(tau / np.pi) - 1.5 * tau
+    n = np.arange(1, 200) * np.pi
+    return float(1.0 - 6.0 / tau * np.sum((1.0 - np.exp(-(n**2) * tau)) / n**4))
+
+
+def recoil_release(kernel_radius, kernel_density, oxygen_to_metal=2.0, carbon_to_metal=0.0):
+    """Fraction of the fission gas leaving the kernel by direct recoil (Jiang et al., 2021,
+    Eqs. 34-36). Ranges of Kr and Xe in U, C and O (mg/cm2) from Table 11 of the same paper;
+    the gas is 18.5 % Kr and 81.5 % Xe. Radius in m, density in kg/m3."""
+    release = 0.0
+    for share, r_U, r_C, r_O in ((0.185, 11.7, 3.3, 3.1), (0.815, 8.3, 2.3, 2.2)):
+        # range in the kernel (m): Eq. 36 gives micrometres with the density in g/cm3
+        r = 1.0e-5 * (r_U + oxygen_to_metal * r_O + carbon_to_metal * r_C) / (
+            kernel_density / 1000.0 * (1.0 + oxygen_to_metal + carbon_to_metal))
+        release += share * 0.25 * (1.0 - (1.0 - min(r / kernel_radius, 1.0)) ** 3)
+    return release
 
 
 def proksch_oxygen(t_days, T):
@@ -84,6 +131,13 @@ class ParticleGas:
 
         self.time = 0.0
         self.temperature_integral = 0.0   # (K s), for the time-averaged temperature
+        self.tau = 0.0                    # integral of D dt / a^2, for ``booth``
+        if self.release == "booth":
+            self.grain_radius = float(cfg["grain_radius"])
+        self.recoil = 0.0
+        if cfg.get("recoil", False):
+            self.recoil = recoil_release(r_k, self.rho, float(cfg.get("oxygen_to_metal", 2.0)),
+                                         float(cfg.get("carbon_to_metal", 0.0)))
         self.point = None
         if self.release == "sciantix":
             from z3st.coupling.sciantix.sciantix_binding import SciantixSolver
@@ -109,14 +163,20 @@ class ParticleGas:
         self.temperature_integral += 0.5 * (T_old + T) * dt
 
         release = self.release
+        atoms = N_AVOGADRO / self.molar_volume   # heavy-metal atoms per unit volume
+        if release == "booth":
+            # ponytail: tau accumulated with the diffusivity of each step, exact for constant
+            # conditions; solve the diffusion equation if the history varies strongly
+            D = turnbull_diffusivity(T, (bu - bu_old) * atoms / dt)
+            self.tau += D * dt / self.grain_radius**2
+            release = booth_release(self.tau)
         if self.point is not None:
-            # fissions per unit volume and time, and burnup in MWd/kgUO2 for SCIANTIX
-            atoms = N_AVOGADRO / self.molar_volume
+            # burnup in MWd/kgUO2 for SCIANTIX
             to_mwd = N_AVOGADRO * self.energy_per_fission / (self.molar_mass * 8.64e10)
             out = self.point.advance(dt, T_old, T, (bu - bu_old) * atoms / dt,
                                      burnup_old=bu_old * to_mwd, burnup_new=bu * to_mwd)
             release = out["fission_gas_release"]
-        release = float(release)
+        release = self.recoil + (1.0 - self.recoil) * float(release)
 
         if self.oxygen == "proksch":
             oxygen = proksch_oxygen(self.time / 86400.0, self.temperature_integral / self.time)
@@ -141,6 +201,15 @@ if __name__ == "__main__":
     # Hand values. Proksch at 1273.15 K, 100 d: 1e4 * 10**(-0.21 - 8500/1273.15)
     assert abs(proksch_oxygen(100.0, 1273.15) - 1.2991e-3) < 1e-7
     assert proksch_oxygen(1000.0, 1800.0) == OXYGEN_LIMIT
+    # Booth: short-time expansion 4 sqrt(tau/pi) - 1.5 tau, long-time limit 1 - 1/(15 tau)
+    assert abs(booth_release(0.01) - (4.0 * np.sqrt(0.01 / np.pi) - 0.015)) < 1e-4
+    assert abs(booth_release(2.0e-3) - booth_release(1.999e-3)) < 1e-4  # continuous at the switch
+    assert abs(booth_release(10.0) - (1.0 - 1.0 / 150.0)) < 1e-6
+    # Turnbull at 1273.15 K and 1e19 fissions/(m3 s): 7.5e-22 + 3.41e-20 + 8.0e-21 m2/s
+    assert abs(turnbull_diffusivity(1273.15, 1.0e19) - 4.28e-20) < 0.01e-20
+    # Recoil, 250 um UO2 kernel at 10.8 Mg/m3: ranges 5.52 um (Kr) and 3.92 um (Xe),
+    # fractions 0.0162 and 0.0116
+    assert abs(recoil_release(250e-6, 10800.0) - 0.01244) < 2e-5, recoil_release(250e-6, 10800.0)
     # 0.31 mol of gas per mole of fissions, 10 % FIMA, 1273.15 K, UO2 at 10.8 Mg/m3,
     # free volume 0.5 * ((345/250)**3 - 1) of the kernel volume
     gas = ParticleGas(dict(region="inner", kernel_radius=250e-6, buffer_thickness=95e-6,

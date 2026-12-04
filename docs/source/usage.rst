@@ -560,7 +560,9 @@ it is non-empty.
        ``kernel_density``, ``kernel_molar_mass`` (default 0.27003 kg/mol,
        UO2), ``burnup`` (FIMA, one value per entry of ``time``),
        ``temperature`` (K, a number or one value per entry of ``time``),
-       ``gas_yield`` (default 0.31), ``release`` (a fraction, or ``sciantix``)
+       ``gas_yield`` (default 0.31), ``release`` (a fraction, ``booth`` with
+       ``grain_radius``, or ``sciantix``), ``recoil`` (default false, with
+       ``oxygen_to_metal`` and ``carbon_to_metal``)
        and ``oxygen`` (``proksch``, or atoms per fission). See
        :ref:`particle-gas`.
 
