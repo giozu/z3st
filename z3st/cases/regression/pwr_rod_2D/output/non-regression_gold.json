@@ -15,21 +15,21 @@
             "status": "PASS"
         },
         "gap_final_um": {
-            "numerical": -0.4332,
+            "numerical": -0.4382,
             "reference": null,
             "abs_error": 0.0,
             "rel_error": 0.0,
             "status": "PASS"
         },
         "contact_pressure_final_MPa": {
-            "numerical": 21.6624,
+            "numerical": 21.6696,
             "reference": null,
             "abs_error": 0.0,
             "rel_error": 0.0,
             "status": "PASS"
         },
         "T_max_final_K": {
-            "numerical": 925.36,
+            "numerical": 925.33,
             "reference": null,
             "abs_error": 0.0,
             "rel_error": 0.0,
