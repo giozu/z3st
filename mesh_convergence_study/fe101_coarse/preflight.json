@@ -1,0 +1,212 @@
+{
+  "cell": "rectangular quadrilateral",
+  "geometry_degree": 1,
+  "T_degree": 1,
+  "u_degree": 1,
+  "source_degree": 0,
+  "cells_total": 928,
+  "cells_by_material": {
+    "fuel": 180,
+    "aluminum": 460,
+    "graphite": 240,
+    "sm_disk": 48
+  },
+  "cells_active_clad": 90,
+  "fuel_subdivisions": [
+    12,
+    15
+  ],
+  "fuel_dr_mm": [
+    0.79,
+    1.99428571
+  ],
+  "fuel_dz_mm": [
+    23.70666667
+  ],
+  "facet_tags": {
+    "wet": {
+      "tag": 11,
+      "facets": 85,
+      "bounds_m": [
+        [
+          0.00395,
+          -0.1525
+        ],
+        [
+          0.0188,
+          0.5406
+        ]
+      ],
+      "length_m": 0.7227999999999999
+    },
+    "support": {
+      "tag": 12,
+      "facets": 5,
+      "bounds_m": [
+        [
+          0.0,
+          -0.1525
+        ],
+        [
+          0.00395,
+          -0.1525
+        ]
+      ],
+      "length_m": 0.00395
+    },
+    "axis": {
+      "tag": 13,
+      "facets": 57,
+      "bounds_m": [
+        [
+          0.0,
+          -0.1525
+        ],
+        [
+          0.0,
+          0.5406
+        ]
+      ],
+      "length_m": 0.6930999999999999
+    },
+    "fuel_gap": {
+      "tag": 14,
+      "facets": 15,
+      "bounds_m": [
+        [
+          0.01791,
+          0.0
+        ],
+        [
+          0.01791,
+          0.3556
+        ]
+      ],
+      "length_m": 0.3556
+    },
+    "clad_gap": {
+      "tag": 15,
+      "facets": 15,
+      "bounds_m": [
+        [
+          0.01804,
+          0.0
+        ],
+        [
+          0.01804,
+          0.3556
+        ]
+      ],
+      "length_m": 0.3556
+    },
+    "fuel_bottom": {
+      "tag": 16,
+      "facets": 12,
+      "bounds_m": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.01791,
+          0.0
+        ]
+      ],
+      "length_m": 0.01791
+    },
+    "fuel_top": {
+      "tag": 17,
+      "facets": 12,
+      "bounds_m": [
+        [
+          0.0,
+          0.3556
+        ],
+        [
+          0.01791,
+          0.3556
+        ]
+      ],
+      "length_m": 0.01791
+    },
+    "tube_bottom": {
+      "tag": 18,
+      "facets": 7,
+      "bounds_m": [
+        [
+          0.01791,
+          -0.102
+        ],
+        [
+          0.0188,
+          -0.102
+        ]
+      ],
+      "length_m": 0.0008900000000000019
+    },
+    "tube_top": {
+      "tag": 19,
+      "facets": 7,
+      "bounds_m": [
+        [
+          0.01791,
+          0.4563
+        ],
+        [
+          0.0188,
+          0.4563
+        ]
+      ],
+      "length_m": 0.0008900000000000019
+    },
+    "pin_top": {
+      "tag": 20,
+      "facets": 5,
+      "bounds_m": [
+        [
+          0.0,
+          0.5406
+        ],
+        [
+          0.00395,
+          0.5406
+        ]
+      ],
+      "length_m": 0.00395
+    },
+    "bonded": {
+      "tag": 22,
+      "facets": 72,
+      "bounds_m": [
+        [
+          0.0,
+          -0.102
+        ],
+        [
+          0.01791,
+          0.4563
+        ]
+      ],
+      "length_m": 0.2743399999999999
+    }
+  },
+  "source_power_W": 5265.8144639253405,
+  "mapped_power_W": 5265.814463925347,
+  "power_difference_W": 6.366462912410498e-12,
+  "source_coverage_error": 1.2212453270876722e-14,
+  "native_FIMA": {
+    "passive_max_abs_q_W_m3": 0.0,
+    "power_target_W": 5265.8144639253405,
+    "power_overlap_W": 5265.814463925347,
+    "power_source_coverage_error": 1.2212453270876722e-14,
+    "FIMA_passive_max_abs": 0.0,
+    "FIMA_source_coverage_error": 1.2212453270876722e-14,
+    "FIMA_atom_weighted_mean": 0.00015306085282339063,
+    "FIMA_max": 0.0002180549887135303,
+    "mapped_initial_atoms": 1.4019866966890508e+25,
+    "target_initial_atoms": 1.4019866966890491e+25,
+    "mapped_fissions": 2.145892794422744e+21,
+    "target_fissions": 2.1458927944227422e+21
+  },
+  "min_jacobian_m2": 2.0583333333136665e-08
+}

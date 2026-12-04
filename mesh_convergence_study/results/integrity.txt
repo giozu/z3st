@@ -1,0 +1,6 @@
+PASS: git status --short --untracked-files=all fuori da mesh_convergence_study coincide con lo snapshot iniziale.
+PASS: git diff --binary coincide con lo snapshot delle modifiche tracciate preesistenti.
+PASS: 3098 percorsi e SHA-256 in z3st/cases coincidono prima e dopo, inclusi reference, coupling, regression e archivi neutronici.
+Unica nuova voce in git status --short: ?? mesh_convergence_study/
+Nessun commit, push o avvio di OpenMC.
+cf4316346596c5e63369fea9e1394ded1e235dc9a4923ea77f2eb2c9fc647326  mesh_convergence_study/results/tracked.before.diff

@@ -1,0 +1,262 @@
+{
+  "fe101": {
+    "coarse": {
+      "metrics": {
+        "Tmax_K": 481.96694492456385,
+        "gap_min_um": 105.14467024206708,
+        "fuel_elongation_um": 339.55195683478973,
+        "assembly_elongation_um": 382.9944589624774,
+        "ur_max_um": 23.148089319802004
+      },
+      "delta_percent": {
+        "Tmax_K": 0.24368231299085066,
+        "gap_min_um": -0.1356349365451304,
+        "fuel_elongation_um": -0.2590341714687732,
+        "assembly_elongation_um": -0.09200612898322734,
+        "ur_max_um": 0.5516821122097093
+      },
+      "Tmax_rz_mm": [
+        4.3853809472595337e-17,
+        189.65333333288848
+      ],
+      "gap_min_z_mm": 189.65333333288854,
+      "absolute_delta_Tmax_rz_mm": [
+        2.1926904736287808e-17,
+        5.926666666682095
+      ],
+      "absolute_delta_gap_min_z_mm": 5.926666666682124,
+      "stress_interior_delta_percent": {
+        "fuel": -12.0250571110687,
+        "aluminum": 0.2840341546344096,
+        "graphite": null,
+        "sm_disk": null
+      }
+    },
+    "intermediate": {
+      "metrics": {
+        "Tmax_K": 481.1366435089301,
+        "gap_min_um": 105.24231824734801,
+        "fuel_elongation_um": 340.12344271016354,
+        "assembly_elongation_um": 383.3793369769822,
+        "ur_max_um": 23.05118717825538
+      },
+      "delta_percent": {
+        "Tmax_K": 0.07098899406242483,
+        "gap_min_um": -0.042890758217853084,
+        "fuel_elongation_um": -0.09116427109037177,
+        "assembly_elongation_um": 0.008393209478226957,
+        "ur_max_um": 0.13075435449394024
+      },
+      "Tmax_rz_mm": [
+        4.3853809472595337e-17,
+        192.61666666623236
+      ],
+      "gap_min_z_mm": 177.79999999952972,
+      "absolute_delta_Tmax_rz_mm": [
+        2.1926904736287808e-17,
+        8.890000000025989
+      ],
+      "absolute_delta_gap_min_z_mm": 5.926666666676683,
+      "stress_interior_delta_percent": {
+        "fuel": -6.191970872572399,
+        "aluminum": 0.30112798741288277,
+        "graphite": null,
+        "sm_disk": null
+      }
+    },
+    "nominal": {
+      "metrics": {
+        "Tmax_K": 481.1735534329978,
+        "gap_min_um": 105.24389719354578,
+        "fuel_elongation_um": 340.2655192418919,
+        "assembly_elongation_um": 383.42487445568855,
+        "ur_max_um": 23.051996690708133
+      },
+      "delta_percent": {
+        "Tmax_K": 0.07866584149231827,
+        "gap_min_um": -0.04139110579470699,
+        "fuel_elongation_um": -0.04943030310428453,
+        "assembly_elongation_um": 0.02027212322497328,
+        "ur_max_um": 0.13427075006727132
+      },
+      "Tmax_rz_mm": [
+        4.3853809472595337e-17,
+        189.65333333288848
+      ],
+      "gap_min_z_mm": 189.6533333328885,
+      "absolute_delta_Tmax_rz_mm": [
+        2.1926904736287808e-17,
+        5.926666666682095
+      ],
+      "absolute_delta_gap_min_z_mm": 5.926666666682095,
+      "stress_interior_delta_percent": {
+        "fuel": -3.6826213215307657,
+        "aluminum": 0.4381905634518603,
+        "graphite": null,
+        "sm_disk": null
+      }
+    },
+    "refined": {
+      "metrics": {
+        "Tmax_K": 480.7953317394292,
+        "gap_min_um": 105.28747684447505,
+        "fuel_elongation_um": 340.4337966994699,
+        "assembly_elongation_um": 383.34716184665956,
+        "ur_max_um": 23.02108610572035
+      },
+      "delta_percent": {
+        "Tmax_K": 0.0,
+        "gap_min_um": 0.0,
+        "fuel_elongation_um": 0.0,
+        "assembly_elongation_um": 0.0,
+        "ur_max_um": 0.0
+      },
+      "Tmax_rz_mm": [
+        2.192690473630753e-17,
+        183.72666666620637
+      ],
+      "gap_min_z_mm": 183.7266666662064,
+      "absolute_delta_Tmax_rz_mm": [
+        0.0,
+        0.0
+      ],
+      "absolute_delta_gap_min_z_mm": 0.0,
+      "stress_interior_delta_percent": {
+        "fuel": 0.0,
+        "aluminum": 0.0,
+        "graphite": null,
+        "sm_disk": null
+      }
+    }
+  },
+  "fe103": {
+    "coarse": {
+      "metrics": {
+        "Tmax_K": 442.39261759660786,
+        "gap_min_um": 56.64353036282799,
+        "fuel_elongation_um": 583.8535222205115,
+        "assembly_elongation_um": 88.75539774620559,
+        "ur_max_um": 35.95483596714217
+      },
+      "delta_percent": {
+        "Tmax_K": 0.012582204629122152,
+        "gap_min_um": -0.006560963178333936,
+        "fuel_elongation_um": -0.2696501612936785,
+        "assembly_elongation_um": 0.0081295810744468,
+        "ur_max_um": 0.013652419486271309
+      },
+      "Tmax_rz_mm": [
+        2.8500000000000005,
+        190.49999999953832
+      ],
+      "gap_min_z_mm": 190.49999999953832,
+      "absolute_delta_Tmax_rz_mm": [
+        0.0,
+        5.291666666663891
+      ],
+      "absolute_delta_gap_min_z_mm": 5.291666666663891,
+      "stress_interior_delta_percent": {
+        "fuel": -5.805896446413924,
+        "ss304": -9.560361930715441,
+        "graphite": null,
+        "zirconium": -1.737646818339877
+      }
+    },
+    "intermediate": {
+      "metrics": {
+        "Tmax_K": 442.25526170859166,
+        "gap_min_um": 56.6594261239045,
+        "fuel_elongation_um": 584.81845647486,
+        "assembly_elongation_um": 88.75792066673306,
+        "ur_max_um": 35.93830704153939
+      },
+      "delta_percent": {
+        "Tmax_K": -0.018470115177074347,
+        "gap_min_um": 0.021499996404640655,
+        "fuel_elongation_um": -0.10482589100148383,
+        "assembly_elongation_um": 0.0109723666338704,
+        "ur_max_um": -0.03232521260790582
+      },
+      "Tmax_rz_mm": [
+        2.8500000000000005,
+        190.49999999953832
+      ],
+      "gap_min_z_mm": 190.49999999953832,
+      "absolute_delta_Tmax_rz_mm": [
+        0.0,
+        5.291666666663891
+      ],
+      "absolute_delta_gap_min_z_mm": 5.291666666663891,
+      "stress_interior_delta_percent": {
+        "fuel": -5.648437987141174,
+        "ss304": -9.380438910432803,
+        "graphite": null,
+        "zirconium": -0.6825772810536939
+      }
+    },
+    "nominal": {
+      "metrics": {
+        "Tmax_K": 442.3169875755676,
+        "gap_min_um": 56.65741454040091,
+        "fuel_elongation_um": 585.0782334376161,
+        "assembly_elongation_um": 88.75865148458786,
+        "ur_max_um": 35.94004583315126
+      },
+      "delta_percent": {
+        "Tmax_K": -0.004515625207003124,
+        "gap_min_um": 0.01794892620923095,
+        "fuel_elongation_um": -0.06045235142401093,
+        "assembly_elongation_um": 0.011795840231861025,
+        "ur_max_um": -0.027488508581263008
+      },
+      "Tmax_rz_mm": [
+        2.8500000000000005,
+        179.91666666622444
+      ],
+      "gap_min_z_mm": 179.91666666622444,
+      "absolute_delta_Tmax_rz_mm": [
+        0.0,
+        5.291666666649986
+      ],
+      "absolute_delta_gap_min_z_mm": 5.291666666649986,
+      "stress_interior_delta_percent": {
+        "fuel": -5.658042578634794,
+        "ss304": -9.36189132277939,
+        "graphite": null,
+        "zirconium": -0.3990677760705957
+      }
+    },
+    "refined": {
+      "metrics": {
+        "Tmax_K": 442.33696185491704,
+        "gap_min_um": 56.64724696784309,
+        "fuel_elongation_um": 585.4321409328019,
+        "assembly_elongation_um": 88.74818289072539,
+        "ur_max_um": 35.949927932175854
+      },
+      "delta_percent": {
+        "Tmax_K": 0.0,
+        "gap_min_um": 0.0,
+        "fuel_elongation_um": 0.0,
+        "assembly_elongation_um": 0.0,
+        "ur_max_um": 0.0
+      },
+      "Tmax_rz_mm": [
+        2.8500000000000005,
+        185.20833333287442
+      ],
+      "gap_min_z_mm": 185.20833333287442,
+      "absolute_delta_Tmax_rz_mm": [
+        0.0,
+        0.0
+      ],
+      "absolute_delta_gap_min_z_mm": 0.0,
+      "stress_interior_delta_percent": {
+        "fuel": 0.0,
+        "ss304": 0.0,
+        "graphite": null,
+        "zirconium": 0.0
+      }
+    }
+  }
+}

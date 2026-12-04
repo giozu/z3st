@@ -1,0 +1,244 @@
+{
+  "cell": "rectangular quadrilateral",
+  "geometry_degree": 1,
+  "T_degree": 1,
+  "u_degree": 1,
+  "source_degree": 0,
+  "cells_total": 1754,
+  "cells_by_material": {
+    "fuel": 504,
+    "ss304": 650,
+    "zirconium": 140,
+    "graphite": 460
+  },
+  "cells_active_clad": 168,
+  "fuel_subdivisions": [
+    18,
+    28
+  ],
+  "fuel_dr_mm": [
+    0.36666667,
+    0.95
+  ],
+  "fuel_dz_mm": [
+    13.60714286
+  ],
+  "facet_tags": {
+    "wet": {
+      "tag": 11,
+      "facets": 113,
+      "bounds_m": [
+        [
+          0.00395,
+          -0.1386
+        ],
+        [
+          0.0188,
+          0.5566
+        ]
+      ],
+      "length_m": 0.7249
+    },
+    "support": {
+      "tag": 12,
+      "facets": 8,
+      "bounds_m": [
+        [
+          0.0,
+          -0.1386
+        ],
+        [
+          0.00395,
+          -0.1386
+        ]
+      ],
+      "length_m": 0.00395
+    },
+    "axis": {
+      "tag": 13,
+      "facets": 69,
+      "bounds_m": [
+        [
+          0.0,
+          -0.164
+        ],
+        [
+          0.0,
+          0.5566
+        ]
+      ],
+      "length_m": 0.7175999999999999
+    },
+    "stack_gap": {
+      "tag": 14,
+      "facets": 48,
+      "bounds_m": [
+        [
+          0.0182,
+          -0.0881
+        ],
+        [
+          0.0182,
+          0.4684
+        ]
+      ],
+      "length_m": 0.5565
+    },
+    "clad_gap": {
+      "tag": 15,
+      "facets": 48,
+      "bounds_m": [
+        [
+          0.01829,
+          -0.0881
+        ],
+        [
+          0.01829,
+          0.4684
+        ]
+      ],
+      "length_m": 0.5565
+    },
+    "fuel_bottom": {
+      "tag": 16,
+      "facets": 18,
+      "bounds_m": [
+        [
+          0.00285,
+          0.0
+        ],
+        [
+          0.0182,
+          0.0
+        ]
+      ],
+      "length_m": 0.01535
+    },
+    "fuel_top": {
+      "tag": 17,
+      "facets": 18,
+      "bounds_m": [
+        [
+          0.00285,
+          0.381
+        ],
+        [
+          0.0182,
+          0.381
+        ]
+      ],
+      "length_m": 0.01535
+    },
+    "tube_bottom": {
+      "tag": 18,
+      "facets": 6,
+      "bounds_m": [
+        [
+          0.01829,
+          -0.0881
+        ],
+        [
+          0.0188,
+          -0.0881
+        ]
+      ],
+      "length_m": 0.00051
+    },
+    "tube_top": {
+      "tag": 19,
+      "facets": 6,
+      "bounds_m": [
+        [
+          0.01829,
+          0.4714
+        ],
+        [
+          0.0188,
+          0.4714
+        ]
+      ],
+      "length_m": 0.00051
+    },
+    "pin_top": {
+      "tag": 20,
+      "facets": 8,
+      "bounds_m": [
+        [
+          0.0,
+          0.5566
+        ],
+        [
+          0.00395,
+          0.5566
+        ]
+      ],
+      "length_m": 0.00395
+    },
+    "pin_bottom": {
+      "tag": 21,
+      "facets": 8,
+      "bounds_m": [
+        [
+          0.0,
+          -0.164
+        ],
+        [
+          0.00395,
+          -0.164
+        ]
+      ],
+      "length_m": 0.00395
+    },
+    "tube_stack_top": {
+      "tag": 22,
+      "facets": 6,
+      "bounds_m": [
+        [
+          0.01829,
+          0.4684
+        ],
+        [
+          0.0188,
+          0.4684
+        ]
+      ],
+      "length_m": 0.00051
+    },
+    "free_bottom": {
+      "tag": 23,
+      "facets": 23,
+      "bounds_m": [
+        [
+          0.0,
+          0.4684
+        ],
+        [
+          0.0182,
+          0.4684
+        ]
+      ],
+      "length_m": 0.0182
+    },
+    "free_top": {
+      "tag": 24,
+      "facets": 23,
+      "bounds_m": [
+        [
+          0.0,
+          0.4714
+        ],
+        [
+          0.0182,
+          0.4714
+        ]
+      ],
+      "length_m": 0.0182
+    }
+  },
+  "source_power_W": 4471.924345826773,
+  "mapped_power_W": 4471.924345826787,
+  "power_difference_W": 1.4551915228366852e-11,
+  "source_coverage_error": 7.327471962526033e-15,
+  "native_FIMA": null,
+  "min_jacobian_m2": 2.1249999997657363e-08
+}

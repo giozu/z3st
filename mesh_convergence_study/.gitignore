@@ -1,0 +1,5 @@
+*.log
+results/cases.before.sha256
+results/cases.after.sha256
+results/status.before.txt
+results/status.after.txt
