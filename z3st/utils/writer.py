@@ -488,6 +488,8 @@ class OutputWriter:
             write(self._c_cg_fn, t)
         if getattr(p, "burnup", None) is not None:
             write(p.burnup, t)
+        if getattr(p, "fluence", None) is not None:
+            write(p.fluence, t)
         # SCIANTIX coupling fields (only present when models.fission_gas is on)
         if getattr(p, "gas_swelling", None) is not None:
             write(p.gas_swelling, t)
@@ -565,6 +567,10 @@ class OutputWriter:
         # Burnup (nodal fuel state, MWd/kgU)
         if getattr(p, "burnup", None) is not None:
             grid.point_data["Burnup"] = p.burnup.x.array
+
+        # Fast fluence (cell state, n/m2)
+        if getattr(p, "fluence", None) is not None:
+            grid.cell_data["Fluence"] = p.fluence.x.array.copy()
 
         # SCIANTIX coupling fields (only present when models.fission_gas is on):
         # total gaseous swelling ΔV/V and the Xe+Kr concentrations (at/m^3).

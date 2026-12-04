@@ -1,0 +1,24 @@
+# Layer of a TRISO coated fuel particle: porous pyrocarbon buffer.
+# Source: PARFUME Theory and Model Basis Report, INL/EXT-08-14497 Rev. 1 (2018),
+# Chapter 7 (see materials/triso.py), unless a line says otherwise.
+# No cp: the report gives none (quasi-steady heat transfer), so transient thermal
+# analysis needs a value from elsewhere.
+name: triso_buffer
+
+E: materials.triso.pyc_E   # (Pa) Eq. (7-4), from rho below and the fluence field
+nu: 0.33                   # (-) Section 7.1.3.2
+k: 0.5                     # (W/m/K) Section 7.2.1.2
+alpha: 5.47e-6             # (1/K) Section 7.2.3.2 at 1000 C (materials.triso.pyc_alpha); 5.0e-6 at 400 C
+rho: 1000.0                # (kg/m3) Section 7.1.2.2
+T_ref: 293.15              # (K) reference of the thermal strain: set it per case
+
+# Irradiation (Sections 7.1.4 and 7.1.6). The fluence field is fast_flux * time.
+fast_flux: 0.0             # (n/m2/s, E > 0.18 MeV) set it per case
+eigenstrain: materials.triso.pyc_dimensional_change   # isotropic, Eq. (7-5), (7-6), Tables 7-2, 7-3;
+                           # anisotropic with idc_rate_radial and idc_rate_tangential (see the function)
+creep: norton              # irradiation creep only, Poisson's ratio in creep 0.5 (Section 7.1.3.1)
+creep_A0: 0.0
+creep_n: 1.0
+creep_Q: 0.0
+creep_irr_B: materials.triso.pyc_creep_coefficient    # (1/Pa per n/m2) Eq. (7-16)
+creep_amplification: 1.0   # (-) the CREEPAMP factor of the report on Eq. (7-16)

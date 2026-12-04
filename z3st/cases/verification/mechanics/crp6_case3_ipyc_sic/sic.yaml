@@ -1,0 +1,13 @@
+name: sic
+
+# Elastic constants of IAEA-TECDOC-1674, Table 9.6. Mechanics-only case:
+# the thermal entries below are required by the card but not used.
+E: 3.70e11          # Young's modulus (Pa)
+nu: 0.13            # Poisson's ratio (-)
+k: 1.0              # not used
+cp: 1.0             # not used
+alpha: 0.0          # no thermal strain
+rho: 1.0            # not used
+T_ref: 300.0        # (K)
+mu_gamma: 0.0
+gamma_heating: 0.0

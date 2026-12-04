@@ -1,0 +1,49 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Z3ST: An open-source FEniCSx framework for thermo-mechanical analysis
+# Author: Giovanni Zullo
+# Version: 0.4.1 (2026)
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+
+mesh_path: mesh.msh
+geometry_path: geometry.yaml
+boundary_conditions_path: boundary_conditions.yaml
+
+materials:
+  ipyc: pyc.yaml
+  sic: sic.yaml
+
+regime: axisymmetric
+
+solver_settings:
+  max_iters: 50
+  relax_T: 1.0
+  relax_u: 1.0
+  relax_adaptive: false
+
+models:
+  thermal: false
+  mechanical: true
+
+mechanical:
+  order: 2   # quadratic displacement: linear elements lock under the isochoric creep flow
+  solver: nonlinear
+  linear_solver: direct_mumps
+  rtol: 1.0e-9
+  stag_tol: 1.0e-7
+  convergence: rel_norm
+
+thermal:
+  solver: linear
+  linear_solver: direct_mumps
+  rtol: 1.0e-10
+  stag_tol: 1.0e-8
+  convergence: rel_norm
+  analysis: stationary
+
+# The fluence is fast_flux * time: 3e25 n/m2 at 1e8 s.
+lhr: [0.0, 0.0, 0.0, 0.0]
+time: [0.000000e+00, 1.000000e+07, 4.000000e+07, 1.000000e+08]
+n_steps: [40, 40, 40]   # intervals per segment
+
+output:
+  every: 4

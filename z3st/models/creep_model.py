@@ -82,13 +82,22 @@ class CreepModel:
             T = float(material.get("T_initial", material.get("T_ref", 293.15)))
         return A0 * ufl.exp(-Q / (R_GAS * T))
 
-    def _creep_irr_C(self, material):
+    def _creep_irr_C(self, material, T=None):
         """Irradiation-creep compliance C = B·φ (Pa⁻¹ s⁻¹): the linear-in-stress
         in-pile creep term ε̇_irr = B·φ·σ_eq, with B the irradiation-creep
         coefficient (card ``creep_irr_B``, Pa⁻¹ per n/m²) and φ the fast flux
         (card ``fast_flux``, n/(m²·s)). Zero (term absent) unless both keys are
-        on the card."""
-        return float(material.get("creep_irr_B", 0.0)) * float(material.get("fast_flux", 0.0))
+        on the card. B is a number or a card hook "module.func" B(T); the hook
+        gets the temperature field, or the card's T_initial in a
+        mechanical-only run."""
+        fn = material.get("_creep_irr_B_func")
+        if fn is None:
+            B = float(material.get("creep_irr_B", 0.0))
+        else:
+            if T is None:
+                T = float(material.get("T_initial", material.get("T_ref", 293.15)))
+            B = self.call_material_function(fn, T, material)
+        return B * float(material.get("fast_flux", 0.0))
 
     # --. the condensed incremental update --..
 
@@ -115,7 +124,7 @@ class CreepModel:
         G = material["G"]
         n = float(material["creep_n"])
         Adt = dt * self._creep_A(material, T)
-        Cdt = dt * self._creep_irr_C(material)
+        Cdt = dt * self._creep_irr_C(material, T)
 
         dg0 = self._creep_predictor(material["__label__"])
         base = ufl.max_value(sig_eq_tr - 3.0 * G * dg0, 0.0)
@@ -199,7 +208,9 @@ class CreepModel:
     def _creep_exprs(self, name, material, u, T, dt):
         """Compiled Expressions for material ``name``, rebuilt only when u, T
         (by identity) or dt change: JIT lookups per staggered iteration
-        otherwise dominate the run time on small meshes."""
+        otherwise dominate the run time on small meshes. A coefficient that is
+        a number (or a dolfinx Constant) has no Expression: a meshless UFL
+        constant cannot be interpolated."""
         if not hasattr(self, "_creep_expr_cache"):
             self._creep_expr_cache = {}
         c = self._creep_expr_cache.get(name)
@@ -208,15 +219,22 @@ class CreepModel:
         V = self._creep_space(())
         pts = V.element.interpolation_points
         _, _, sig_eq_tr = self._creep_trial(u, material, T)
+
+        def coefficient(value):
+            value = getattr(value, "value", value)  # dolfinx Constant
+            if isinstance(value, ufl.core.expr.Expr):
+                return dolfinx.fem.Expression(value, pts)
+            return float(value)
+
         const_A = float(material["creep_A0"]) == 0.0 or float(material["creep_Q"]) == 0.0
         c = {
             "u": u, "T": T, "dt": dt,
             "tmp": dolfinx.fem.Function(V),
             "sig": dolfinx.fem.Expression(sig_eq_tr, pts),
-            # With creep_A0 == 0 or creep_Q == 0, A(T) folds to a meshless UFL
-            # constant and dolfinx cannot derive the Expression's communicator.
-            "A": None if const_A else dolfinx.fem.Expression(
-                ufl.as_ufl(self._creep_A(material, T)), pts),
+            "A": float(material["creep_A0"]) if const_A
+                 else coefficient(ufl.as_ufl(self._creep_A(material, T))),
+            "G": coefficient(material["G"]),            # G(T, fluence) or a number
+            "C": coefficient(self._creep_irr_C(material, T)),  # B(T)·φ or a number
             "inc": dolfinx.fem.Expression(
                 self.creep_increment(u, material, T, dt),
                 self._creep_space((3, 3)).element.interpolation_points),
@@ -243,20 +261,21 @@ class CreepModel:
                 pred.x.array[:] = 0.0
                 continue
 
-            # σ_eq_trial and A(T) at the material's quadrature points
+            # σ_eq_trial, A(T), G and B·φ at the material's quadrature points
             c = self._creep_exprs(name, material, u, T, dt)
             tmp = c["tmp"]
-            tmp.interpolate(c["sig"], cells0=cells)
-            sig = tmp.x.array[dofs].copy()
-            if c["A"] is None:
-                Adt = dt * np.full_like(sig, float(material["creep_A0"]))
-            else:
-                tmp.interpolate(c["A"], cells0=cells)
-                Adt = dt * tmp.x.array[dofs]
 
-            G = float(getattr(material["G"], "value", material["G"]))
+            def at_points(coefficient):
+                if isinstance(coefficient, float):
+                    return np.full(len(dofs), coefficient)
+                tmp.interpolate(coefficient, cells0=cells)
+                return tmp.x.array[dofs].copy()
+
+            sig = at_points(c["sig"])
+            Adt = dt * at_points(c["A"])
+            G = at_points(c["G"])
             n = float(material["creep_n"])
-            Cdt = dt * self._creep_irr_C(material)
+            Cdt = dt * at_points(c["C"])
 
             # Warm-started Newton on g(x) = x − Adt·(σ − 3Gx)^n − Cdt·(σ − 3Gx),
             # clamped to the admissible interval [0, σ/3G). The irradiation term
@@ -317,5 +336,6 @@ class CreepModel:
             # Equivalent accumulated creep strain (diagnostic)
             arr = eps_cr.x.array.reshape(-1, 9)[dofs]
             eq = np.sqrt(2.0 / 3.0 * np.sum(arr * arr, axis=1))
-            if eq.size:
-                print(f"  [creep] {name}: max equivalent creep strain = {eq.max():.4e}")
+            # Global max: a rank may own none of this material's cells.
+            eq_max = self.mesh.comm.allreduce(float(eq.max()) if eq.size else 0.0, op=MPI.MAX)
+            print(f"  [creep] {name}: max equivalent creep strain = {eq_max:.4e}")

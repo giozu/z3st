@@ -1,0 +1,10 @@
+# Fixed temperature on the particle surface; mid-plane and axis are symmetry (adiabatic).
+thermal:
+  kernel: []
+  buffer: []
+  ipyc: []
+  sic: []
+  opyc:
+  - type: Dirichlet
+    region: outer
+    temperature: 1273.15   # (K)

@@ -1,0 +1,17 @@
+name: crp6_case4b_creep
+geometry_type: cyl
+
+Ri: 0.0      # (m)
+Ro: 425e-6   # (m)
+Lz: 425e-6   # (m)
+
+# Layer radii (m), inner surface first: inner | ipyc | sic. Must match mesh.geo.
+radii: [350.0e-6, 390.0e-6, 425.0e-6]
+
+labels:
+  ipyc: 1
+  sic: 2
+  inner: 3
+  outer: 4
+  midplane: 5
+  axis: 6

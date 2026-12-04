@@ -227,6 +227,10 @@ Top level
    * - ``lhr``
      - required
      - Linear heat rate in W/m at each breakpoint, same length as ``time``.
+   * - ``power_density``
+     - none
+     - Volumetric power in W/m³ at each breakpoint, in place of ``lhr``, for a
+       body with no linear heat rate (a sphere).
    * - ``n_steps``
      - 10
      - Integer: approximate total number of time points. Each segment gets
@@ -239,6 +243,9 @@ Top level
    * - ``output.filename``
      - ``fields``
      - Base name in ``output/``. The extension is set from the format.
+   * - ``output.every``
+     - 1
+     - Write one time step in ``every``, and always the last.
    * - ``time_adaptivity``
      - off
      - See `Time adaptivity`_.
@@ -642,6 +649,12 @@ volumetric source is :math:`q''' = \mathrm{LHR}/A`, with :math:`A` from
 ``gamma_heating`` (W/m³, with ``mu_gamma`` in 1/m) adds a source that does not
 depend on ``lhr``.
 
+With ``power_density`` in place of ``lhr`` the source of the fissile materials
+is the given value in W/m³, with no cross-section :math:`A`; profiles and
+burnup work as with ``lhr``. The pellet cracking model reads the linear heat
+rate and is not meant for this input.
+``verification/thermal/heated_layered_sphere`` uses it.
+
 Behaviour on non-convergence
 ----------------------------
 
@@ -891,6 +904,9 @@ Keys read by the loader (``Spine.load_materials`` and the models):
      - Stress function for ``constitutive: custom``.
    * - ``creep``, ``creep_A0``, ``creep_n``, ``creep_Q``, ``creep_irr_B``, ``fast_flux``
      - Norton thermal creep (``creep: norton``) and optional irradiation creep.
+       ``creep_irr_B`` is a number or a function ``B(T)``. ``fast_flux``
+       (n/(m²·s)), with or without creep, also accumulates the fast fluence
+       field of the material.
    * - ``cracking``, ``cracking_lhr0``, ``cracking_n0``, ``cracking_n_inf``, ``cracking_tau``
      - Isotropic-softening pellet cracking (``cracking: isotropic``).
    * - ``eigenstrain``, ``radial_profile``, ``axial_profile``
@@ -901,7 +917,7 @@ The models are described in :doc:`physics_models`.
 Properties as Python functions
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-``k``, ``E``, ``nu``, ``Gc``, ``eigenstrain``, ``radial_profile``,
+``k``, ``E``, ``nu``, ``Gc``, ``creep_irr_B``, ``eigenstrain``, ``radial_profile``,
 ``axial_profile`` and ``stress_function`` accept, in place of a number, the
 dotted path of a Python function. ``Spine.resolve_function`` splits the path at its
 last dot, imports the module with ``importlib.import_module`` and takes the
@@ -949,8 +965,12 @@ signature depends on the property:
      - ``k(T)``, plus ``material=`` and ``model=`` if the function declares them
      - UFL scalar
    * - ``E``, ``nu``
-     - ``E(T)``
+     - ``E(T)``, optionally ``E(T, material, model=)``
      - UFL scalar. Requires the thermal model.
+   * - ``creep_irr_B``
+     - ``B(T)``, optionally ``B(T, material, model=)``
+     - UFL scalar, or a number when the thermal model is off (``T`` is then
+       the card ``T_initial``).
    * - ``Gc``
      - ``Gc(mesh)``
      - UFL scalar in space
@@ -1005,6 +1025,8 @@ Python modules in the same directory: ``ceramic.py``, ``oxide.py``,
 ``fuel_thermal.py`` (UO\ :sub:`2` ``k(T)``), ``magni_mox_thermal.py`` (MA-MOX
 ``k``), ``zircaloy_E.py`` (``E(T)``, a constant 99.3 GPa),
 ``fuel_swelling.py`` and ``sciantix_swelling.py`` (eigenstrains),
+``triso.py`` (layers of a coated fuel particle: moduli, conductivities,
+pyrocarbon irradiation creep coefficient and dimensional change),
 ``fuel_profiles.py`` (radial and axial power profiles).
 
 Parallel runs

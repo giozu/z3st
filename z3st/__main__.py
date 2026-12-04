@@ -395,7 +395,9 @@ if __name__ == "__main__":
 
     # --. History --..
     t_points = input_file.get("time")
-    lhr_points = input_file.get("lhr")
+    # `power_density` (W/m3) gives the volumetric source of the fissile materials
+    # directly, for bodies with no linear heat rate (a sphere); it replaces `lhr`.
+    lhr_points = input_file.get("power_density", input_file.get("lhr"))
     # Default matches Config's n_steps default.
     raw_n_steps = input_file.get("n_steps", 10)
     n_increments = raw_n_steps if isinstance(raw_n_steps, (list, tuple)) else raw_n_steps - 1
@@ -460,7 +462,8 @@ if __name__ == "__main__":
 
     aborted = False
     for step, (t, lhr) in enumerate(zip(times, lhrs)):
-        print(f"\n[STEP {step+1:02d}/{len(times)}] t = {t:.2e} s | LHR = {lhr:.2e} W/m")
+        unit = "W/m3 (power density)" if "power_density" in input_file else "W/m"
+        print(f"\n[STEP {step+1:02d}/{len(times)}] t = {t:.2e} s | LHR = {lhr:.2e} {unit}")
 
         # Hot-reload
         _reload_hot_params(problem, "input.yaml", input_file)
@@ -525,7 +528,9 @@ if __name__ == "__main__":
                     f.write(f"{step}\t{E_el:.6e}\t{E_frac:.6e}\t{E_tot:.6e}\n")
 
         # Export converged step (writer handles both VTU and XDMF, same field set).
-        writer.write(t=t, step=step)
+        # `output.every: N` keeps one step in N, and always the last.
+        if step % int(output_cfg.get("every", 1)) == 0 or step == len(times) - 1:
+            writer.write(t=t, step=step)
 
         # Case-local per-step diagnostics (see top of __main__ where it's loaded).
         if case_diagnostics is not None:

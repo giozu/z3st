@@ -1,0 +1,69 @@
+{
+    "results": {
+        "history_sigma_tt_ipyc": {
+            "numerical": 0.0004428223919556244,
+            "reference": 0.0,
+            "abs_error": 0.0004428223919556244,
+            "rel_error": 0.0004428223919556244,
+            "status": "PASS"
+        },
+        "history_with_time_error_ipyc": {
+            "numerical": 0.008860324517263278,
+            "reference": 0.008860324517263278,
+            "abs_error": 0.0,
+            "rel_error": 0.0,
+            "status": "PASS"
+        },
+        "final_sigma_tt_ipyc": {
+            "numerical": 31305380.769283865,
+            "reference": 31305380.769283865,
+            "abs_error": 0.0,
+            "rel_error": 0.0,
+            "status": "PASS"
+        },
+        "history_sigma_tt_sic": {
+            "numerical": 0.000676654452065324,
+            "reference": 0.0,
+            "abs_error": 0.000676654452065324,
+            "rel_error": 0.000676654452065324,
+            "status": "PASS"
+        },
+        "history_with_time_error_sic": {
+            "numerical": 0.009903984798470199,
+            "reference": 0.009903984798470199,
+            "abs_error": 0.0,
+            "rel_error": 0.0,
+            "status": "PASS"
+        },
+        "final_sigma_tt_sic": {
+            "numerical": 30440366.36639375,
+            "reference": 30440366.36639375,
+            "abs_error": 0.0,
+            "rel_error": 0.0,
+            "status": "PASS"
+        },
+        "history_sigma_tt_opyc": {
+            "numerical": 0.0004629055770608526,
+            "reference": 0.0,
+            "abs_error": 0.0004629055770608526,
+            "rel_error": 0.0004629055770608526,
+            "status": "PASS"
+        },
+        "history_with_time_error_opyc": {
+            "numerical": 0.010119029776364917,
+            "reference": 0.010119029776364917,
+            "abs_error": 0.0,
+            "rel_error": 0.0,
+            "status": "PASS"
+        },
+        "final_sigma_tt_opyc": {
+            "numerical": 38625326.46464156,
+            "reference": 38625326.46464156,
+            "abs_error": 0.0,
+            "rel_error": 0.0,
+            "status": "PASS"
+        }
+    },
+    "tolerance": 0.01,
+    "summary": "PASS"
+}

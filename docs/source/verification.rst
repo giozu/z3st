@@ -62,6 +62,56 @@ with the ``output/non-regression_gold.json`` of each case and, except for
      - elasticity
      - Mariotte membrane limit
      - 2.1e-2
+   * - ``verification/mechanics/crp6_case3_ipyc_sic``
+     - ax.
+     - elasticity, two bonded spherical layers
+     - layered Lamé sphere; IAEA-TECDOC-1674, case 3
+     - 7.0e-3
+   * - ``verification/mechanics/crp6_case4a_swelling``
+     - ax.
+     - elasticity, isotropic shrinkage of one layer (fluence field)
+     - layered sphere, 1D reference; IAEA-TECDOC-1674, case 4a
+     - 6.9e-4
+   * - ``verification/mechanics/crp6_case4b_creep``
+     - ax.
+     - irradiation creep, relaxation
+     - layered sphere, 1D reference; IAEA-TECDOC-1674, case 4b
+     - 7.4e-4
+   * - ``verification/mechanics/crp6_case4c_creep_swelling``
+     - ax.
+     - irradiation creep and isotropic shrinkage
+     - layered sphere, 1D reference; IAEA-TECDOC-1674, case 4c
+     - 8.8e-4
+   * - ``verification/mechanics/crp6_case4d_anisotropic_swelling``
+     - ax.
+     - irradiation creep, anisotropic fluence-dependent dimensional change
+     - layered sphere, 1D reference; IAEA-TECDOC-1674, case 4d
+     - 5.5e-4
+   * - ``verification/mechanics/crp6_case5_triso``
+     - ax.
+     - three layers, creep, dimensional change, pressure ramp
+     - layered sphere, 1D reference; IAEA-TECDOC-1674, case 5
+     - 6.5e-4
+   * - ``verification/mechanics/crp6_case6_triso``
+     - ax.
+     - as case 5, larger kernel
+     - layered sphere, 1D reference; IAEA-TECDOC-1674, case 6
+     - 6.8e-4
+   * - ``verification/mechanics/crp6_case7_triso_high_baf``
+     - ax.
+     - as case 6, higher anisotropy
+     - layered sphere, 1D reference; IAEA-TECDOC-1674, case 7
+     - 7.3e-4
+   * - ``verification/mechanics/crp6_case8_triso_cyclic``
+     - ax.
+     - as case 6, temperature cycles, B(T), thermal strain, pressure history
+     - layered sphere, 1D reference; IAEA-TECDOC-1674, case 8
+     - 6.7e-4
+   * - ``verification/thermal/heated_layered_sphere``
+     - ax.
+     - conduction, k(T), ``power_density``
+     - heated sphere in four layers, Kirchhoff integral
+     - 8.2e-5
    * - ``verification/thermal/spherical_shell``
      - 3D
      - gamma heating, thermo-elasticity

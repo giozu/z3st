@@ -1,0 +1,27 @@
+{
+    "results": {
+        "Linf_T_over_rise": {
+            "numerical": 8.171233972190362e-05,
+            "reference": 0.0,
+            "abs_error": 8.171233972190362e-05,
+            "rel_error": 8.171233972190362e-05,
+            "status": "PASS"
+        },
+        "T_centre": {
+            "numerical": 1289.4601572618915,
+            "reference": 1289.4603629417068,
+            "abs_error": 0.00020567981528074597,
+            "rel_error": 1.2610376361080792e-05,
+            "status": "PASS"
+        },
+        "particle_power": {
+            "numerical": 0.06544952426774872,
+            "reference": 0.06544984694978737,
+            "abs_error": 3.2268203864482814e-07,
+            "rel_error": 4.930218383740261e-06,
+            "status": "PASS"
+        }
+    },
+    "tolerance": 0.001,
+    "summary": "PASS"
+}

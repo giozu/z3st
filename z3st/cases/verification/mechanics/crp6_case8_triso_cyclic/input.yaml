@@ -1,0 +1,50 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Z3ST: An open-source FEniCSx framework for thermo-mechanical analysis
+# Author: Giovanni Zullo
+# Version: 0.4.1 (2026)
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+
+mesh_path: mesh.msh
+geometry_path: geometry.yaml
+boundary_conditions_path: boundary_conditions.yaml
+
+materials:
+  ipyc: pyc.yaml
+  sic: sic.yaml
+  opyc: pyc.yaml
+
+regime: axisymmetric
+
+solver_settings:
+  max_iters: 50
+  relax_T: 1.0
+  relax_u: 1.0
+  relax_adaptive: false
+
+models:
+  thermal: true
+  mechanical: true
+
+mechanical:
+  order: 2   # quadratic displacement: linear elements lock under the isochoric creep flow
+  solver: nonlinear
+  linear_solver: direct_mumps
+  rtol: 1.0e-9
+  stag_tol: 1.0e-7
+  convergence: rel_norm
+
+thermal:
+  solver: linear
+  linear_solver: direct_mumps
+  rtol: 1.0e-10
+  stag_tol: 1.0e-8
+  convergence: rel_norm
+  analysis: stationary
+
+# The fluence is fast_flux * time: 3e25 n/m2 at 1e8 s.
+lhr: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+time: [0.000000e+00, 9.666667e+06, 1.000000e+07, 1.966667e+07, 2.000000e+07, 2.966667e+07, 3.000000e+07, 3.966667e+07, 4.000000e+07, 4.966667e+07, 5.000000e+07, 5.966667e+07, 6.000000e+07, 6.966667e+07, 7.000000e+07, 7.966667e+07, 8.000000e+07, 8.966667e+07, 9.000000e+07, 9.966667e+07, 1.000000e+08]
+n_steps: [12, 2, 12, 2, 12, 2, 12, 2, 12, 2, 12, 2, 12, 2, 12, 2, 12, 2, 12, 2]   # intervals per segment
+
+output:
+  every: 1

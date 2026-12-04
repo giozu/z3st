@@ -1,0 +1,13 @@
+# Layer of a TRISO coated fuel particle: silicon carbide.
+# Source: PARFUME Theory and Model Basis Report, INL/EXT-08-14497 Rev. 1 (2018),
+# Chapter 7 (see materials/triso.py), unless a line says otherwise.
+# No cp: the report gives none (quasi-steady heat transfer), so transient thermal
+# analysis needs a value from elsewhere.
+name: triso_sic
+
+E: materials.triso.sic_E   # (Pa) Table 7-1
+nu: 0.13                   # (-) Section 7.1.3.3
+k: materials.triso.sic_k   # (W/m/K) Eq. (7-19)
+alpha: 4.9e-6              # (1/K) Section 7.2.3.3
+rho: 3200.0                # (kg/m3) IAEA-TECDOC-1674, Table 9.3; the report asks at least 3180
+T_ref: 293.15              # (K) reference of the thermal strain: set it per case

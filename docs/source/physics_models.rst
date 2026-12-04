@@ -57,8 +57,8 @@ Conventions
 - **Elements.** Temperature, phase field and (on the default CG path) porosity
   use first-order Lagrange elements: P1 on triangles and tetrahedra, Q1 on
   quadrilaterals and hexahedra. The displacement order is ``mechanical.order``
-  (default 1). History fields use DG0 (crack driving force, creep strain) or
-  quadrature spaces (plastic strain).
+  (default 1). History fields use DG0 (crack driving force) or
+  quadrature spaces (plastic strain, creep strain).
 - **Notation.** :math:`d \in [0, 1]` is the phase field (the code field is
   named ``Damage``) and :math:`\ell` the phase-field length, read from
   ``damage.lc``. Superscript :math:`n` denotes the last converged time step and
@@ -657,16 +657,58 @@ for the increment :math:`\Delta\gamma`,
 
 where the trial stress uses
 :math:`\boldsymbol\varepsilon - \boldsymbol\varepsilon^* - \boldsymbol\varepsilon_{cr}^n`.
-A vectorised NumPy Newton solves this equation on a DG0 predictor field
-before every mechanical solve, and the UFL stress carries one further Newton
+A vectorised NumPy Newton solves this equation on a predictor field before
+every mechanical solve, and the UFL stress carries one further Newton
 correction from that predictor, so ``ufl.derivative`` gives the consistent
 tangent (:mod:`z3st.models.creep_model`). The relative change of the predictor
 enters the staggered convergence test of the mechanical block. The creep strain
-is stored on a DG0 tensor field per material and updated once per time step.
+is stored on a tensor field per material and updated once per time step.
+Predictor and creep strain live at the quadrature points of the mechanical
+residual (degree ``2 * order + 1``, which a creeping material sets for the
+mechanical measures): a creep strain constant in a cell would leave unrelaxed
+the part of the stress that varies in it, such as the hoop strain
+:math:`u_r/r` of the axisymmetric regime, an error that grows with the
+accumulated strain.
 Creep forces the SNES path. Without the thermal model, :math:`A(T)` is
 evaluated at the card ``T_initial``. Verified by
 ``cases/verification/fuel/creep``, ``creep_irradiation`` and
 ``creep_relaxation``.
+
+:math:`B` is a number or a card function :math:`B(T)`. The irradiation term
+with :math:`A_0 = 0` is the linear irradiation creep with a creep Poisson
+ratio of 0.5 used for pyrocarbon,
+:math:`\dot\varepsilon_r = B\phi\,(\sigma_r - \sigma_t)` in a sphere.
+
+The creep flow is isochoric. When it dominates the strain, as over a long
+irradiation, linear displacement elements are too stiff: in the IAEA CRP-6
+case 4c (pyrocarbon shrinking and creeping on a stiff carbide shell, structured
+mesh of eight elements across the pyrocarbon) the pyrocarbon stress is 3.9 %
+off the reference with linear triangles and 0.1 % with
+``mechanical.order: 2``. The cases
+``verification/mechanics/crp6_case4b_creep`` to ``crp6_case8_triso_cyclic``
+use quadratic elements.
+
+Fast fluence
+^^^^^^^^^^^^
+
+A material with ``fast_flux`` on its card accumulates the fast fluence
+:math:`\Phi \leftarrow \Phi + \phi\,\Delta t` on its cells, once per time
+step and before the solve (field ``Fluence``, n/m², one value per cell,
+written to the output). Material functions read it as ``model.fluence``: the
+pyrocarbon modulus ``materials.triso.pyc_E`` and the irradiation-induced
+dimensional change ``materials.triso.pyc_dimensional_change``. The flux of a
+card is constant in time.
+
+The dimensional change of pyrocarbon is an eigenstrain, a function of the
+fluence. With the card keys ``idc_rate_radial`` and ``idc_rate_tangential``
+(coefficients of the strain rate as a polynomial of the fluence in
+10\ :sup:`25` n/m²) it is anisotropic in the spherical frame of a particle
+centred at the origin,
+:math:`\boldsymbol\varepsilon^* = \varepsilon_t \boldsymbol I + (\varepsilon_r - \varepsilon_t)\,\boldsymbol n \otimes \boldsymbol n`,
+with :math:`\boldsymbol n` the radial unit vector, interpolated once on a
+field linear in each cell. Without those keys it is the isotropic strain of
+the PARFUME report at the density of the card, evaluated at the current
+temperature.
 
 .. _model-restrictions:
 

@@ -50,6 +50,7 @@ conductivity model (`type: neural_network`, `gpr` or `magni`).
 | `ceramic.yaml` | fissile ceramic with `k: materials.ceramic.k` |
 | `oxide.yaml` | oxide in micron-based units (pW, pJ, µm), with `k` and a grain-boundary-weakened `Gc(x)` from `oxide.py` |
 | `plastic.yaml` | HDPE-like polymer; its `sigma_y` and `plastic` keys are not read by the plasticity model, and the commented `constitutive: voigt` block has no implementation |
+| `triso_kernel_uo2.yaml`, `triso_buffer.yaml`, `triso_pyc.yaml`, `triso_sic.yaml` | layers of a TRISO coated fuel particle, from the PARFUME Theory and Model Basis Report (INL/EXT-08-14497 Rev. 1), Chapter 7; each line of a card names its equation or section. The kernel card is thermal only (no `E`, `nu`); none has a `cp` |
 | `lead.yaml`, `h2o.yaml` | coolant properties (cp, ρ, viscosity, k) |
 
 ## Python property modules
@@ -60,6 +61,7 @@ conductivity model (`type: neural_network`, `gpr` or `magni`).
 | `oxide.py` | `k(T)` (constant, micron units), `Gc(mesh)` and `Gc_numpy(y)`, a tanh transition from a grain-boundary to a bulk toughness |
 | `fuel_thermal.py` | `k(T)`, UO₂ modified NFI correlation (Ohira and Itagaki 1997, as adopted in FRAPCON-3) at zero burnup, 95 % TD; burnup degradation not included |
 | `magni_mox_thermal.py` | `k(T, ...)` and numpy versions, MA-MOX conductivity of Magni et al. (INSPYRE coefficients) |
+| `triso.py` | `pyc_E(T, material, model)`, `sic_E(T)`, `sic_k(T)`, `uo2_k(T)`, `pyc_alpha(T)`, `pyc_creep_coefficient(T, material)` (irradiation creep, card key `creep_irr_B`), `pyc_dimensional_change` (eigenstrain: isotropic from the report, or anisotropic in the spherical frame from the card keys `idc_rate_radial`, `idc_rate_tangential`): PARFUME correlations for the layers of a TRISO particle, usable on UFL expressions and on numbers; `python materials/triso.py` checks them against hand values. Elastic and thermal properties of pyrocarbon are isotropic (BAF = 1); the fluence is the field accumulated from the `fast_flux` of the card |
 | `zircaloy_E.py` | `E(T)`, a constant 99.3 GPa written as a UFL expression |
 | `fuel_swelling.py` | `solid_gas_densification`, solid and gaseous swelling with early-life densification as an eigenstrain driven by burnup |
 | `sciantix_swelling.py` | eigenstrains from the SCIANTIX gaseous-swelling field, alone or with solid swelling and densification |

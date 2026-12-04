@@ -1,0 +1,48 @@
+{
+    "results": {
+        "history_sigma_tt_ipyc": {
+            "numerical": 0.0005239797124068364,
+            "reference": 0.0,
+            "abs_error": 0.0005239797124068364,
+            "rel_error": 0.0005239797124068364,
+            "status": "PASS"
+        },
+        "history_with_time_error_ipyc": {
+            "numerical": 0.00913876896940592,
+            "reference": 0.00913876896940592,
+            "abs_error": 0.0,
+            "rel_error": 0.0,
+            "status": "PASS"
+        },
+        "final_sigma_tt_ipyc": {
+            "numerical": 29835671.207582314,
+            "reference": 29835671.207582314,
+            "abs_error": 0.0,
+            "rel_error": 0.0,
+            "status": "PASS"
+        },
+        "history_sigma_tt_sic": {
+            "numerical": 0.0005450894944282904,
+            "reference": 0.0,
+            "abs_error": 0.0005450894944282904,
+            "rel_error": 0.0005450894944282904,
+            "status": "PASS"
+        },
+        "history_with_time_error_sic": {
+            "numerical": 0.012890965769731196,
+            "reference": 0.012890965769731196,
+            "abs_error": 0.0,
+            "rel_error": 0.0,
+            "status": "PASS"
+        },
+        "final_sigma_tt_sic": {
+            "numerical": 77971586.30581598,
+            "reference": 77971586.30581598,
+            "abs_error": 0.0,
+            "rel_error": 0.0,
+            "status": "PASS"
+        }
+    },
+    "tolerance": 0.01,
+    "summary": "PASS"
+}

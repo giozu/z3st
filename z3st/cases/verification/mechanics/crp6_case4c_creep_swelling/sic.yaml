@@ -1,0 +1,6 @@
+# Silicon carbide of IAEA-TECDOC-1674, case 4c (Table 9.6).
+name: sic
+
+E: 3.70e+11   # (Pa)
+nu: 0.13      # (-)
+rho: 3200.0   # (kg/m3)

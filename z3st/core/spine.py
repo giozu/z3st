@@ -129,7 +129,7 @@ class Spine(
                 # elastic constants are then built as UFL expressions in the T
                 # field by initialize_fields (T does not exist yet here).
                 # NOTE: symbolic E/nu is not yet compatible with the per-step
-                # cracking rescale or the numpy creep predictor.
+                # cracking rescale.
                 def _is_symbolic(v):
                     if not isinstance(v, str):
                         return False
@@ -347,10 +347,16 @@ class Spine(
                         f"'creep_irr_B' and 'fast_flux' (got only one)."
                     )
                 if has_B:
-                    mat["creep_irr_B"] = float(mat["creep_irr_B"])
                     mat["fast_flux"] = float(mat["fast_flux"])
-                    print(f"  → irradiation creep: B = {mat['creep_irr_B']:.3e} Pa^-1/(n/m^2), "
-                          f"phi = {mat['fast_flux']:.3e} n/(m^2.s)")
+                    try:
+                        mat["creep_irr_B"] = float(mat["creep_irr_B"])
+                        print(f"  → irradiation creep: B = {mat['creep_irr_B']:.3e} Pa^-1/(n/m^2), "
+                              f"phi = {mat['fast_flux']:.3e} n/(m^2.s)")
+                    except ValueError:
+                        # "module.func": B(T), called like the other card hooks.
+                        mat["_creep_irr_B_func"] = self.resolve_function(mat["creep_irr_B"])
+                        print(f"  → irradiation creep: B = {mat['creep_irr_B']}(T), "
+                              f"phi = {mat['fast_flux']:.3e} n/(m^2.s)")
                 if constitutive_mode != "lame":
                     raise ValueError(
                         f"Material '{name}': creep is only supported with the "
@@ -362,13 +368,13 @@ class Spine(
                         "Creep cannot yet be combined with damage, plasticity or "
                         "cohesive fracture in the same run."
                     )
-                print(f"  → creep: Norton, A0 = {mat['creep_A0']:.3e} Pa^-n/s, "
-                      f"n = {mat['creep_n']:.2f}, Q = {mat['creep_Q']:.3e} J/mol")
-
                 # Creep calculated on the quadrature points of the mechanical residual:
                 # the measures (Solver._build_measures) and the writer projection use this degree.
                 if self.q_degree is None:
                     self.q_degree = 2 * int(self.input_file.get("mechanical", {}).get("order", 1)) + 1
+
+                print(f"  → creep: Norton, A0 = {mat['creep_A0']:.3e} Pa^-n/s, "
+                      f"n = {mat['creep_n']:.2f}, Q = {mat['creep_Q']:.3e} J/mol")
 
             # Without T_ref the thermal eigenstrain alpha*(T - T_ref) is dropped
             # silently (MechanicalModel.eigenstrain), and the initial
@@ -416,6 +422,16 @@ class Spine(
 
         self.q_third = None
         self.burnup = None
+        self.fluence = None
+
+        # Fast fluence state field (n/m2), one value per cell. A material with a
+        # ``fast_flux`` on its card accumulates it (see update_state); material
+        # hooks read it as ``model.fluence``.
+        if any("fast_flux" in m for m in self.materials.values()):
+            self.fluence = dolfinx.fem.Function(
+                dolfinx.fem.functionspace(self.mesh, ("DG", 0)), name="Fluence")
+            self.fluence.x.array[:] = 0.0
+            print("Initialized fast fluence field (fast_flux on a material card).")
         self.gas_swelling = None      # SCIANTIX total gaseous swelling ΔV/V (eigenstrain bus)
         self.fg_fields = None         # dict of per-dof FG concentration Functions (at/m^3, output)
         self.sciantix_field = None    # the per-dof SciantixField driver
@@ -596,8 +612,8 @@ class Spine(
                         f"Material '{name}': temperature-dependent E/nu requires an "
                         f"active thermal field (set models.thermal: true)."
                     )
-                E_T = mat["_E_func"](self.T_iter) if "_E_func" in mat else mat["E"]
-                nu_T = mat["_nu_func"](self.T_iter) if "_nu_func" in mat else mat["nu"]
+                E_T = self.call_material_function(mat["_E_func"], self.T_iter, mat) if "_E_func" in mat else mat["E"]
+                nu_T = self.call_material_function(mat["_nu_func"], self.T_iter, mat) if "_nu_func" in mat else mat["nu"]
                 mat["lmbda"] = E_T * nu_T / ((1 + nu_T) * (1 - 2 * nu_T))
                 mat["G"] = E_T / (2 * (1 + nu_T))
                 mat["bulk_modulus"] = E_T / (3 * (1 - 2 * nu_T))
@@ -677,7 +693,9 @@ class Spine(
 
             if mat.get("fissile", False):
                 print("Fissile material")
-                q_val = self.lhr / self.area
+                # With `power_density` in the input, self.lhr already is W/m3.
+                direct = "power_density" in self.input_file
+                q_val = self.lhr if direct else self.lhr / self.area
 
                 # Power form factors. A fissile material may shape its own
                 # volumetric source through the callables ``radial_profile``
@@ -721,7 +739,8 @@ class Spine(
                 # fissile + gamma_heating below) add.
                 q_mat += q_val * shape
                 print(f"  q_third += {q_val:.3e} W/m³ × f(r,bu)·f(z) (fissile, weighted mean f = 1)")
-                print(f"  Heat flux = {self.lhr / self.perimeter:.3e} W/m2")
+                if not direct:
+                    print(f"  Heat flux = {self.lhr / self.perimeter:.3e} W/m2")
                 # The integrated-power diagnostic needs the final q_third, so
                 # it is assembled after the loop over materials.
                 fissile_names.append(name)
@@ -801,6 +820,9 @@ class Spine(
         Called once per step, after ``set_power`` and *before* the solve, so the
         step sees bu^{n+1} = bu^n + q'''^{n+1}·dt (right-endpoint rule).
 
+        Fast fluence: a material with ``fast_flux`` (n/(m2 s)) on its card
+        accumulates Phi += fast_flux * dt on its cells (field ``fluence``, n/m2).
+
         Burnup: a fissile material accumulates its local burnup from the deposited
         fission power. The volumetric source ``q_third`` [W/m³] is the energy
         deposited per unit fuel volume per second; dividing by the heavy-metal mass
@@ -814,6 +836,15 @@ class Spine(
         behaviours that consume it (fuel-k(bu), swelling(bu,T), FGR) read this
         field.
         """
+        # Fast fluence: each material adds its own flux times dt on its cells.
+        if self.fluence is not None and dt > 0.0:
+            for name, mat in self.materials.items():
+                if "fast_flux" in mat:
+                    cells = self.cell_tags.find(self.label_map[name])
+                    self.fluence.x.array[cells] += float(mat["fast_flux"]) * dt
+            self.fluence.x.scatter_forward()
+            print(f"[update_state] fast fluence max = {self.fluence.x.array.max():.4e} n/m2")
+
         if self.burnup is None or dt <= 0.0:
             return
 
@@ -938,7 +969,7 @@ class Spine(
               f"fuel-avg FGR = {fgr:.4f}")
 
     _SNAPSHOT_FIELDS = (
-        "T", "u", "w", "D", "H", "burnup", "gas_swelling", "c", "c_n",
+        "T", "u", "w", "D", "H", "burnup", "fluence", "gas_swelling", "c", "c_n",
         "p", "ep", "p_n", "ep_n",
         "porosity", "porosity_n",
     )  # dolfinx Functions
@@ -1082,7 +1113,8 @@ class Spine(
             # Same predicate and temperature as the momentum balance, so the
             # written stress includes swelling and material eigenstrains also
             # when the thermal model is off.
-            if self.applies_eigenstress(mat):
+            # A card with no E and nu (a thermal-only material) has no stress.
+            if "lmbda" in mat and self.applies_eigenstress(mat):
                 T_eig = self.T if self.on.get("thermal", False) else None
                 self.stress_th[name] = self.sigma_th(T_eig, mat)
                       

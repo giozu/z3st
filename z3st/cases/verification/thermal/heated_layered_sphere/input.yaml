@@ -1,0 +1,54 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Z3ST: An open-source FEniCSx framework for thermo-mechanical analysis
+# Author: Giovanni Zullo
+# Version: 0.4.1 (2026)
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+
+mesh_path: mesh.msh
+geometry_path: geometry.yaml
+boundary_conditions_path: boundary_conditions.yaml
+
+materials:
+  kernel: ../../../../materials/triso_kernel_uo2.yaml
+  buffer: ../../../../materials/triso_buffer.yaml
+  ipyc: ../../../../materials/triso_pyc.yaml
+  sic: ../../../../materials/triso_sic.yaml
+  opyc: ../../../../materials/triso_pyc.yaml
+
+regime: axisymmetric
+
+solver_settings:
+  max_iters: 100
+  relax_T: 0.9
+  relax_u: 0.4
+  relax_adaptive: true
+  relax_growth: 1.1
+  relax_shrink: 0.9
+  relax_min: 0.05
+  relax_max: 1.0
+
+models:
+  thermal: true
+  mechanical: false
+
+mechanical:
+  solver: linear
+  linear_solver: direct_mumps # direct_mumps | iterative_amg | iterative_hypre
+  rtol: 1.0e-10
+  stag_tol: 1.0e-10
+  convergence: rel_norm # rel_norm | norm
+  debug: false
+
+thermal:
+  solver: linear
+  linear_solver: direct_mumps # direct_mumps | iterative_amg | iterative_hypre
+  rtol: 1.0e-10
+  stag_tol: 1.0e-10
+  convergence: rel_norm # rel_norm | norm
+
+# Volumetric power of the kernel: 1e9 W/m3 is 65 mW in a 500 um kernel.
+power_density:
+- 1.0e+9
+time:
+- 0.0
+n_steps: 1

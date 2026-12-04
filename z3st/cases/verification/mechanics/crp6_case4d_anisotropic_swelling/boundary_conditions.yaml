@@ -1,0 +1,11 @@
+# IAEA-TECDOC-1674, case 4d. Internal pressure: Table 9.7, constant. Ambient pressure 0.1 MPa.
+# Neumann stores T = traction * n (n outward), so a pressure p is traction: -p.
+mechanical:
+  ipyc:
+  - {type: Clamp_y, region: midplane}
+  - {type: Clamp_x, region: axis}
+  - {type: Neumann, region: inner, traction: -25.0e+6}   # (Pa)
+  sic:
+  - {type: Clamp_y, region: midplane}
+  - {type: Clamp_x, region: axis}
+  - {type: Neumann, region: outer, traction: -0.1e+6}    # (Pa)

@@ -1,0 +1,15 @@
+# Pyrocarbon of IAEA-TECDOC-1674, case 4b (Tables 9.4, 9.6 and 9.8).
+name: pyc
+
+E: 3.96e+10   # (Pa)
+nu: 0.33      # (-)
+rho: 1900.0   # (kg/m3)
+
+fast_flux: 3.0e+17   # (n/m2/s, E > 0.18 MeV) gives 3e25 n/m2 at the end of the run
+
+# Irradiation creep, Poisson's ratio in creep 0.5: 2.715e-4 per MPa and 1e25 n/m2.
+creep: norton
+creep_A0: 0.0      # no thermal creep
+creep_n: 1.0
+creep_Q: 0.0
+creep_irr_B: 2.715e-35   # (1/Pa per n/m2)

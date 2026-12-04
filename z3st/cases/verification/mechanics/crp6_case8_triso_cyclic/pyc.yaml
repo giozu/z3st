@@ -1,0 +1,27 @@
+# Pyrocarbon of IAEA-TECDOC-1674, case 8 (Tables 9.5, 9.6 and 9.8).
+name: pyc
+
+E: 3.96e+10   # (Pa)
+nu: 0.33      # (-)
+rho: 1900.0   # (kg/m3)
+k: 4.0        # (W/m/K) any value: the temperature is uniform
+alpha: 5.35e-6     # (1/K) Table 9.6, case 8
+T_ref: 873.0       # (K) stress-free temperature
+T_initial: 873.0   # (K)
+
+fast_flux: 3.0e+17   # (n/m2/s, E > 0.18 MeV) gives 3e25 n/m2 at the end of the run
+
+# Irradiation creep, Poisson's ratio in creep 0.5. Correlation (d) of Table 9.8 is the
+# coefficient of the PARFUME report (Eq. 7-16) at 1.9 Mg/m3, times 2.
+creep: norton
+creep_A0: 0.0      # no thermal creep
+creep_n: 1.0
+creep_Q: 0.0
+creep_irr_B: materials.triso.pyc_creep_coefficient   # (1/Pa per n/m2)
+creep_amplification: 2.0
+
+# Irradiation-induced dimensional change: correlation (c) of Table 9.8.
+# Coefficients of the strain rate per 1e25 n/m2 as a polynomial of the fluence in 1e25 n/m2.
+eigenstrain: materials.triso.pyc_dimensional_change
+idc_rate_radial: [-1.80613e-02, 9.82884e-03, -2.25937e-03, 4.03266e-04]
+idc_rate_tangential: [-1.78392e-02, 1.71315e-03, 2.32979e-03, -4.91648e-04]

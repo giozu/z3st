@@ -1,0 +1,21 @@
+name: heated_layered_sphere
+geometry_type: cyl
+
+Ri: 0.0      # (m)
+Ro: 465e-6   # (m)
+Lz: 465e-6   # (m)
+
+# Outer radius (m) of kernel | buffer | ipyc | sic | opyc. Must match mesh.geo.
+# Kernel diameter and layer thicknesses of IAEA-TECDOC-1674, Table 9.3 (500 um,
+# 100, 40 and 35 um), with an outer pyrocarbon of 40 um.
+radii: [250.0e-6, 350.0e-6, 390.0e-6, 425.0e-6, 465.0e-6]
+
+labels:
+  kernel: 1
+  buffer: 2
+  ipyc: 3
+  sic: 4
+  opyc: 5
+  outer: 6
+  midplane: 7
+  axis: 8

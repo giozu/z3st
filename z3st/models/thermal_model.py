@@ -286,9 +286,6 @@ class ThermalModel:
 
                 print(f"\n  Building weak form, volume integrals (dx) for {label}, tag = {tag}")
                 k = material["k"]
-                rho = material["rho"]
-                cp = material["cp"]
-                rho_cp = rho * cp
 
                 # Diffusion + source. The source is integrated only over the
                 # materials that generate it: q_third is nodal (CG1), so an
@@ -310,7 +307,8 @@ class ThermalModel:
                 # self.T holds the converged temperature from the previous time step (T^n)
                 # T_old is used for stagger relaxation only, not for backward Euler
                 if transient:
-                    rho_cp_dt = rho_cp / dt
+                    # rho and cp are read here: a steady analysis does not need them.
+                    rho_cp_dt = material["rho"] * material["cp"] / dt
                     a_t += w * rho_cp_dt * u_t * v_t * dx
                     L_t += w * rho_cp_dt * self.T * v_t * dx
 

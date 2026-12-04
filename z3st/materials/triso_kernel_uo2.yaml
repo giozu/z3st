@@ -1,0 +1,12 @@
+# Layer of a TRISO coated fuel particle: UO2 kernel.
+# Source: PARFUME Theory and Model Basis Report, INL/EXT-08-14497 Rev. 1 (2018),
+# Chapter 7 (see materials/triso.py), unless a line says otherwise.
+# No cp: the report gives none (quasi-steady heat transfer), so transient thermal
+# analysis needs a value from elsewhere.
+# Thermal properties only: with no E and nu the kernel takes no part in the mechanics.
+name: triso_kernel_uo2
+fissile: true
+
+k: materials.triso.uo2_k   # (W/m/K) Eq. (7-17), (7-18); the report uses it for UCO too
+rho: 10800.0               # (kg/m3) IAEA-TECDOC-1674, Table 9.3
+T_ref: 293.15              # (K)
