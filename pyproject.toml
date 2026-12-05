@@ -82,3 +82,5 @@ include_trailing_comma = true
 [tool.codespell]
 skip = "*.xdmf,*.h5,*.msh,*.vtu,*.pvd,*.pt,*.ipynb,third_party,build,_build,log_z3st.md"
 ignore-words-list = "bu,mater,numer,fo,ned,nd,te,ser,ans,commun,vermillion,re-used,unparseable"
+[tool.setuptools.packages.find]
+include = ["z3st*"]
