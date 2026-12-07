@@ -326,6 +326,8 @@ class OutputWriter:
             self._write_timeseries(t)
         else:
             self._write_vtu(step)
+        if self._stress_fn_cells is not None:
+            self._write_stress_dg(step)
 
     def close(self):
         """Close the underlying time-series file, if any. Safe to call repeatedly."""
@@ -501,6 +503,35 @@ class OutputWriter:
                 write(fn, t)
         if on.get("porosity", False) and getattr(p, "porosity", None) is not None:
             write(self._p_cg_fn if self._p_cg_fn is not None else p.porosity, t)
+
+    def _write_stress_dg(self, step):
+        """Write the stress in DG(p-1), p the displacement degree, to
+        ``output/<basename>_stress_DG<p-1>[_NNNN].vtu`` (serial only).
+
+        On hexahedra DG(p-1) is DQ(p-1): one value per cell node, vertices
+        duplicated per cell, so the stress states that Q_p reproduces exactly
+        (linear in the cell for Q2) and the jump between neighbouring cells are
+        kept, whereas DG0 keeps the cell-centre value and CG1 one cell per
+        vertex. Nothing for p = 1; the DG0/CG1 output is unchanged."""
+        deg = self.problem.u.function_space.ufl_element().degree
+        if deg < 2 or self.mesh.comm.size > 1:
+            return
+        if getattr(self, "_stress_dg", None) is None:   # space, sources, VTK grid: once
+            V = dolfinx.fem.functionspace(self.mesh, ("DG", deg - 1, (3, 3)))
+            names = [n for n in self.problem.materials if n in self.problem.stress]   # order of _stress_sources
+            srcs = [(self._make_interp_or_proj(self.problem.stress[n], V), cells)
+                    for n, (_, _, cells) in zip(names, self._stress_sources)]
+            self._stress_dg = (dolfinx.fem.Function(V, name="Stress"), srcs, dolfinx.plot.vtk_mesh(V))
+        fn, srcs, (top, ctypes, geo) = self._stress_dg
+        for src, cells in srcs:
+            self._refresh_into(fn, src, cells)
+        grid = pyvista.UnstructuredGrid(top, ctypes, geo)
+        sig = fn.x.array.reshape(geo.shape[0], 3, 3)
+        grid.point_data["Stress"] = sig.reshape(-1, 9)
+        grid.point_data["VonMises"] = _von_mises(sig)
+        base = f"{os.path.splitext(self.filename)[0]}_stress_DG{deg - 1}"
+        name = f"{base}.vtu" if self.n_steps == 1 else f"{base}_{step:04d}.vtu"
+        grid.save(os.path.join(self.output_dir, name))
 
     def _write_vtu(self, step):
         p = self.problem
