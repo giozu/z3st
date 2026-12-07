@@ -472,7 +472,10 @@ class OutputWriter:
 
         if on.get("thermal", False) and p.T is not None:
             write(p.T, t)
-        if on.get("mechanical", False) and p.u is not None:
+        if getattr(p, "beam_fields", None):
+            for fn in p.beam_fields.values():
+                write(fn, t)
+        elif on.get("mechanical", False) and p.u is not None:
             write(self._u_for_output(p.u), t)
         if self._strain_fn_cells is not None:
             write(self._strain_fn_cells, t)
@@ -510,7 +513,11 @@ class OutputWriter:
         # Nodal global fields (T, u)
         if on.get("thermal", False) and p.T is not None:
             grid.point_data["Temperature"] = p.T.x.array
-        if on.get("mechanical", False) and p.u is not None:
+        if getattr(p, "beam_fields", None):
+            for name, fn in p.beam_fields.items():
+                data = grid.cell_data if fn.function_space is p.Q else grid.point_data   # DG0 resultants
+                data[name] = fn.x.array
+        elif on.get("mechanical", False) and p.u is not None:
             u_out = self._u_for_output(p.u)
             grid.point_data["Displacement"] = u_out.x.array.reshape(n_points, self.tdim)
 

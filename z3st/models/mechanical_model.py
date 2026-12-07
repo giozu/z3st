@@ -73,6 +73,10 @@ class MechanicalModel:
         Parameters:
             V_u: FunctionSpace (displacement space)
         """
+        if self.regime == "beam":
+            self.set_beam_boundary_conditions(V_u)
+            return
+
         mechanical_bcs_defs = self.boundary_conditions.get("mechanical", {})
 
         self._warn_duplicate_mechanical_bcs(mechanical_bcs_defs)
@@ -781,6 +785,9 @@ class MechanicalModel:
     # (get_solver_options, _stagger_residual, _adapt_relax, _bc_objects,
     # _value_at_step, _build_measures, aitken_omega); Spine inherits both.
     def _mechanical_step(self, u_new, u_old, bcs_m, rtol_mech, stag_tol_mech, prev_res_u, T_current):
+
+        if self.regime == "beam":
+            return self._beam_step(u_new, u_old, rtol_mech, stag_tol_mech, T_current)
 
         u_old.x.array[:] = u_new.x.array
 

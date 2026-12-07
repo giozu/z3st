@@ -1,0 +1,24 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Z3ST: An open-source FEniCSx framework for thermo-mechanical analysis
+# Author: Bianca Funaro
+# Version: 0.4.1 (2026)
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+
+name: beam_thermal_1d
+geometry_type: rect
+
+Lx: 2.000   # bar length (m)
+Ly: 0.0     # placeholder, unused on a line mesh
+
+section:
+  shape: hex
+  D: 0.153464101        # outer corner-to-corner diameter (m)
+  t: 0.003              # wall thickness (m)
+  orientation: vertical
+  wall: real
+  n_gauss: 4
+
+labels:
+  bottom: 1
+  top: 2
+  steel: 3

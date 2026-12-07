@@ -1,0 +1,27 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Z3ST: An open-source FEniCSx framework for thermo-mechanical analysis
+# Author: Bianca Funaro
+# Version: 0.4.1 (2026)
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+
+name: beam_VP1
+geometry_type: rect
+
+Lx: 4.000   # duct height (m), H of ../../VP1/geometry.yaml
+Ly: 0.0     # placeholder, unused on a line mesh
+
+section:    # the wall of ../../VP1/geometry.yaml
+  shape: hex
+  D: 0.153464101        # outer corner-to-corner diameter (m)
+  t: 0.003              # wall thickness (m)
+  orientation: vertical # corners on +-y
+  wall: real            # exact wall
+  n_gauss: 4
+
+labels:     # physical tags of mesh.geo (the stations of ../../VP1/geometry.yaml)
+  bottom: 1
+  core_bottom: 2
+  core_top: 3
+  LRP: 4
+  top: 5
+  steel: 6

@@ -1,0 +1,12 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Z3ST: An open-source FEniCSx framework for thermo-mechanical analysis
+# Author: Bianca Funaro
+# Version: 0.4.1 (2026)
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+
+name: IAEA duct section, constant 15-15Ti
+
+section: z3st.cases.sandbox.U_hex_beam.z3st_beam.iaea_section.section
+iaea_case: VP1
+
+rho: 7750   # density (kg/m3), unused

@@ -36,6 +36,11 @@ Physics Models
    :undoc-members:
    :show-inheritance:
 
+.. automodule:: z3st.models.beam_model
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 .. automodule:: z3st.models.thermal_model
    :members:
    :undoc-members:

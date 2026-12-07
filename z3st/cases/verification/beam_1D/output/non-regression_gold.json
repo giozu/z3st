@@ -1,0 +1,195 @@
+{
+    "results": {
+        "u_z_tip": {
+            "numerical": 0.012239633672628621,
+            "reference": 0.012239633672676727,
+            "abs_error": 4.810561671231284e-14,
+            "rel_error": 3.930315073048462e-12,
+            "status": "PASS"
+        },
+        "u_z_max": {
+            "numerical": 0.012239633672628621,
+            "reference": 0.012239633672676727,
+            "abs_error": 4.810561671231284e-14,
+            "rel_error": 3.930315073048462e-12,
+            "status": "PASS"
+        },
+        "w_x_tip": {
+            "numerical": -0.034969144065560315,
+            "reference": -0.034969144077844565,
+            "abs_error": 1.228425000610045e-11,
+            "rel_error": 3.5128826655735606e-10,
+            "status": "PASS"
+        },
+        "w_x_max": {
+            "numerical": -0.034969144065560315,
+            "reference": -0.034969144077844565,
+            "abs_error": 1.228425000610045e-11,
+            "rel_error": 3.5128826655735606e-10,
+            "status": "PASS"
+        },
+        "w_y_tip": {
+            "numerical": 0.06008148586906299,
+            "reference": 0.06008148590033785,
+            "abs_error": 3.127485770360039e-11,
+            "rel_error": 5.205406829564534e-10,
+            "status": "PASS"
+        },
+        "w_y_max": {
+            "numerical": 0.06008148586906299,
+            "reference": 0.06008148590033785,
+            "abs_error": 3.127485770360039e-11,
+            "rel_error": 5.205406829564534e-10,
+            "status": "PASS"
+        },
+        "theta_x_tip": {
+            "numerical": -0.01677959033059994,
+            "reference": -0.01677959033484607,
+            "abs_error": 4.246131224405758e-12,
+            "rel_error": 2.5305333084252023e-10,
+            "status": "PASS"
+        },
+        "theta_x_max": {
+            "numerical": -0.01677959033059994,
+            "reference": -0.01677959033484607,
+            "abs_error": 4.246131224405758e-12,
+            "rel_error": 2.5305333084252023e-10,
+            "status": "PASS"
+        },
+        "theta_y_tip": {
+            "numerical": 0.02831652969180894,
+            "reference": 0.0283165297027679,
+            "abs_error": 1.0958959434370641e-11,
+            "rel_error": 3.870163310760294e-10,
+            "status": "PASS"
+        },
+        "theta_y_max": {
+            "numerical": 0.02831652969180894,
+            "reference": 0.0283165297027679,
+            "abs_error": 1.0958959434370641e-11,
+            "rel_error": 3.870163310760294e-10,
+            "status": "PASS"
+        },
+        "N_max": {
+            "numerical": 11974.999999683583,
+            "reference": 11975.00000000005,
+            "abs_error": 3.1646595743950456e-07,
+            "rel_error": 2.6427219827933466e-11,
+            "status": "PASS"
+        },
+        "Q_x_max": {
+            "numerical": -188.4999998397616,
+            "reference": -188.500000000003,
+            "abs_error": 1.6024139881665178e-07,
+            "rel_error": 8.508244530369938e-10,
+            "status": "PASS"
+        },
+        "Q_y_max": {
+            "numerical": 497.49999901909786,
+            "reference": 497.5000000000051,
+            "abs_error": 9.80907259418018e-07,
+            "rel_error": 1.9741621108368026e-09,
+            "status": "PASS"
+        },
+        "M_x_max": {
+            "numerical": -200.549999578762,
+            "reference": -200.550000000019,
+            "abs_error": 4.2125699906137015e-07,
+            "rel_error": 2.1005085966658204e-09,
+            "status": "PASS"
+        },
+        "M_y_max": {
+            "numerical": 1265.0833301667967,
+            "reference": 1265.0833333333835,
+            "abs_error": 3.1665867936681025e-06,
+            "rel_error": 2.50306577458769e-09,
+            "status": "PASS"
+        }
+    },
+    "tolerance": 0.001,
+    "summary": "PASS",
+    "hypotheses": {
+        "boundary_conditions": {
+            "mechanical": {
+                "steel": [
+                    {
+                        "region": "bottom",
+                        "type": "Clamp_beam"
+                    },
+                    {
+                        "force": [
+                            -150.0,
+                            200.0,
+                            0.0
+                        ],
+                        "moment": [
+                            30.0,
+                            40.0
+                        ],
+                        "region": "mid",
+                        "type": "Point_load"
+                    },
+                    {
+                        "force": [
+                            80.0,
+                            100.0,
+                            10000.0
+                        ],
+                        "moment": [
+                            -20.0,
+                            50.0
+                        ],
+                        "region": "top",
+                        "type": "Point_load"
+                    },
+                    {
+                        "force": [
+                            -30.0,
+                            50.0,
+                            500.0
+                        ],
+                        "region": "steel",
+                        "type": "Line_load"
+                    }
+                ]
+            }
+        },
+        "geometry": {
+            "Lx": 4.0,
+            "Ly": 0.0,
+            "geometry_type": "rect",
+            "labels": {
+                "bottom": 1,
+                "mid": 2,
+                "steel": 4,
+                "top": 3
+            },
+            "name": "beam_1d"
+        },
+        "lhr": [
+            0.0
+        ],
+        "materials": {
+            "steel": {
+                "EA": 200000000.0,
+                "GA": 44000000.0,
+                "Kxx": 400000.0,
+                "Kxy": 100000.0,
+                "Kyy": 540000.0,
+                "Sx": 500000.0,
+                "Sy": 1000000.0,
+                "eps_th": 0.003,
+                "kappa_x": -0.004,
+                "kappa_y": 0.006,
+                "name": "constant beam section, two planes",
+                "rho": 7750,
+                "section": "beam_section.section"
+            }
+        },
+        "models": {
+            "mechanical": true
+        },
+        "regime": "beam"
+    },
+    "regression": "NOT COMPARABLE"
+}

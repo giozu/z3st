@@ -6,6 +6,7 @@
 # --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
 
 import basix
+import basix.ufl
 import dolfinx
 
 
@@ -22,7 +23,7 @@ class FiniteElementSetup:
 
         # --. Separate function space --..
         mech_config = self.input_file.get("mechanical", {})
-        mech_degree = mech_config.get("order", 1)
+        mech_degree = mech_config.get("order", 3 if self.regime == "beam" else 1)
         print(f"Mechanical element order: {mech_degree}")
 
         # --. Temperature --..
@@ -30,7 +31,11 @@ class FiniteElementSetup:
         print("Thermal function space (V_t):", self.V_t)
         
         # --. Displacement --..
-        self.V_m = dolfinx.fem.functionspace(self.mesh, ("Lagrange", mech_degree, (self.mesh.topology.dim,)))
+        if self.regime == "beam":
+            # mixed (u_z, w_x, w_y, theta_x, theta_y[, lam_x, lam_y]), beam.elements
+            self.V_m = self.beam_function_space()
+        else:
+            self.V_m = dolfinx.fem.functionspace(self.mesh, ("Lagrange", mech_degree, (self.mesh.topology.dim,)))
         print("Mechanical function space (V_m):", self.V_m)
         
         # --. Damage --..

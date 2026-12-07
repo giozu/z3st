@@ -27,6 +27,7 @@ from z3st.models.creep_model import CreepModel
 from z3st.models.damage_model import DamageModel
 from z3st.models.cohesive_model import CohesiveModel
 from z3st.models.gap_model import GapModel
+from z3st.models.beam_model import BeamModel
 from z3st.models.mechanical_model import MechanicalModel
 from z3st.models.thermal_model import ThermalModel
 from z3st.models.cluster_dynamic_model import ClusterDynamicsModel
@@ -35,7 +36,7 @@ from z3st.models.porosity_migration_model import PorosityMigrationModel
 
 
 class Spine(
-    Config, FiniteElementSetup, Solver, ThermalModel, MechanicalModel, GapModel, ContactModel, DamageModel, CohesiveModel, ClusterDynamicsModel, PlasticityModel, CreepModel, CrackingModel, PorosityMigrationModel
+    Config, FiniteElementSetup, Solver, ThermalModel, MechanicalModel, GapModel, ContactModel, DamageModel, CohesiveModel, ClusterDynamicsModel, PlasticityModel, CreepModel, CrackingModel, PorosityMigrationModel, BeamModel
 ):
     """Main Z3ST simulation driver."""
 
@@ -311,6 +312,11 @@ class Spine(
                 print(f"  → eigenstrain defined as callable: {mat['eigenstrain']}")
                 mat["_eigenstrain_func"] = self.resolve_function(mat["eigenstrain"])
 
+            # Section stiffnesses and thermal resultants of regime beam
+            if self.regime == "beam" and isinstance(mat.get("section"), str):
+                print(f"  → section defined as callable: {mat['section']}")
+                mat["_section_func"] = self.resolve_function(mat["section"])
+
             # Radial power form factor f(r, bu), source-bus analogue of the eigenstrain callable
             # Resolved here and consumed by set_power
             if isinstance(mat.get("radial_profile"), str):
@@ -406,6 +412,10 @@ class Spine(
                 for k in sorted(mat.keys()):
                     v = mat[k]
                     print(f"  {k:<15} → {v} ({type(v).__name__})")
+
+        # Section of geometry.yaml, before set_power reads self.area
+        if self.regime == "beam":
+            self.setup_beam_materials()
 
     def set_boundary_conditions(self):
         print("\n")
@@ -589,7 +599,8 @@ class Spine(
             # as UFL expressions in the staggered iterate T_iter, so the
             # per-iteration T propagates by reference into both the mechanical
             # form and the (pre-compiled) output-writer stress expression.
-            if "_E_func" in mat or "_nu_func" in mat:
+            # Regime beam evaluates E(T), nu(T) in numpy on the section (beam_model.py)
+            if self.regime != "beam" and ("_E_func" in mat or "_nu_func" in mat):
                 if getattr(self, "T", None) is None:
                     raise ValueError(
                         f"Material '{name}': temperature-dependent E/nu requires an "
@@ -1052,6 +1063,12 @@ class Spine(
         self.stress_th = {}
         self.energy_density = {}
         
+        if self.regime == "beam":
+            # No 3D strain or stress: the writer takes self.beam_fields.
+            self.strain = None
+            self.beam_results()
+            return
+
         if self.on.get("mechanical", False):
             self.strain = self.epsilon(self.u)
         else:

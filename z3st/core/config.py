@@ -5,6 +5,7 @@
 # Version: 0.4.1 (2026)
 # --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
 
+from z3st.core.solver import as_bool
 
 MODEL_NAMES = ("thermal", "mechanical", "damage", "cluster",
                "plasticity", "contact", "porosity", "cohesive")
@@ -105,9 +106,9 @@ class Config:
         self.boundary_conditions_path = self.input_file.get("boundary_conditions_path", None)
         self.n_steps = self.input_file.get("n_steps", 10)
         # Normalised to lowercase ("2D" → "2d"). Downstream regime branches
-        # assume one of these four values.
+        # assume one of these values.
         self.regime = self.input_file.get("regime", "2d").lower()
-        valid_regimes = {"1d", "2d", "3d", "axisymmetric"}
+        valid_regimes = {"1d", "2d", "3d", "axisymmetric", "beam"}
         if self.regime not in valid_regimes:
             raise ValueError(
                 f"Invalid regime '{self.regime}'. Must be one of {sorted(valid_regimes)}."
@@ -117,6 +118,8 @@ class Config:
         # divergence. Weight both the SUPG and the DG forms to lift this.
         if self.on.get("porosity", False) and self.regime == "axisymmetric":
             raise ValueError("Porosity migration is not implemented in the axisymmetric regime.")
+        if self.regime == "beam":
+            self._check_beam_input()
 
         print(f"  → Geometry            : {self.geometry_path}")
         print(f"  → Mesh                : {self.mesh_path}")
@@ -128,3 +131,38 @@ class Config:
             print(f"      {model:<10} → {'ON' if active else 'OFF'}")
         print(f"  → Gap conductance     : {self.gap_model} (value = {self.h_gap_value})")
         print("\n")
+
+    def _check_beam_input(self):
+        """Refuse the options ``regime: beam`` does not implement (models/beam_model.py)
+        and set ``self.beam_cfg`` from the ``beam:`` block of input.yaml."""
+        mech = self.input_file.get("mechanical", {})
+        others = [name for name, active in self.on.items() if active and name not in ("mechanical", "thermal")]
+        if others or not self.on["mechanical"]:
+            raise ValueError(
+                f"regime beam implements models.mechanical and thermal only (got {others or 'mechanical off'})."
+            )
+        if mech.get("solver") != "linear" or mech.get("linear_solver") != "direct_mumps":
+            raise ValueError("regime beam requires mechanical.solver: linear and linear_solver: direct_mumps.")
+        if as_bool(mech.get("remove_rigid_nullspace", False)) or float(mech.get("gravity", 0.0)) != 0.0:
+            raise ValueError("regime beam does not implement remove_rigid_nullspace or gravity.")
+        if self.input_file.get("time_adaptivity", {}).get("enabled", False):
+            raise ValueError("regime beam does not implement time_adaptivity.")
+
+        cfg = dict(self.input_file.get("beam") or {})
+        unknown = set(cfg) - {"theory", "shear_coefficient", "thermal_shear", "temperature"}
+        if unknown:
+            raise ValueError(f"beam: unknown keys {sorted(unknown)}.")
+        cfg["theory"] = str(cfg.get("theory", "timoshenko")).lower()
+        cfg["order"] = int(mech.get("order", 3))   # degree of w; u_z and theta P2
+        cfg["shear_coefficient"] = float(cfg.get("shear_coefficient", 0.5))
+        cfg["thermal_shear"] = as_bool(cfg.get("thermal_shear", False))
+        if cfg["theory"] not in ("timoshenko", "euler"):
+            raise ValueError("beam.theory: timoshenko or euler.")
+        if cfg["order"] not in (2, 3):
+            raise ValueError("regime beam: mechanical.order 3 (w P3, u_z and theta P2) or 2 (all P2).")
+        if cfg["theory"] == "euler" and cfg["order"] != 3:
+            raise ValueError("beam.theory euler needs mechanical.order 3 (w' and theta in the same space).")
+        if cfg["thermal_shear"] and (cfg["theory"] != "timoshenko" or cfg.get("temperature") is None
+                                     or self.on["thermal"]):
+            raise ValueError("beam.thermal_shear needs theory timoshenko, beam.temperature and models.thermal off.")
+        self.beam_cfg = cfg

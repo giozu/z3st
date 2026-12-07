@@ -1,0 +1,135 @@
+{
+    "results": {
+        "Temperature_tip": {
+            "numerical": 773.15,
+            "reference": 773.15,
+            "abs_error": 0.0,
+            "rel_error": 2.6650309802364582e-14,
+            "status": "PASS"
+        },
+        "u_z_tip": {
+            "numerical": 0.004020833342438832,
+            "reference": 0.004020833342440791,
+            "abs_error": 1.9585028043778152e-15,
+            "rel_error": 4.870887792601057e-13,
+            "status": "PASS"
+        },
+        "w_y_tip": {
+            "numerical": -0.009599999999902567,
+            "reference": -0.009600000000000001,
+            "abs_error": 9.743421347518932e-14,
+            "rel_error": 1.0149397236998887e-11,
+            "status": "PASS"
+        },
+        "theta_y_tip": {
+            "numerical": -0.009599999999937447,
+            "reference": -0.009600000000000001,
+            "abs_error": 6.255412854372366e-14,
+            "rel_error": 6.516055056637881e-12,
+            "status": "PASS"
+        },
+        "u_z_tip_vs_continuous_T": {
+            "numerical": 0.00034530386852389406,
+            "reference": 0.00034530386852389406,
+            "abs_error": 0.0,
+            "rel_error": 0.0,
+            "status": "PASS"
+        },
+        "w_x_vs_w_y": {
+            "numerical": 5.765253307726036e-16,
+            "reference": 0.0,
+            "abs_error": 5.765253307726036e-16,
+            "rel_error": 5.765253307726036e-16,
+            "status": "PASS"
+        },
+        "N": {
+            "numerical": 7.48614023391581e-13,
+            "reference": 0.0,
+            "abs_error": 7.48614023391581e-13,
+            "rel_error": 7.48614023391581e-13,
+            "status": "PASS"
+        },
+        "M_y": {
+            "numerical": 1.9938969351544655e-11,
+            "reference": 0.0,
+            "abs_error": 1.9938969351544655e-11,
+            "rel_error": 1.9938969351544655e-11,
+            "status": "PASS"
+        },
+        "Q_y": {
+            "numerical": 1.7686601293173374e-11,
+            "reference": 0.0,
+            "abs_error": 1.7686601293173374e-11,
+            "rel_error": 1.7686601293173374e-11,
+            "status": "PASS"
+        }
+    },
+    "tolerance": 1e-06,
+    "summary": "PASS",
+    "hypotheses": {
+        "boundary_conditions": {
+            "mechanical": {
+                "steel": [
+                    {
+                        "region": "bottom",
+                        "type": "Clamp_beam"
+                    }
+                ]
+            },
+            "thermal": {
+                "steel": [
+                    {
+                        "region": "bottom",
+                        "temperature": 673.15,
+                        "type": "Dirichlet"
+                    },
+                    {
+                        "region": "top",
+                        "temperature": 773.15,
+                        "type": "Dirichlet"
+                    }
+                ]
+            }
+        },
+        "geometry": {
+            "Lx": 2.0,
+            "Ly": 0.0,
+            "geometry_type": "rect",
+            "labels": {
+                "bottom": 1,
+                "steel": 3,
+                "top": 2
+            },
+            "name": "beam_thermal_1d",
+            "section": {
+                "D": 0.153464101,
+                "n_gauss": 4,
+                "orientation": "vertical",
+                "shape": "hex",
+                "t": 0.003,
+                "wall": "real"
+            }
+        },
+        "lhr": [
+            5.0
+        ],
+        "materials": {
+            "steel": {
+                "E": 170000000000.0,
+                "T_ref": 673.15,
+                "alpha": 1.8e-05,
+                "cp": 500.0,
+                "fissile": true,
+                "k": 20.0,
+                "name": "steel bar, constant properties",
+                "nu": 0.3,
+                "rho": 7750
+            }
+        },
+        "models": {
+            "mechanical": true,
+            "thermal": true
+        },
+        "regime": "beam"
+    }
+}

@@ -1,0 +1,17 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Z3ST: An open-source FEniCSx framework for thermo-mechanical analysis
+# Author: Bianca Funaro
+# Version: 0.4.1 (2026)
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+
+name: beam_1d
+geometry_type: rect
+
+Lx: 4.000   # beam length (m)
+Ly: 0.0     # placeholder, unused on a line mesh
+
+labels:
+  bottom: 1
+  mid: 2
+  top: 3
+  steel: 4

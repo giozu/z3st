@@ -1,0 +1,11 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Z3ST: An open-source FEniCSx framework for thermo-mechanical analysis
+# Author: Bianca Funaro
+# Version: 0.4.1 (2026)
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+
+# Clamp at the base, tip free, as ../../VP1/boundary_conditions.yaml (T is in the section hook)
+mechanical:
+  steel:
+  - type: Clamp_beam
+    region: bottom

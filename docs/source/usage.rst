@@ -752,6 +752,8 @@ Mechanical conditions
 
 The scalar traction acts along the outward normal :math:`\mathbf{n}`. A positive
 value is a tension. A pressure :math:`p` on a surface is ``traction: -p``.
+Regime ``beam`` takes only ``Clamp_beam``, ``Point_load`` and ``Line_load``
+(:doc:`physics_models`).
 
 ``Clamp_x``, ``Clamp_y`` and ``Clamp_z`` on the faces ``xmin``, ``ymin`` and
 ``zmin`` of a box fix one component on each whole face. The faces act as three

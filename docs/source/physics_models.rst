@@ -702,6 +702,117 @@ error for:
   on, with neither ``T_initial`` nor ``T_ref``.
 
 
+Beam (regime ``beam``)
+----------------------
+
+Linear, steady beam with stretching and bending in two planes, on a line mesh
+along ``x``, the beam axis :math:`z`. Notation: section coordinates
+:math:`(x, y)` (m) about the reference axis (the geometric centre);
+:math:`u_z` the axial displacement, :math:`w_a` the transverse displacement and
+:math:`\theta_a` the section rotation of the :math:`a`-:math:`z` plane,
+:math:`a = x, y`; :math:`E(T)` (Pa), :math:`\nu(T)` (-),
+:math:`\varepsilon^*(T)` the free thermal strain (-), :math:`k_s` the shear
+coefficient (-). A fibre at :math:`(x, y)` has the strain
+
+.. math::
+
+   \varepsilon = u_z' - x\,\theta_x' - y\,\theta_y' = B \cdot e, \quad
+   B = (1, -x, -y), \quad e = (u_z', \theta_x', \theta_y').
+
+The section sums are
+
+.. math::
+
+   D = \int_A E\,B B^T dA =
+   \begin{bmatrix} EA & -S_x & -S_y \\ -S_x & K_{xx} & K_{xy} \\ -S_y & K_{xy} & K_{yy} \end{bmatrix},
+   \quad r^* = \int_A E\,\varepsilon^* B\,dA = (N^*, M_x^*, M_y^*),
+   \quad GA = k_s \int_A \frac{E}{2(1 + \nu)}\,dA,
+
+with :math:`S_a = \int E a\,dA` (N m) and :math:`K_{ab} = \int E a b\,dA` (N m²).
+``beam.theory`` selects the shear model. Timoshenko:
+
+.. math::
+
+   \int D\,e(u) \cdot e(v) + \sum_a GA\,(w_a' - \theta_a - \gamma_a^*)(v_{w_a}' - v_{\theta_a})\,dz
+   = \int r^* \cdot e(v)\,dz + \text{line and point loads}.
+
+Euler-Bernoulli: the shear term is replaced by a multiplier :math:`\lambda_a`
+that holds :math:`w_a' = \theta_a` pointwise, so :math:`w_a` is C1 and
+:math:`\lambda_a` is the shear force:
+
+.. math::
+
+   \int D\,e(u) \cdot e(v) + \sum_a \left[\lambda_a (v_{w_a}' - v_{\theta_a})
+   + v_{\lambda_a} (w_a' - \theta_a)\right] dz
+   = \int r^* \cdot e(v)\,dz + \text{line and point loads}.
+
+The resultants, as the 3D stress on the section of normal :math:`+z`, are
+
+.. math::
+
+   N = \int \sigma\,dA = EA\,u_z' - S_x\theta_x' - S_y\theta_y' - N^*, \quad
+   M_a = -\int \sigma\,a\,dA = -S_a u_z' + K_{ax}\theta_x' + K_{ay}\theta_y' - M_a^*,
+
+and :math:`Q_a = \int \sigma_{za}\,dA = GA\,(w_a' - \theta_a - \gamma_a^*)` (Timoshenko)
+or :math:`\lambda_a` (Euler-Bernoulli); :math:`M_a' = -Q_a`.
+
+Thermal shear (``beam.thermal_shear``, Timoshenko only): where the free
+curvature :math:`k = D^{-1} r^*` varies along :math:`z`, the free thermal strain
+warps the thin wall without stress and turns the section relative to
+:math:`w_a'`: :math:`\gamma_a^* = -c\,\mathrm{d}k_a/\mathrm{d}z`, with
+:math:`c = \oint \Phi\,h\,ds / \oint h^2 ds` (m²) from the warping :math:`\Phi`
+of the mid-wall contour (:math:`c = 0.410\,R^2` for a regular hexagon of
+mid-wall circumradius :math:`R`). Assumptions: thin wall, uniform :math:`E` in
+:math:`c`, no shear flow from the warping. On IAEA VP1 it shifts the tip bow by
+-0.014 mm, 0.6 % from the z3st 3D Q2 run.
+
+Input:
+
+- ``input.yaml``: ``beam: {theory: timoshenko | euler, shear_coefficient: 0.5,
+  thermal_shear: false, temperature: "<T(x, y, z) in K>"}``;
+  ``mechanical.order`` 3 (default: :math:`w` P3, :math:`u_z, \theta` P2) or 2
+  (all P2, Timoshenko only; the run prints :math:`GA\,h^2/EI`, shear locking
+  when :math:`\gg 1`); ``mechanical.solver: linear`` and
+  ``linear_solver: direct_mumps``.
+- ``geometry.yaml``: ``section: {shape: hex, D, t, orientation: flat | vertical,
+  wall: real | midline, n_gauss: 4}`` (hexagonal duct: ``D`` outer
+  corner-to-corner diameter, ``t`` wall thickness; ``real`` the exact wall,
+  ``midline`` the thin wall of weight :math:`t\,ds`).
+- material card: ``E`` (number or ``module.func`` of T), ``nu``, and ``alpha``
+  (number, or table ``{T: [K], value: [1/K]}`` secant from ``T_ref``) or
+  ``eigenstrain: module.func`` with ``expansion_law`` (the module's
+  ``thermal_strain(T, T_ref, law)`` is used), and ``T_ref`` (K; required with
+  ``alpha`` or ``eigenstrain``, and with a ``module.func`` ``E`` or ``nu`` when
+  neither the heat solve nor ``beam.temperature`` gives T). Instead, a card
+  hook ``section: module.func``, called as ``func(z, material[, T])``, may
+  return the sums ``EA, Sx, Sy, Kxx, Kyy, Kxy, GA, N, Mx, My`` (or the planar
+  ``EA, S, EI, GA, N, M``, taken in the :math:`y`-:math:`z` plane of a symmetric
+  section); ``E``, ``nu``, ``alpha`` and ``eigenstrain`` are then refused.
+- mechanical BCs: ``Clamp_beam`` (all unknowns zero) and ``Point_load`` with
+  ``force: [F_x, F_y, F_z]`` (N) and ``moment: [M_x, M_y]`` (N m, conjugate to
+  :math:`\theta_x, \theta_y`) on a named mesh point; ``Line_load`` with
+  ``force: [q_x, q_y, q_z]`` (N/m) on a named volume. Each vector is constant or
+  one per step. At least one ``Clamp_beam``.
+
+Temperature: ``beam.temperature`` gives :math:`T(x, y, z)` over the section,
+evaluated as the thermal Dirichlet strings (an expression in ``x, y, z`` and
+``np``, or ``module.func``), when the beam stands for a 3D duct. With
+``models.thermal: true`` the native heat solve runs on the line (conduction
+along :math:`z`, BCs only at the end points, fissile source
+:math:`q''' = \mathrm{lhr}/A`); its :math:`T(z)` is uniform over the section,
+and ``beam.temperature``, if given, is added as a transverse increment. The sums
+follow :math:`T` at each staggered iteration; the step converges when
+:math:`\|\Delta u\|` is below ``mechanical.stag_tol``, so the last iteration
+repeats the solve.
+
+Not implemented, refused: creep, swelling, cracking, plasticity, damage,
+contact, gravity, ``gamma_heating``, a non-``lame`` ``constitutive``,
+``time_adaptivity`` and ``remove_rigid_nullspace``. No torsion or warping (rigid
+section, shear centre on the reference axis). Verified by
+``verification/beam_1D`` (Timoshenko), ``beam_1D_euler`` and
+``beam_thermal_1D``.
+
+
 Phase-Field Fracture
 --------------------
 

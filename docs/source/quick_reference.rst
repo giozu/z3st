@@ -33,7 +33,7 @@ input.yaml
    materials:                                   # path relative to the case directory
      steel: ../../../../materials/steel.yaml
 
-   regime: 3d                     # 1d | 2d | 3d | axisymmetric   (default 2d)
+   regime: 3d                     # 1d | 2d | 3d | axisymmetric | beam   (default 2d)
 
    solver_settings: {}            # empty block = all defaults:
                                   # max_iters 100, relax_T 0.9, relax_u 0.4, relax_D 0.4,

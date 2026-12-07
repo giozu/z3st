@@ -1,0 +1,358 @@
+{
+    "results": {
+        "u_z_tip_step1": {
+            "numerical": 0.012239633672683159,
+            "reference": 0.012239633672676727,
+            "abs_error": 6.432354648922001e-15,
+            "rel_error": 5.255348992414156e-13,
+            "status": "PASS"
+        },
+        "u_z_max_step1": {
+            "numerical": 0.012239633672683159,
+            "reference": 0.012239633672676727,
+            "abs_error": 6.432354648922001e-15,
+            "rel_error": 5.255348992414156e-13,
+            "status": "PASS"
+        },
+        "w_x_tip_step1": {
+            "numerical": -0.03496414407783822,
+            "reference": -0.03496414407784456,
+            "abs_error": 6.342149028171207e-15,
+            "rel_error": 1.813900839114201e-13,
+            "status": "PASS"
+        },
+        "w_x_max_step1": {
+            "numerical": -0.03496414407783822,
+            "reference": -0.03496414407784456,
+            "abs_error": 6.342149028171207e-15,
+            "rel_error": 1.813900839114201e-13,
+            "status": "PASS"
+        },
+        "w_y_tip_step1": {
+            "numerical": 0.060054213173077235,
+            "reference": 0.06005421317306513,
+            "abs_error": 1.2108369862318114e-14,
+            "rel_error": 2.0162398643745498e-13,
+            "status": "PASS"
+        },
+        "w_y_max_step1": {
+            "numerical": 0.060054213173077235,
+            "reference": 0.06005421317306513,
+            "abs_error": 1.2108369862318114e-14,
+            "rel_error": 2.0162398643745498e-13,
+            "status": "PASS"
+        },
+        "theta_x_tip_step1": {
+            "numerical": -0.01677959033484365,
+            "reference": -0.01677959033484607,
+            "abs_error": 2.4216739724636227e-15,
+            "rel_error": 1.4432259215736318e-13,
+            "status": "PASS"
+        },
+        "theta_x_max_step1": {
+            "numerical": -0.01677959033484365,
+            "reference": -0.01677959033484607,
+            "abs_error": 2.4216739724636227e-15,
+            "rel_error": 1.4504627277706342e-13,
+            "status": "PASS"
+        },
+        "theta_y_tip_step1": {
+            "numerical": 0.028316529702772868,
+            "reference": 0.0283165297027679,
+            "abs_error": 4.9682480351975755e-15,
+            "rel_error": 1.754539870297714e-13,
+            "status": "PASS"
+        },
+        "theta_y_max_step1": {
+            "numerical": 0.028316529702772868,
+            "reference": 0.0283165297027679,
+            "abs_error": 4.9682480351975755e-15,
+            "rel_error": 1.7557651076373073e-13,
+            "status": "PASS"
+        },
+        "N_max_step1": {
+            "numerical": 11975.000000412809,
+            "reference": 11975.00000000005,
+            "abs_error": 4.127596184844151e-07,
+            "rel_error": 3.878723383766422e-11,
+            "status": "PASS"
+        },
+        "Q_x_max_step1": {
+            "numerical": -188.50000000000242,
+            "reference": -188.500000000003,
+            "abs_error": 5.968558980384842e-13,
+            "rel_error": 3.1663442866762577e-15,
+            "status": "PASS"
+        },
+        "Q_y_max_step1": {
+            "numerical": 497.500000000004,
+            "reference": 497.5000000000051,
+            "abs_error": 1.1368683772161603e-12,
+            "rel_error": 3.5420019792663925e-15,
+            "status": "PASS"
+        },
+        "M_x_max_step1": {
+            "numerical": -200.5500000005386,
+            "reference": -200.550000000019,
+            "abs_error": 5.196056918066461e-10,
+            "rel_error": 3.0280351759893776e-12,
+            "status": "PASS"
+        },
+        "M_y_max_step1": {
+            "numerical": 1265.0833333322066,
+            "reference": 1265.0833333333835,
+            "abs_error": 1.1768861440941691e-09,
+            "rel_error": 1.006354299894974e-12,
+            "status": "PASS"
+        },
+        "u_z_tip_step2": {
+            "numerical": 0.012476147021552744,
+            "reference": 0.012476147021546265,
+            "abs_error": 6.4791921827733745e-15,
+            "rel_error": 5.19326373084882e-13,
+            "status": "PASS"
+        },
+        "u_z_max_step2": {
+            "numerical": 0.012476147021552744,
+            "reference": 0.012476147021546265,
+            "abs_error": 6.4791921827733745e-15,
+            "rel_error": 5.19326373084882e-13,
+            "status": "PASS"
+        },
+        "w_x_tip_step2": {
+            "numerical": -0.035023345189903035,
+            "reference": -0.035023345189909634,
+            "abs_error": 6.598888102615774e-15,
+            "rel_error": 1.8841398692312635e-13,
+            "status": "PASS"
+        },
+        "w_x_max_step2": {
+            "numerical": -0.035023345189903035,
+            "reference": -0.035023345189909634,
+            "abs_error": 6.598888102615774e-15,
+            "rel_error": 1.8841398692312635e-13,
+            "status": "PASS"
+        },
+        "w_y_tip_step2": {
+            "numerical": 0.06863821088353012,
+            "reference": 0.06863821088351935,
+            "abs_error": 1.0769163338864018e-14,
+            "rel_error": 1.5689749485369805e-13,
+            "status": "PASS"
+        },
+        "w_y_max_step2": {
+            "numerical": 0.06863821088353012,
+            "reference": 0.06863821088351935,
+            "abs_error": 1.0769163338864018e-14,
+            "rel_error": 1.5689749485369805e-13,
+            "status": "PASS"
+        },
+        "theta_x_tip_step2": {
+            "numerical": -0.016699619771860588,
+            "reference": -0.016699619771863114,
+            "abs_error": 2.525757381022231e-15,
+            "rel_error": 1.5124640054846243e-13,
+            "status": "PASS"
+        },
+        "theta_x_max_step2": {
+            "numerical": -0.016699619771860588,
+            "reference": -0.016699619771863114,
+            "abs_error": 2.525757381022231e-15,
+            "rel_error": 1.527006928614284e-13,
+            "status": "PASS"
+        },
+        "theta_y_tip_step2": {
+            "numerical": 0.03157921419518824,
+            "reference": 0.03157921419518378,
+            "abs_error": 4.461708780212348e-15,
+            "rel_error": 1.4128625090654767e-13,
+            "status": "PASS"
+        },
+        "theta_y_max_step2": {
+            "numerical": 0.03157921419518824,
+            "reference": 0.03157921419518378,
+            "abs_error": 4.461708780212348e-15,
+            "rel_error": 1.4139611579838793e-13,
+            "status": "PASS"
+        },
+        "N_max_step2": {
+            "numerical": 23950.000000414904,
+            "reference": 23950.0000000001,
+            "abs_error": 4.148059815634042e-07,
+            "rel_error": 1.9559718372926253e-11,
+            "status": "PASS"
+        },
+        "Q_x_max_step2": {
+            "numerical": -227.00000000000568,
+            "reference": -227.00000000000605,
+            "abs_error": 3.694822225952521e-13,
+            "rel_error": 3.5057615156444537e-15,
+            "status": "PASS"
+        },
+        "Q_y_max_step2": {
+            "numerical": 795.0000000000083,
+            "reference": 795.00000000001,
+            "abs_error": 1.7053025658242404e-12,
+            "rel_error": 3.0745496993895774e-15,
+            "status": "PASS"
+        },
+        "M_x_max_step2": {
+            "numerical": 184.39999999942196,
+            "reference": 184.39999999998477,
+            "abs_error": 5.628066901408602e-10,
+            "rel_error": 3.3161229847895484e-12,
+            "status": "PASS"
+        },
+        "M_y_max_step2": {
+            "numerical": 2100.166666665442,
+            "reference": 2100.166666666747,
+            "abs_error": 1.305124897044152e-09,
+            "rel_error": 6.577073621066179e-13,
+            "status": "PASS"
+        }
+    },
+    "tolerance": 0.001,
+    "summary": "PASS",
+    "hypotheses": {
+        "boundary_conditions": {
+            "mechanical": {
+                "steel": [
+                    {
+                        "region": "bottom",
+                        "type": "Clamp_beam"
+                    },
+                    {
+                        "force": [
+                            -150.0,
+                            200.0,
+                            0.0
+                        ],
+                        "moment": [
+                            30.0,
+                            40.0
+                        ],
+                        "region": "mid",
+                        "type": "Point_load"
+                    },
+                    {
+                        "force": [
+                            [
+                                -30.0,
+                                50.0,
+                                500.0
+                            ],
+                            [
+                                -60.0,
+                                100.0,
+                                1000.0
+                            ]
+                        ],
+                        "region": "steel",
+                        "type": "Line_load"
+                    }
+                ],
+                "steel_top": [
+                    {
+                        "force": [
+                            [
+                                80.0,
+                                100.0,
+                                10000.0
+                            ],
+                            [
+                                160.0,
+                                200.0,
+                                20000.0
+                            ]
+                        ],
+                        "moment": [
+                            [
+                                -20.0,
+                                50.0
+                            ],
+                            [
+                                -40.0,
+                                100.0
+                            ]
+                        ],
+                        "region": "top",
+                        "type": "Point_load"
+                    },
+                    {
+                        "force": [
+                            [
+                                -30.0,
+                                50.0,
+                                500.0
+                            ],
+                            [
+                                -60.0,
+                                100.0,
+                                1000.0
+                            ]
+                        ],
+                        "region": "steel_top",
+                        "type": "Line_load"
+                    }
+                ]
+            }
+        },
+        "geometry": {
+            "Lx": 4.0,
+            "Ly": 0.0,
+            "geometry_type": "rect",
+            "labels": {
+                "bottom": 1,
+                "mid": 2,
+                "steel": 4,
+                "steel_top": 5,
+                "top": 3
+            },
+            "name": "beam_1d"
+        },
+        "lhr": [
+            0.0,
+            0.0
+        ],
+        "materials": {
+            "steel": {
+                "EA": 200000000.0,
+                "GA": 44000000.0,
+                "Kxx": 400000.0,
+                "Kxy": 100000.0,
+                "Kyy": 540000.0,
+                "Sx": 500000.0,
+                "Sy": 1000000.0,
+                "eps_th": 0.003,
+                "kappa_x": -0.004,
+                "kappa_y": 0.006,
+                "name": "constant beam section, two planes",
+                "rho": 7750,
+                "section": "beam_section.section",
+                "z_max": 2.0,
+                "z_min": 0.0
+            },
+            "steel_top": {
+                "EA": 200000000.0,
+                "GA": 44000000.0,
+                "Kxx": 400000.0,
+                "Kxy": 100000.0,
+                "Kyy": 540000.0,
+                "Sx": 500000.0,
+                "Sy": 1000000.0,
+                "eps_th": 0.003,
+                "kappa_x": -0.004,
+                "kappa_y": 0.006,
+                "name": "constant beam section, two planes, upper half",
+                "rho": 7750,
+                "section": "beam_section.section",
+                "z_max": 4.0,
+                "z_min": 2.0
+            }
+        },
+        "models": {
+            "mechanical": true
+        },
+        "regime": "beam"
+    }
+}

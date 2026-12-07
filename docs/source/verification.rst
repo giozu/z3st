@@ -36,7 +36,7 @@ Verification cases
 
 The cases below have an analytical or independent reference. The values agree
 with the ``output/non-regression_gold.json`` of each case and, except for
-``thermal_bending_plate_3D``, are those of Table 6 of the software paper.
+``thermal_bending_plate_3D`` and the three beam cases, are those of Table 6 of the software paper.
 
 .. list-table::
    :header-rows: 1
@@ -122,6 +122,21 @@ with the ``output/non-regression_gold.json`` of each case and, except for
      - burnup accumulation
      - closed form
      - 1.1e-7
+   * - ``verification/beam_1D``
+     - beam
+     - Timoshenko beam, two planes, thermal strain and curvatures, point and line loads
+     - statics, closed form
+     - 2.5e-9
+   * - ``verification/beam_1D_euler``
+     - beam
+     - as ``beam_1D``, Euler-Bernoulli, two materials, two load steps
+     - statics, closed form
+     - 3.9e-11
+   * - ``verification/beam_thermal_1D``
+     - beam
+     - heat solve along the bar with a source, transverse T gradient
+     - closed form
+     - 1.0e-11
 
 "ax." is the axisymmetric regime. The error is the relative difference against
 the reference, taken as the largest over the stress components where several
@@ -130,6 +145,9 @@ are checked. The exceptions are:
 - ``coaxial_gap_3D``: the maximum temperature error (``Linf_error_T``).
 - ``creep`` and ``creep_irradiation``: the creep strain.
 - ``burnup``: the mean burnup.
+- ``beam_1D`` and ``beam_1D_euler``: the largest of u_z, w_x, w_y, theta_x,
+  theta_y, N, Q_x, Q_y, M_x and M_y.
+- ``beam_thermal_1D``: the largest of T, u_z, w_y and theta_y.
 - ``creep_shrink_fit_2D`` and ``shrink_fit_disk_3d``: the contact pressure. For
   ``creep_shrink_fit_2D`` the value is the largest of the three relaxation
   times, at 600 days.

@@ -50,8 +50,8 @@ Input errors
    block (``surface_a``, ``surface_b``, ``penalty_stiffness``, ``initial_gap``),
    see :doc:`usage`.
 
-``ValueError: Invalid regime '<value>'. Must be one of ['1d', '2d', '3d', 'axisymmetric'].``
-   ``regime`` accepts only these four values, in any letter case.
+``ValueError: Invalid regime '<value>'. Must be one of ['1d', '2d', '3d', 'axisymmetric', 'beam'].``
+   ``regime`` accepts only these values, in any letter case.
 
 ``ValueError: 'damage' entry missing in input.yaml (but damage model is enabled).``
    ``models.damage`` is on and the ``damage`` block is absent or empty.

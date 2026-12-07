@@ -113,6 +113,7 @@ z3st/
     ├── models/                       physical model mixins (plugged into Spine)
     │   ├── thermal_model.py          heat conduction + Dirichlet/Neumann/Robin BCs
     │   ├── mechanical_model.py       linear Lamé, hyperelastic, plasticity, custom
+    │   ├── beam_model.py             Timoshenko / Euler beam, two planes (regime: beam)
     │   ├── damage_model.py           phase-field AT1/AT2, Miehe/Amor splits
     │   ├── plasticity_model.py       J2 (return mapping) + custom crystal plasticity hook
     │   ├── gap_model.py              Fixed / Gas gap conductance (+ contact-coupled)
@@ -133,6 +134,7 @@ z3st/
     │                                               radial power f(r,bu) + burnup-driven swelling(bu)
     ├── utils/                        post-processing + helpers
     │   ├── writer.py                 unified VTU / XDMF OutputWriter (pre-compiled, single-pass)
+    │   ├── beam_section.py           regime beam: hexagonal wall quadrature, section sums, thermal shear c
     │   ├── logger.py                 framework-wide logger (`log`)
     │   ├── plot_convergence.py       staggered-residual plots
     │   ├── utils_extract_vtu.py      scalar/vector/tensor extraction from VTU
@@ -252,7 +254,7 @@ Parses the user YAML and fills:
 - `self.gap_model`, `self.h_gap_value` from `models.gap_conductance`
 - paths to geometry, mesh, boundary conditions
 - `self.n_steps`
-- `self.regime ∈ {1d, 2d, 3d, axisymmetric}` (`1d` is used by the teaching cases)
+- `self.regime ∈ {1d, 2d, 3d, axisymmetric, beam}` (`1d` is used by the teaching cases). `beam` (`models/beam_model.py`) is a linear beam with stretching and bending in two planes on a line mesh along x: `V_m` is mixed (u_z, w_x, w_y, θ_x, θ_y [, λ_x, λ_y]), w of degree `mechanical.order` (3 default, or 2) and u_z, θ P2; `beam.theory` timoshenko | euler (multiplier λ = shear force); section sums from the `section:` block of geometry.yaml (`utils/beam_section.py`) and the native card E(T), nu, alpha or eigenstrain `thermal_strain`, or a card hook `section:`; T from `beam.temperature` T(x, y, z) and/or the heat solve along the line (`models.thermal`); optional thermal shear γ*; BCs `Clamp_beam`, `Point_load`, `Line_load`; output u_z, w_x, w_y, θ_x, θ_y, N, Q_x, Q_y, M_x, M_y
 
 ### 3.2 `core/finite_element_setup.py — FiniteElementSetup`
 
@@ -261,7 +263,7 @@ Allocates the FE function spaces on `self.mesh`:
 | Space  | Element                               | Purpose                                 |
 |--------|----------------------------------------|-----------------------------------------|
 | `V_t`  | Lagrange P1 (scalar)                   | Temperature                             |
-| `V_m`  | Lagrange P(order) vector (dim = tdim)  | Displacement (order from `mechanical.order`) |
+| `V_m`  | Lagrange P(order) vector (dim = tdim)  | Displacement (order from `mechanical.order`); regime `beam`: mixed (u_z, w_x, w_y, θ_x, θ_y [, λ_x, λ_y]), w P(order), others P2 |
 | `V_d`  | Lagrange P1 (scalar)                   | Damage (when `damage` on)               |
 | `Q`    | DG0 (scalar)                           | History / driving force H, per-cell     |
 | `V_c`  | DG1 (scalar)                           | Cluster density (when `cluster` on)     |
@@ -281,7 +283,7 @@ still the reference for what each step does; only their home moved.
 | step | file |
 |---|---|
 | `_thermal_step`, `_thermal_step_nonlinear` | `models/thermal_model.py` (with `_thermal_conductivity_aux_operands`, `_build_gap_pair_aux`, `_refresh_gap_pair`) |
-| `_mechanical_step` | `models/mechanical_model.py` |
+| `_mechanical_step` | `models/mechanical_model.py` (regime `beam`: `_beam_step`, `models/beam_model.py`, one direct solve per staggered iteration, converged on ‖Δu‖ < stag_tol) |
 | `_damage_step` | `models/damage_model.py` |
 | `_cluster_step` | `models/cluster_dynamic_model.py` |
 | `_porosity_step` | `models/porosity_migration_model.py` (was always there) |
@@ -714,7 +716,7 @@ boundary_conditions_path: boundary_conditions.yaml
 materials:
   uo2: ../../materials/uo2.yaml
 
-regime: axisymmetric            # 1d | 2d | 3d | axisymmetric
+regime: axisymmetric            # 1d | 2d | 3d | axisymmetric | beam
 
 solver_settings:
   max_iters: 200

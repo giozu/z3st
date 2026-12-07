@@ -1,0 +1,19 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Z3ST: An open-source FEniCSx framework for thermo-mechanical analysis
+# Author: Bianca Funaro
+# Version: 0.4.1 (2026)
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+
+name: steel bar, constant properties
+
+# Mechanical properties
+E: 1.7e+11        # Young's modulus (Pa)
+nu: 0.3           # Poisson's ratio (-)
+alpha: 1.8e-5     # thermal expansion coefficient (1/K)
+T_ref: 673.15     # stress-free temperature (K)
+
+# Thermal properties
+k: 20.0           # (W/m·K)
+cp: 500.0         # (J/kg·K)
+rho: 7750         # (kg/m³)
+fissile: true     # uniform source q''' = lhr / A (W/m³), A the section area

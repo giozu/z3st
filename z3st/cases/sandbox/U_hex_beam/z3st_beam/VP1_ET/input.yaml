@@ -1,0 +1,43 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Z3ST: An open-source FEniCSx framework for thermo-mechanical analysis
+# Author: Bianca Funaro
+# Version: 0.4.1 (2026)
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+
+mesh_path: mesh.msh
+geometry_path: geometry.yaml
+boundary_conditions_path: boundary_conditions.yaml
+
+materials:   # the card of the Z3ST 3D run, as ../../VP1 (beam_EB, beam_ET --card)
+  steel: ../../../U_hex_shell/bowing/corner-corner/IAEA/VP1/15_15Ti_const.yaml
+
+regime: beam
+
+beam:
+  theory: timoshenko
+  thermal_shear: true
+  # IAEA VP1 temperature over the section (K), the string of ../../VP1/boundary_conditions.yaml
+  temperature: "673.15 + np.clip((z - 1.5) / 1.0, 0.0, 1.0) * (125.0 - 25.0 * y / 0.075)"
+
+solver_settings:
+  max_iters: 5
+  relax_u: 1.0
+
+models:
+  mechanical: true
+
+mechanical:
+  solver: linear
+  linear_solver: direct_mumps
+  rtol: 1.0e-10
+  stag_tol: 1.0e-8
+  convergence: rel_norm
+
+output:
+  format: xdmf
+
+lhr:
+- 0.0
+time:
+- 0.0
+n_steps: 1

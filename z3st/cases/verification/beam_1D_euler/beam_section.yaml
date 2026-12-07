@@ -1,0 +1,26 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Z3ST: An open-source FEniCSx framework for thermo-mechanical analysis
+# Author: Bianca Funaro
+# Version: 0.4.1 (2026)
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+
+name: constant beam section, two planes
+
+section: beam_section.section
+z_min: 0.0          # heights of the material (m)
+z_max: 2.0
+
+# Section sums, constant along z (read by beam_section.py), reference axis off
+# the E-weighted centroid (Sx, Sy != 0) and non-principal (Kxy != 0)
+EA: 2.0e+8          # axial stiffness (N)
+Sx: 5.0e+5          # int E x dA (N m)
+Sy: 1.0e+6          # int E y dA (N m)
+Kxx: 4.0e+5         # int E x^2 dA (N m2)
+Kyy: 5.4e+5         # int E y^2 dA (N m2)
+Kxy: 1.0e+5         # int E x y dA (N m2)
+GA: 4.4e+7          # shear stiffness (N)
+eps_th: 3.0e-3      # free axial strain (-)
+kappa_x: -4.0e-3    # free curvature theta_x' (1/m)
+kappa_y: 6.0e-3     # free curvature theta_y' (1/m)
+
+rho: 7750           # density (kg/m3), unused
