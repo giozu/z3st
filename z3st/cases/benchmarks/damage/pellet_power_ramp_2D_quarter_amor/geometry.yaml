@@ -1,0 +1,9 @@
+name: pellet_power_ramp_2D_quarter
+geometry_type: cyl
+Ro: 3.49e-3
+Lz: 1.0
+labels:
+  mox: 10
+  surface: 20
+  sym_x: 40
+  sym_y: 41

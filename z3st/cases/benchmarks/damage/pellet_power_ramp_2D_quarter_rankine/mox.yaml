@@ -1,0 +1,12 @@
+# MOX pellet of a fast-reactor pin at beginning of life
+name: mox
+fissile: true
+E: 170.0e9
+nu: 0.31
+k: 2.5
+cp: 300.0
+rho: 11000.0
+alpha: 12.0e-6
+sigma_c: 135.7e6     # fracture stress at the rim temperature (1042.9 C)
+T_ref: 1316.05       # = rim temperature. The in-plane stresses do not depend on T_ref, the 2D damage driver does
+T_initial: 1316.05

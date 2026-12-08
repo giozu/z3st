@@ -314,12 +314,71 @@ class DamageModel:
 
         return psi_pos, psi_neg
 
+    def psi_rankine(self, u, material, T=None):
+        """
+        Principal-stress (Rankine) crack driving force (Wu 2017, J. Mech.
+        Phys. Solids 103:72-99; Lorentz 2017)::
+
+            psi_pos = <sigma_bar_1>_+^2 / (2 E)
+            psi_neg = <sigma_bar_1>_-^2 / (2 E)
+
+        with sigma_bar_1 the largest principal value of the undamaged
+        (effective) stress sigma_bar = C : (eps(u) - eps*), eps* the full
+        eigenstrain of :meth:`eigenstrain`. With AT1 and
+        Gc = (8/3) lc sigma_c^2 / E, damage starts where sigma_bar_1 = sigma_c:
+        the Galileo-Rankine criterion. A point where every principal stress is
+        compressive cannot be damaged, whatever its deviatoric strain.
+
+        In regime "2d" (plane strain) only the in-plane principal stresses are
+        used: sigma_zz there carries the -E alpha (T - T_ref) of the blocked
+        axial expansion, which a pellet with free ends does not have, while
+        the in-plane stresses are the same for plane strain and free ends.
+
+        psi_neg is nonzero only where all principal stresses are compressive,
+        where psi_pos is already zero: the hybrid constraint changes nothing.
+        """
+        lam = material["lmbda"]
+        G = material["G"]
+        E = material["E"]
+
+        eps = self.epsilon(u)
+        dim = eps.ufl_shape[0]
+        eps_el = eps - self.eigenstrain(T, material)
+        sig = lam * ufl.tr(eps_el) * ufl.Identity(dim) + 2.0 * G * eps_el
+        tol = 1.0e-16
+
+        regime = str(getattr(self, "regime", "3d")).lower()
+        if regime == "2d" or dim == 2:
+            sxx, syy, sxy = sig[0, 0], sig[1, 1], sig[0, 1]
+            s1 = 0.5 * (sxx + syy) + ufl.sqrt((0.5 * (sxx - syy)) ** 2 + sxy**2 + tol)
+        else:
+            s00, s11, s22 = sig[0, 0], sig[1, 1], sig[2, 2]
+            s01, s02, s12 = sig[0, 1], sig[0, 2], sig[1, 2]
+            I1 = s00 + s11 + s22
+            I2 = s00 * s11 + s11 * s22 + s00 * s22 - s01**2 - s02**2 - s12**2
+            I3 = (s00 * (s11 * s22 - s12**2)
+                  - s01 * (s01 * s22 - s12 * s02)
+                  + s02 * (s01 * s12 - s11 * s02))
+            p = (I1**2 - 3.0 * I2) / 9.0
+            q = (2.0 * I1**3 - 9.0 * I1 * I2 + 27.0 * I3) / 54.0
+            s = ufl.sqrt(p + tol)
+            arg = q / (s**3 + tol)
+            arg_c = ufl.conditional(ufl.gt(arg, 1.0 - tol), 1.0 - tol,
+                     ufl.conditional(ufl.lt(arg, -1.0 + tol), -1.0 + tol, arg))
+            s1 = I1 / 3.0 + 2.0 * s * ufl.cos(ufl.acos(arg_c) / 3.0)
+
+        s1_pos = 0.5 * (s1 + abs(s1))
+        psi_pos = s1_pos**2 / (2.0 * E)
+        s1_neg = 0.5 * (s1 - abs(s1))
+        psi_neg = s1_neg**2 / (2.0 * E)
+        return psi_pos, psi_neg
+
     def psi_split(self, u, material, T=None):
         """
         Dispatch to the elastic energy split.
 
         Selection priority:
-          1. ``damage.split: amor | miehe | star_convex`` in input.yaml
+          1. ``damage.split: amor | miehe | star_convex | rankine`` in input.yaml
              (explicit override).
           2. Default (no ``split`` key): AT2 -> Miehe spectral, AT1 -> Amor
              volumetric/deviatoric.
@@ -349,10 +408,12 @@ class DamageModel:
             return self.psi_miehe_spectral(u, material, T=T)
         elif split_choice == "star_convex":
             return self.psi_star_convex(u, material, T=T)
+        elif split_choice == "rankine":
+            return self.psi_rankine(u, material, T=T)
         else:
             raise ValueError(
                 f"Unknown damage.split '{split_choice}'; expected "
-                f"'amor', 'miehe', or 'star_convex'."
+                f"'amor', 'miehe', 'star_convex' or 'rankine'."
             )
 
     def update_history(self, u, T=None):

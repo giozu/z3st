@@ -1,0 +1,11 @@
+thermal:
+  mox:
+  - type: Dirichlet
+    region: surface
+    temperature: 1316.05   # K = 1042.9 C
+mechanical:
+  mox:
+  - type: Clamp_y
+    region: sym_x
+  - type: Clamp_x
+    region: sym_y

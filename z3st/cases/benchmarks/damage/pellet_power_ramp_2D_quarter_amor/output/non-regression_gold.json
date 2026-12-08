@@ -1,0 +1,35 @@
+{
+    "results": {
+        "T_centre_final": {
+            "numerical": 1475.2091851658104,
+            "reference": 1475.2049430918953,
+            "abs_error": 0.004242073915065703,
+            "rel_error": 2.8755827689776456e-06,
+            "status": "PASS"
+        },
+        "sigma_theta_rim": {
+            "numerical": 139019418.5397988,
+            "reference": 139035336.89768535,
+            "abs_error": 15918.35788655281,
+            "rel_error": 0.00011449145405579132,
+            "status": "PASS"
+        },
+        "lhr_onset": {
+            "numerical": 3160.0,
+            "reference": 3160.0,
+            "abs_error": 0.0,
+            "rel_error": 0.0,
+            "status": "PASS"
+        },
+        "damaged_area_final": {
+            "numerical": 0.11337753236366434,
+            "reference": 0.11337753236366434,
+            "abs_error": 0.0,
+            "rel_error": 0.0,
+            "status": "PASS"
+        }
+    },
+    "tolerance": 0.01,
+    "summary": "PASS",
+    "regression": "FAIL"
+}
