@@ -60,9 +60,6 @@ Cases:
   (Eq. 85, with the phase field at the centre read from the stress through
   Eq. 69). The relative error of the softening branch is 1.5e-3 in the gold,
   with a tolerance of 2e-2.
-- ``verification/cohesive/strength_surface_2D``,
-  ``strength_surface_r1_2D`` and ``strength_surface_rinf_2D``. These
-  directories hold no tracked input files or results, and are not cases.
 
 Automated identification of material laws
 -----------------------------------------

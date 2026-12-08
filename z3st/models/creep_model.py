@@ -31,19 +31,19 @@ The scalar equation is solved by a predictor–corrector split that keeps the
 exact consistent tangent without symbolic nesting (a fully unrolled symbolic
 Newton makes the AD Jacobian grow combinatorially in FFCx):
 
-* a DG0 *predictor* field Δγ₀ holds the exact root at the cell midpoint,
-  computed cell-wise by a vectorised numpy Newton at every staggered iterate
-  u_k (cheap, warm-started), together with the flow direction N₀;
-* the UFL expression is the linearisation of the return about u_k,
-  ``Δε_cr(u) = Δγ₀N₀ + ∂(ΔγN)/∂ε : (ε(u) − ε(u_k))`` (``creep_increment``).
+* a quadrature-space *predictor* field Δγ₀ holds the exact root at every
+  integration point, computed by a
+  vectorised numpy Newton after every mechanical solve (cheap, warm-started);
+* the UFL expression carries one symbolic Newton step from the predictor,
+  ``Δγ(u) = Δγ₀ − g(Δγ₀, u)/g'(Δγ₀, u)``.
 
-At staggered convergence u = u_k, the correction vanishes and Δε_cr is the
-exact root, constant in each cell like the state it is added to. The
-linearisation supplies the Newton tangent, so the staggered loop converges
-like a Newton iteration on the creep nonlinearity. The global problem stays on
-the displacement space alone.
+At staggered convergence the predictor equals the root, the correction
+vanishes, and ``ufl.derivative`` of the one-step formula yields exactly the
+implicit-function-theorem consistent tangent −(∂g/∂u)/g' through a small
+expression tree. The global problem stays on the displacement space alone.
 
-The accumulated ε_cr lives on a DG0 tensor space per creeping material and is
+The accumulated ε_cr lives on a quadrature tensor space (degree ``q_degree``,
+the degree of the mechanical measures) per creeping material and is
 advanced once per converged time step (mirroring ``update_plastic_history``).
 It is deviatoric by construction (radial-return direction), so creep is
 volume-preserving.
@@ -62,6 +62,7 @@ tensors (axisymmetric / 2d / 3d). Not combinable with damage or plasticity on
 the same run — spine.load_materials guards this.
 """
 
+import basix.ufl
 import dolfinx
 import numpy as np
 import ufl
@@ -95,7 +96,7 @@ class CreepModel:
 
     def _creep_time_const(self, material):
         """Step-average of t^p (time hardening) as a Constant, so the forms
-        stay valid when the step changes."""
+        and the cached Expressions stay valid when the step changes."""
         if "_creep_time_const" not in material:
             material["_creep_time_const"] = dolfinx.fem.Constant(
                 self.mesh, dolfinx.default_scalar_type(1.0))
@@ -137,68 +138,27 @@ class CreepModel:
         return eps_el_tr, s_tr, sig_eq_tr
 
     def creep_increment(self, u, material, T, dt):
-        """Δε_cr(u), the implicit creep-strain increment as a UFL tensor.
-
-        The creep state is one value per cell, so the increment has to be a
-        cell-wise constant too: it is the exact radial return at the cell
-        midpoint, Δγ₀·N₀, held in DG0 Functions that ``update_creep_predictor``
-        refreshes at every staggered iterate u_k. The dependence on u is kept
-        through the consistent linearisation of the return about u_k,
-
-            Δε_cr(u) = Δγ₀ N₀ + κ₀ (N₀:Δs) N₀ + (Δγ₀/σ₀)·(3/2 Δs − (N₀:Δs) N₀),
-            Δs = 2G dev(ε(u) − ε(u_k)),   κ₀ = c/(1 + 3G c),  c = ∂(Δt·ε̇)/∂σ_eq,
-
-        which gives the Newton tangent and vanishes at staggered convergence
-        (u = u_k), where Δε_cr is exactly cell-wise constant.
-
-        Evaluating the return at every quadrature point instead (with a
-        cell-wise predictor) is inconsistent wherever the strain varies inside a
-        cell, e.g. the hoop strain u_r/r of the axisymmetric regime: the mismatch
-        grows with the accumulated creep strain and breaks the staggered
-        convergence once ε_cr is tens of times the elastic strain."""
-        name = material["__label__"]
-        dg0 = self._creep_predictor(name)
-        N0, _, _ = self._creep_aux(name)
-        return dg0 * N0 + self._creep_increment_correction(u, material)
-
-    def _creep_increment_correction(self, u, material):
-        """Linearised change of Δε_cr for a displacement u away from u_k; zero at
-        staggered convergence."""
-        name = material["__label__"]
+        """Δε_cr(u) — the implicit creep-strain increment as a UFL tensor:
+        radial return with one symbolic Newton step from the (exact, numpy-
+        maintained) DG0 predictor Δγ₀. At the converged predictor the step is
+        a no-op in value but supplies the exact IFT consistent tangent."""
+        _, s_tr, sig_eq_tr = self._creep_trial(u, material, T)
         G = material["G"]
-        dg0 = self._creep_predictor(name)
-        N0, kappa0, sig0 = self._creep_aux(name)
-        ds = 2.0 * G * ufl.dev(self.epsilon(u) - self.epsilon(self._creep_u_ref()))
-        Nds = ufl.inner(N0, ds)
-        return kappa0 * Nds * N0 + dg0 / sig0 * (1.5 * ds - Nds * N0)
+        n = float(material["creep_n"])
+        Adt = dt * self._creep_A(material, T)
+        Cdt = dt * self._creep_irr_C(material)
 
-    def creep_stress_parts(self, u, material, T):
-        """The condensed stress for the weak form, in two parts to be integrated
-        with different rules:
+        dg0 = self._creep_predictor(material["__label__"])
+        base = ufl.max_value(sig_eq_tr - 3.0 * G * dg0, 0.0)
+        f = dg0 - Adt * base**n - Cdt * base
+        # floor the base inside the (n-1) power so a fractional Norton exponent
+        # (n < 1) cannot produce 0**(negative) = inf in the AD tangent; for the
+        # usual n >= 1 this is a no-op (and Adt = 0 when thermal creep is off).
+        fp = 1.0 + 3.0 * G * (n * Adt * ufl.max_value(base, 1.0)**(n - 1.0) + Cdt)
+        dg = dg0 - f / fp
 
-        * σ_trial(u) − 2G·Δγ₀N₀, with the full rule (Δγ₀N₀ is constant in a cell);
-        * 2G·(linearised correction), to be subtracted with the one-point rule
-          (``creep_dx``): the return is known at the cell midpoint only, so its
-          linearisation must act on the midpoint strain. Sampled at every
-          quadrature point it would soften the strain modes that vary inside a
-          cell, which the cell-wise creep does not follow, and the staggered loop
-          diverges on those modes when the creep increment is large.
-
-        The second part vanishes at convergence, so the one-point rule does not
-        touch the converged solution."""
-        name = material["__label__"]
-        eps_el_tr, _, _ = self._creep_trial(u, material, T)
-        lmbda, G = material["lmbda"], material["G"]
-        dg0 = self._creep_predictor(name)
-        N0, _, _ = self._creep_aux(name)
-        eps_el = eps_el_tr - dg0 * N0
-        sigma_main = lmbda * ufl.tr(eps_el) * ufl.Identity(3) + 2.0 * G * eps_el
-        return sigma_main, 2.0 * G * self._creep_increment_correction(u, material)
-
-    @staticmethod
-    def creep_dx(dx):
-        """One-point (cell midpoint) version of a volume measure."""
-        return dx(metadata={"quadrature_degree": 1})
+        flow_dir = 1.5 * s_tr / sig_eq_tr
+        return dg * flow_dir
 
     def creep_stress(self, u, material, T, dt):
         """Condensed stress σ = ℂ:(ε(u) − ε* − ε_cr^n − Δε_cr(u)). The
@@ -223,50 +183,78 @@ class CreepModel:
 
     # --. state management --..
 
+    def _creep_space(self, shape):
+        """Quadrature space of degree ``self.q_degree`` (the degree of the
+        mechanical measures), so ε_cr and Δγ₀ sit exactly on the points where
+        the residual is integrated."""
+        if not hasattr(self, "_creep_V"):
+            self._creep_V = {}
+        if shape not in self._creep_V:
+            el = basix.ufl.quadrature_element(
+                self.mesh.topology.cell_name(), value_shape=shape, degree=self.q_degree)
+            self._creep_V[shape] = dolfinx.fem.functionspace(self.mesh, el)
+        return self._creep_V[shape]
+
+    def _creep_dofs(self, name):
+        """Quadrature-point (block) indices of material ``name``'s cells."""
+        if not hasattr(self, "_creep_dofs_cache"):
+            self._creep_dofs_cache = {}
+        if name not in self._creep_dofs_cache:
+            cells = self.cell_tags.find(self.label_map[name])
+            dm = self._creep_space(()).dofmap
+            self._creep_dofs_cache[name] = (cells, dm.list[cells].ravel())
+        return self._creep_dofs_cache[name]
+
     def _creep_field(self, name):
-        """Accumulated creep strain ε_cr of material ``name`` — a DG0 tensor
-        Function, allocated lazily and zero-initialised."""
+        """Accumulated creep strain ε_cr of material ``name`` — a quadrature
+        tensor Function, allocated lazily and zero-initialised."""
         if not hasattr(self, "eps_cr"):
             self.eps_cr = {}
         if name not in self.eps_cr:
-            V = dolfinx.fem.functionspace(self.mesh, ("DG", 0, (3, 3)))
+            V = self._creep_space((3, 3))
             self.eps_cr[name] = dolfinx.fem.Function(V, name=f"CreepStrain_{name}")
         return self.eps_cr[name]
 
     def _creep_predictor(self, name):
         """Equivalent creep-strain increment predictor Δγ₀ of material
-        ``name`` — a DG0 scalar Function holding the exact radial-return root,
-        maintained by :meth:`update_creep_predictor`."""
+        ``name`` — a quadrature scalar Function holding the exact radial-return
+        root at every integration point, maintained by
+        :meth:`update_creep_predictor`."""
         if not hasattr(self, "_dgamma0"):
             self._dgamma0 = {}
         if name not in self._dgamma0:
-            V = dolfinx.fem.functionspace(self.mesh, ("DG", 0))
+            V = self._creep_space(())
             self._dgamma0[name] = dolfinx.fem.Function(V, name=f"CreepDGamma0_{name}")
         return self._dgamma0[name]
 
-    def _creep_aux(self, name):
-        """DG0 companions of the predictor at the cell midpoint: flow direction
-        N₀ = 3/2 s_trial/σ_eq_trial, tangent factor κ₀ and σ_eq_trial."""
-        if not hasattr(self, "_creep_aux_fields"):
-            self._creep_aux_fields = {}
-        if name not in self._creep_aux_fields:
-            Vt = dolfinx.fem.functionspace(self.mesh, ("DG", 0, (3, 3)))
-            Vs = dolfinx.fem.functionspace(self.mesh, ("DG", 0))
-            sig0 = dolfinx.fem.Function(Vs, name=f"CreepSigEq0_{name}")
-            sig0.x.array[:] = 1.0   # never divided by zero outside the material
-            self._creep_aux_fields[name] = (
-                dolfinx.fem.Function(Vt, name=f"CreepN0_{name}"),
-                dolfinx.fem.Function(Vs, name=f"CreepKappa0_{name}"),
-                sig0,
-            )
-        return self._creep_aux_fields[name]
-
-    def _creep_u_ref(self):
-        """Displacement iterate u_k at which the cell-wise return was last
-        evaluated (copy held by the creep model)."""
-        if not hasattr(self, "_creep_u_k"):
-            self._creep_u_k = dolfinx.fem.Function(self.V_m, name="CreepURef")
-        return self._creep_u_k
+    def _creep_exprs(self, name, material, u, T, dt):
+        """Compiled Expressions for material ``name``, rebuilt only when u, T
+        (by identity) or dt change: JIT lookups per staggered iteration
+        otherwise dominate the run time on small meshes."""
+        if not hasattr(self, "_creep_expr_cache"):
+            self._creep_expr_cache = {}
+        c = self._creep_expr_cache.get(name)
+        if c is not None and c["u"] is u and c["T"] is T and c["dt"] == dt:
+            return c
+        V = self._creep_space(())
+        pts = V.element.interpolation_points
+        _, _, sig_eq_tr = self._creep_trial(u, material, T)
+        const_A = float(material["creep_A0"]) == 0.0 or float(material["creep_Q"]) == 0.0
+        c = {
+            "u": u, "T": T, "dt": dt,
+            "tmp": dolfinx.fem.Function(V),
+            "sig": dolfinx.fem.Expression(sig_eq_tr, pts),
+            # With creep_A0 == 0 or creep_Q == 0, A(T) folds to a meshless UFL
+            # constant and dolfinx cannot derive the Expression's communicator.
+            "A": None if const_A else dolfinx.fem.Expression(
+                ufl.as_ufl(self._creep_A(material, T)), pts),
+            "inc": dolfinx.fem.Expression(
+                self.creep_increment(u, material, T, dt),
+                self._creep_space((3, 3)).element.interpolation_points),
+            "delta": dolfinx.fem.Function(self._creep_space((3, 3))),
+        }
+        self._creep_expr_cache[name] = c
+        return c
 
     def update_creep_predictor(self, u, T):
         """Refresh the predictor Δγ₀ to the exact root of the radial-return
@@ -277,45 +265,26 @@ class CreepModel:
         test, which ``|Δu|`` alone does not cover."""
         dt = getattr(self, "dt", 0.0)
         max_change = 0.0
-        u_k = self._creep_u_ref()
-        u_k.x.array[:] = u.x.array
-        u_k.x.scatter_forward()
         for name, material in self.materials.items():
             if not self.creep_active(material):
                 continue
             pred = self._creep_predictor(name)
-            cells = self.cell_tags.find(self.label_map[name])
+            cells, dofs = self._creep_dofs(name)
             time_factor = self._creep_time_factor(material, dt)
             if dt <= 0.0:
                 pred.x.array[:] = 0.0
-                N0, kappa0, _ = self._creep_aux(name)
-                N0.x.array[:] = 0.0
-                kappa0.x.array[:] = 0.0
                 continue
 
-            # σ_eq_trial on the material's cells (DG0 interpolation)
-            _, _, sig_eq_tr = self._creep_trial(u, material, T)
-            tmp = dolfinx.fem.Function(pred.function_space)
-            expr = dolfinx.fem.Expression(
-                sig_eq_tr, pred.function_space.element.interpolation_points
-            )
-            tmp.interpolate(expr, cells0=cells)
-            sig = tmp.x.array[cells]
-
-            # With creep_A0 == 0 or creep_Q == 0, A(T) = A0·exp(-Q/RT) folds to a
-            # meshless UFL constant and dolfinx cannot derive the Expression's MPI
-            # communicator, so short-circuit to zeros or the constant value instead of
-            # interpolating.
-            if float(material["creep_A0"]) == 0.0 or float(material["creep_Q"]) == 0.0:
-                A_val = float(material["creep_A0"]) * time_factor
-                Adt = dt * np.full_like(sig, A_val)
+            # σ_eq_trial and A(T) at the material's quadrature points
+            c = self._creep_exprs(name, material, u, T, dt)
+            tmp = c["tmp"]
+            tmp.interpolate(c["sig"], cells0=cells)
+            sig = tmp.x.array[dofs].copy()
+            if c["A"] is None:
+                Adt = dt * np.full_like(sig, float(material["creep_A0"]) * time_factor)
             else:
-                Texpr = dolfinx.fem.Expression(
-                    ufl.as_ufl(self._creep_A(material, T)),
-                    pred.function_space.element.interpolation_points,
-                )
-                tmp.interpolate(Texpr, cells0=cells)
-                Adt = dt * tmp.x.array[cells]
+                tmp.interpolate(c["A"], cells0=cells)
+                Adt = dt * tmp.x.array[dofs]
 
             G = float(getattr(material["G"], "value", material["G"]))
             n = float(material["creep_n"])
@@ -324,7 +293,7 @@ class CreepModel:
             # Warm-started Newton on g(x) = x − Adt·(σ − 3Gx)^n − Cdt·(σ − 3Gx),
             # clamped to the admissible interval [0, σ/3G). The irradiation term
             # is linear in the base, so g stays increasing and concave.
-            x_old = pred.x.array[cells].copy()
+            x_old = pred.x.array[dofs].copy()
             x = np.clip(x_old, 0.0, sig / (3.0 * G) * (1 - 1e-12))
             for _ in range(_PRED_NEWTON_ITS):
                 base = np.maximum(sig - 3.0 * G * x, 0.0)
@@ -342,22 +311,8 @@ class CreepModel:
                 print(f"  [WARNING] creep predictor Newton for '{name}' not "
                       f"fully converged (max rel residual {worst:.2e}); "
                       "consider smaller dt.")
-            pred.x.array[cells] = x
+            pred.x.array[dofs] = x
             pred.x.scatter_forward()
-
-            # Midpoint flow direction and tangent factor for the linearised return.
-            N0, kappa0, sig0 = self._creep_aux(name)
-            _, s_tr, sig_eq_tr_ufl = self._creep_trial(u, material, T)
-            N_expr = dolfinx.fem.Expression(
-                1.5 * s_tr / sig_eq_tr_ufl, N0.function_space.element.interpolation_points
-            )
-            N0.interpolate(N_expr, cells0=cells)
-            N0.x.scatter_forward()
-            c = n * Adt * np.maximum(base, 1.0) ** (n - 1.0) + Cdt
-            kappa0.x.array[cells] = c / (1.0 + 3.0 * G * c)
-            kappa0.x.scatter_forward()
-            sig0.x.array[cells] = sig
-            sig0.x.scatter_forward()
 
             if x.size:
                 scale = max(float(np.abs(x).max()), 1e-30)
@@ -383,18 +338,16 @@ class CreepModel:
             if not self.creep_active(material):
                 continue
             eps_cr = self._creep_field(name)
-            delta = dolfinx.fem.Function(eps_cr.function_space)
-            expr = dolfinx.fem.Expression(
-                self.creep_increment(u, material, T, dt),
-                eps_cr.function_space.element.interpolation_points,
-            )
-            cells = self.cell_tags.find(self.label_map[name])
-            delta.interpolate(expr, cells0=cells)
+            c = self._creep_exprs(name, material, u, T, dt)
+            cells, dofs = self._creep_dofs(name)
+            # delta is only ever written on this material's cells: zero elsewhere.
+            delta = c["delta"]
+            delta.interpolate(c["inc"], cells0=cells)
             eps_cr.x.array[:] += delta.x.array
             eps_cr.x.scatter_forward()
 
             # Equivalent accumulated creep strain (diagnostic)
-            arr = eps_cr.x.array.reshape(-1, 9)[cells]
+            arr = eps_cr.x.array.reshape(-1, 9)[dofs]
             eq = np.sqrt(2.0 / 3.0 * np.sum(arr * arr, axis=1))
             if eq.size:
                 print(f"  [creep] {name}: max equivalent creep strain = {eq.max():.4e}")
