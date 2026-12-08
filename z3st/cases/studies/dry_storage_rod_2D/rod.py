@@ -28,6 +28,9 @@ V_PLENUM_SPEC = 7.5e-6                                        # m3, plenum free 
 CYCLES = [(469.0, 26.25), (478.0, 50.70)]
 BURNUP = {"uo2": 50.70, "mox": 40.0}                          # MWd/kgHM at discharge
 FAST_FLUX_PER_RATING = 2.183e16                               # n/m2/s (> 1 MeV) per W/gU
+# Fast fluence at discharge (n/cm2, > 1 MeV). The irradiation stage holds the flux at
+# FAST_FLUX_PER_RATING times the mean rating, so the fluence is proportional to burnup.
+FAST_FLUENCE = {fuel: FAST_FLUX_PER_RATING * bu * 1.0e3 * 86400.0 * 1.0e-4 for fuel, bu in BURNUP.items()}
 T_COOLANT_IN, T_COOLANT_OUT, P_COOLANT = 564.15, 600.15, 15.5e6   # K, K, Pa
 DENSIFICATION = 0.0023                                        # dV/V, complete by 3 MWd/kgU
 

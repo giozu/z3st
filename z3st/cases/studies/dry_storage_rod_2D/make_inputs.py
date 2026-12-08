@@ -49,11 +49,19 @@ What is imposed
   tubes (stress-relieved):
       hoop strain rate [%/h] = 1/2 a s^b exp(-c / T) exp(-d F) t^-0.5,
   s hoop stress in MPa, T in K, F fast fluence in n/cm2, t in hours. Two sets:
-  "asreceived" (a = 6e4, b = 1.84, d = 0) and "irradiated" (a = 300, b = 2.95,
-  d = 2.8e-22, used here at F = 9e21 n/cm2, the top of the fitted range). The
-  irradiated set was fitted at 121 MPa and above; below that the authors use the
-  as-received one. Fitted range: 350-420 °C, 55-225 MPa, up to 16000 h; the case
-  goes beyond it in time and in temperature.
+  "asreceived" (a = 6e4, b = 1.84, d = 0) and "irradiated" (a = 300, b = 2.95, d =
+  2.8e-22), with F the fluence at discharge of rod.py (UO2 9.6e21, MOX 7.5e21
+  n/cm2; the top of the fitted range is 9e21). Fitted range: 350-420 °C, 55-225
+  MPa (121-225 for the irradiated set), up to 16000 h (1000 h irradiated); the
+  case goes beyond it in time and in temperature. Which set below 121 MPa: the
+  authors switch to the as-received set there, for want of data on irradiated
+  cladding, and call the result conservative for the strain. The case takes the
+  irradiated set as reference and the as-received set as a bound: the EDF law
+  (Bouffioux 2005, Table 2 of Herranz and Feria), one law continuous in fluence
+  fitted on the same tests, gives at 60 MPa, 400 °C and 9e21 n/cm2 about twice the
+  strain of the irradiated set and 1/13 of the as-received one. For hydride
+  reorientation the irradiated set is also the conservative one: slower creep
+  keeps the stress higher.
   The law is turned into a von Mises one for a closed-end tube (equivalent
   stress = sqrt(3)/2 hoop stress, hoop rate = sqrt(3)/2 equivalent rate) and used
   as time-hardening Norton creep (creep_time_exponent = -0.5), time counted from
@@ -80,7 +88,6 @@ POOL_YEARS = 5.0                                              # computed start: 
 DISPLACEMENTS_PER_ALPHA = 1750.0
 ATOMS_PER_GRAM = 3.0 * N_A / 270.0                            # fresh oxide
 CREEP = {"asreceived": (6.0e4, 1.84, 15000.0, 0.0), "irradiated": (300.0, 2.95, 15000.0, 2.8e-22)}  # a, b, c, d
-FAST_FLUENCE = 9.0e21                                         # n/cm2
 LATTICE = {"best": (3.528e-3, 8.492), "upper": (4.642e-3, 28.077)}   # A, B of da/a0 = A(1-exp(-B dpa))
 
 # --. history --..
@@ -251,7 +258,7 @@ def main():
         a, b, c, d = CREEP[creep]
         # %/h, MPa, h  →  1/s, Pa, s; hoop → von Mises (closed-end tube)
         A0 = ((2.0 / np.sqrt(3.0)) ** (b + 1.0) * 0.01 * 0.5 * a * 1.0e-6**b / 60.0
-              * np.exp(-d * FAST_FLUENCE))
+              * np.exp(-d * rod.FAST_FLUENCE[fuel]))
         clad_card.update({
             "creep": "norton", "creep_A0": float(f"{A0:.6e}"), "creep_n": b,
             "creep_Q": float(f"{c * R_GAS:.6e}"), "creep_time_exponent": -0.5,

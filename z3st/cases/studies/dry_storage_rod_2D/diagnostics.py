@@ -12,6 +12,7 @@ along the inner surface). ``__main__`` calls ``per_step(problem, step, t)`` afte
 import os
 
 import dolfinx
+import numpy as np
 import ufl
 from mpi4py import MPI
 
@@ -35,14 +36,19 @@ def per_step(problem, step, t):
     r_def = ufl.SpatialCoordinate(problem.mesh)[0] + problem.u[0]
 
     hoop_wall = _assemble(problem, hoop * dx) / _assemble(problem, one * dx)
-    # Cell value of the hoop stress in the cells along the inner surface. With creep
-    # the stress is meaningful as a cell value only: the creep strain is constant in
-    # each cell, so a stress evaluated on the surface itself carries the variation of
-    # the total strain across the cell (tens of MPa at a few per cent of creep strain).
+    # Mean of the hoop stress over each clad cell, taken on the cells along the inner
+    # surface. The creep strain is a quadrature field, so the stress cannot be
+    # evaluated on the surface or at an arbitrary point: the cell mean uses the same
+    # quadrature points as the solver.
     Q = dolfinx.fem.functionspace(problem.mesh, ("DG", 0))
+    v = ufl.TestFunction(Q)
+    num = dolfinx.fem.assemble_vector(dolfinx.fem.form(hoop * v * dx))
+    den = dolfinx.fem.assemble_vector(dolfinx.fem.form(v * dx))
+    n = Q.dofmap.index_map.size_local
     hoop_cell = dolfinx.fem.Function(Q)
-    hoop_cell.interpolate(dolfinx.fem.Expression(hoop, Q.element.interpolation_points),
-                          cells0=problem.cell_tags.find(problem.label_map["clad"]))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        hoop_cell.x.array[:n] = np.where(den.array[:n] > 0.0, num.array[:n] / den.array[:n], 0.0)
+    hoop_cell.x.scatter_forward()
     hoop_inner = _assemble(problem, hoop_cell * ds_in) / _assemble(problem, one * ds_in)
     gap = (_assemble(problem, r_def * ds_in) / _assemble(problem, one * ds_in)
            - _assemble(problem, r_def * ds_fuel) / _assemble(problem, one * ds_fuel))

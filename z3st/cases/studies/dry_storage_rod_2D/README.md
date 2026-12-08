@@ -81,7 +81,16 @@ Where the case departs from the report:
   (2010) 634), hoop strain proportional to stress^b exp(-c/T) sqrt(t), as
   time-hardening Norton creep (`creep_time_exponent: -0.5`). Two parameter
   sets, for as-received and for irradiated cladding; the unit conversion is in
-  `make_inputs.py`.
+  `make_inputs.py`. Fast fluence at discharge from `rod.py`, proportional to burnup:
+  9.6e21 n/cm2 for UO2, 7.5e21 for MOX.
+- Which creep set (decided 08/12/2026): the irradiated set is the reference and the
+  as-received set a bound. The irradiated set was fitted at 121 MPa and above, and
+  below that its authors switch to the as-received set for want of data, a choice
+  they call conservative for the strain. The EDF law (Bouffioux 2005, Table 2 of
+  Herranz and Feria), one law continuous in fluence fitted on the same tests, gives
+  at 60 MPa, 400 °C and 9e21 n/cm2 about twice the strain of the irradiated set and
+  1/13 of the as-received one. For hydride reorientation the irradiated set is also
+  the conservative one: slower creep keeps the stress higher.
 
 ## Result without creep (reference helium source)
 
@@ -110,32 +119,33 @@ to 14 MPa for MOX. No case reaches 90 MPa; the highest is 88.3 MPa.
 
 ## Result with creep (reference helium source, best-estimate swelling)
 
-Irradiated set, fast fluence 9e21 n/cm2:
+Irradiated set (reference):
 
 | | max hoop stress (MPa) | hoop creep strain at 1 y / 100 y (%) |
 |---|---|---|
-| UO2, 0 % | 58.6 (0 y) | 0.09 / 0.24 |
-| UO2, 20 % | 58.6 (0 y) | 0.09 / 0.24 |
-| UO2, 100 % | 58.8 (1 y) | 0.09 / 0.25 |
-| MOX, 0 % | 60.9 (2 y) | 0.10 / 0.26 |
-| MOX, 20 % | 61.7 (3 y) | 0.10 / 0.28 |
-| MOX, 100 % | 76.8 (48 y) | 0.10 / 0.34 |
+| UO2, 0 % | 58.6 (0 y) | 0.08 / 0.20 |
+| UO2, 20 % | 58.6 (0 y) | 0.08 / 0.21 |
+| UO2, 100 % | 59.0 (2 y) | 0.08 / 0.22 |
+| MOX, 0 % | 60.0 (1 y) | 0.14 / 0.38 |
+| MOX, 20 % | 60.6 (2 y) | 0.14 / 0.40 |
+| MOX, 100 % | 74.0 (48 y) | 0.15 / 0.49 |
 
 The clad creeps outwards, the free volume grows and the pressure falls: the
-maximum stress is 1 to 8 MPa lower than with the elastic clad. The strain levels
-off after about 20 years, as the rod cools. For comparison, the ENIGMA example
-cited above reports 0.32 % for a UO2 rod.
+maximum stress is 1 to 11 MPa lower than with the elastic clad. The strain levels
+off after about 20 years, as the rod cools. MOX creeps faster than UO2 because of
+its lower fluence. For comparison, the ENIGMA example cited above reports 0.32 % for
+a UO2 rod.
 
-As-received set, about 25 times faster at these stresses:
+As-received set (bound), about 25 times faster at these stresses:
 
 | | max hoop stress (MPa) | hoop stress at 100 y (MPa) | hoop creep strain at 1 y / 100 y (%) |
 |---|---|---|---|
-| UO2, 0 % | 58.6 (0 y) | 18.0 | 1.56 / 3.09 |
-| UO2, 20 % | 58.6 (0 y) | 18.9 | 1.57 / 3.11 |
-| UO2, 100 % | 58.6 (0 y) | 22.5 | 1.57 / 3.17 |
-| MOX, 0 % | 58.6 (0 y) | 17.7 | 1.60 / 3.19 |
-| MOX, 20 % | 58.6 (0 y) | 21.5 | 1.61 / 3.26 |
-| MOX, 100 % | 58.6 (0 y) | 35.9 | 1.64 / 3.55 |
+| UO2, 0 % | 58.6 (0 y) | 17.9 | 1.57 / 3.11 |
+| UO2, 20 % | 58.6 (0 y) | 18.8 | 1.57 / 3.13 |
+| UO2, 100 % | 58.6 (0 y) | 22.5 | 1.58 / 3.19 |
+| MOX, 0 % | 58.6 (0 y) | 17.7 | 1.60 / 3.21 |
+| MOX, 20 % | 58.6 (0 y) | 21.5 | 1.61 / 3.28 |
+| MOX, 100 % | 58.6 (0 y) | 35.9 | 1.65 / 3.57 |
 
 The free volume grows from 17.1 to 30-32 cm3 and the hoop stress only falls,
 whatever the helium release. These strains are far beyond the fitted range of
@@ -174,9 +184,12 @@ average:
 | rod pressure at 400 °C (MPa) | 20.6 / 20.7 / 21.1 | 19.7 / 20.2 / 22.1 |
 | elastic clad: hoop stress at the start (MPa) | 150 / 150 / 154 | 252 / 252 / 255 |
 | elastic clad: maximum (MPa) | 257 / 257 / 261 | 277 / 279 / 285 |
-| irradiated creep set: hoop stress after 1 y (MPa) | 101 / 101 / 103 | 101 / 102 / 107 |
-| irradiated creep set: hoop stress at 100 y (MPa) | 48 / 50 / 59 | 44 / 53 / 85 |
-| irradiated creep set: creep strain at 100 y (%) | 1.26 / 1.28 / 1.34 | 1.26 / 1.33 / 1.59 |
+| irradiated creep set: hoop stress after 1 y (MPa) | 104 / 105 / 106 | 93 / 94 / 98 |
+| irradiated creep set: hoop stress at 100 y (MPa) | 50 / 52 / 61 | 40 / 48 / 77 |
+| irradiated creep set: creep strain at 100 y (%) | 1.17 / 1.18 / 1.24 | 1.52 / 1.59 / 1.89 |
+| as-received creep set: hoop stress after 1 y (MPa) | 48 / 48 / 48 | 47 / 48 / 50 |
+| as-received creep set: hoop stress at 100 y (MPa) | 19 / 20 / 23 | 18 / 22 / 36 |
+| as-received creep set: creep strain at 100 y (%) | 4.80 / 4.83 / 4.96 | 4.75 / 4.90 / 5.47 |
 
 What these numbers say and do not say:
 - The gas alone gives 150 MPa in UO2, more than twice the placeholder (59 MPa). The
@@ -191,10 +204,12 @@ What these numbers say and do not say:
   start (MOX) and by lattice swelling later. The fuel is elastic and uncracked
   here, so these stresses (up to 285 MPa) are an upper bound of a pellet-clad
   interaction that creep removes: with the irradiated creep set the gap opens in
-  the first days and stays open (51 to 70 um at 100 y).
-- With creep the hoop stress falls below 90 MPa after about 4 years, except MOX
-  with full helium release, which stays near 90 MPa. The creep strain passes 1 %
-  in every case.
+  the first days and stays open (47 to 84 um at 100 y).
+- With the irradiated creep set the hoop stress falls below 90 MPa after 5.5 to 8
+  years for UO2 and 1.5 to 2.5 years for MOX, and below 75 MPa after 40 to 65 years
+  for UO2 and 8 to 11 years for MOX (never with full helium release). With the
+  as-received set it falls below 90 MPa within two weeks and below 52 MPa within the
+  first year. The creep strain passes 1 % in every case.
 - The fission gas release is not compared with the results of the FUMEX-II
   exercise: enrichment and grain size differ from the specification.
 
@@ -207,9 +222,9 @@ What these numbers say and do not say:
 - Creep: time hardening is exact only at constant stress and temperature. The
   fit covers 350-420 °C, 55-225 MPa and 16000 h; the case leaves it in time and
   in temperature.
-- `hoop_inner_MPa` is the cell value in the cells along the inner surface. With
-  creep the stress is meaningful as a cell value only: the creep strain is one
-  value per cell.
+- `hoop_inner_MPa` is the mean over each cell, in the cells along the inner
+  surface. The creep strain lives at the quadrature points, so the stress is not
+  evaluated on the surface itself.
 - Placeholder start: the initial gas amount is the same for UO2 and MOX and is
   not computed.
 - The axial effect of the outside pressure on the end caps is neglected.
