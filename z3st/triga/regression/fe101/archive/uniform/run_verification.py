@@ -28,7 +28,7 @@ def load(name):
 def run(variant, output):
     segment = variant == "segment"
     cold = variant == "cold"
-    input_file = load("uniform_input.yaml")
+    input_file = yaml.safe_load(Path(__file__).with_name("input.yaml").read_text())
     geometry = load(input_file["geometry_path"])
     materials = {name: load(path) for name, path in input_file["materials"].items()}
     materials["fuel"].pop("fima_source", None)

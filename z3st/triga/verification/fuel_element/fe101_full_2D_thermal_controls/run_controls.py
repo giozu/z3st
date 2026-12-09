@@ -127,7 +127,7 @@ def main():
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
     generate = runpy.run_path(str(PROTO / "mesh.py"))["generate"]
-    base = load(PROTO / "uniform_input.yaml")
+    base = load(PROTO / "archive/uniform/input.yaml")
     old = load(ARCHIVE / "input.yaml")
     geo = load(PROTO / "geometry.yaml")
     old_geo = load(ARCHIVE / "geometry.yaml")

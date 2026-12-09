@@ -104,7 +104,7 @@ def archived_replay(problem):
 
 
 def solve(variant, output, mesh_path, geometry, native, diagnose):
-    inputs = load(PROTOTYPE / "uniform_input.yaml")
+    inputs = load(PROTOTYPE / "archive/uniform/input.yaml")
     materials = {name: load(PROTOTYPE / path) for name, path in inputs["materials"].items()}
     materials["fuel"].pop("fima_source", None)
     materials["fuel"].pop("eigenstrain", None)
