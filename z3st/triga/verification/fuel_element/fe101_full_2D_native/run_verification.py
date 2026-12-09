@@ -106,6 +106,9 @@ def archived_replay(problem):
 def solve(variant, output, mesh_path, geometry, native, diagnose):
     inputs = load(PROTOTYPE / "uniform_input.yaml")
     materials = {name: load(PROTOTYPE / path) for name, path in inputs["materials"].items()}
+    materials["fuel"].pop("fima_source", None)
+    materials["fuel"].pop("eigenstrain", None)
+    materials["fuel"]["k"] = inputs["fuel_conductivity"]
     inputs["boundary_conditions_path"] = str(PROTOTYPE / inputs["boundary_conditions_path"])
     baseline_lhr = inputs["lhr_W_m"]
     if variant != "A":

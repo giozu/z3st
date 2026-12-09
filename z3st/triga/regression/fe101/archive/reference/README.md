@@ -7,14 +7,4 @@ Configurazione di riferimento per i prossimi studi FE101. Usa la geometria nomin
 - [Metriche e confronto](reference_results.json)
 - [Campi nominali per ParaView](fields/fields.xdmf)
 
-Dalla radice del repository, con l’ambiente Z3ST attivo:
-
-```bash
-case_dir=z3st/triga/regression/fe101
-run_dir=$(mktemp -d)
-export XDG_CACHE_HOME="$run_dir/cache" MPLCONFIGDIR="$run_dir/matplotlib"
-export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1
-"$case_dir/Allrun" "$run_dir/states"
-```
-
-Il runner esegue tre stati stazionari. Il nominale è `full`. Il caso `matched_active` usa le stesse celle attive e la stessa sorgente DG0 per misurare l’effetto dell’assieme. `refined_full` serve a verificare la sensibilità numerica. I campi nominali sono in `states/full`, insieme all’input effettivo e ai vincoli. I riepiloghi e la figura sono alla radice di `states`.
+I risultati qui conservati coprono tre stati stazionari: il nominale `full`, il tratto attivo `matched_active` e il raffinato `refined_full`. Per lanciare il caso nominale con gli input correnti usa [`Allrun`](../../Allrun) nella cartella FE101. Le metriche nell'archivio documentano la configurazione della campagna originale.

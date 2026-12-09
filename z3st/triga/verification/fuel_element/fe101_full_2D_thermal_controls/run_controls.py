@@ -163,6 +163,7 @@ def main():
             geometry, mesh = geo, full_mesh if full else segment_mesh
             materials = {label: load(PROTO / card) for label, card in base["materials"].items()
                          if full or label in ("fuel", "aluminum")}
+            materials["fuel"]["k"] = base["fuel_conductivity"]
             config["boundary_conditions_path"] = str(PROTO / base["boundary_conditions_path"] if full
                                                      else segment_bc_path)
             surfaces = ("axis", "fuel_gap", "clad_gap", "wet")

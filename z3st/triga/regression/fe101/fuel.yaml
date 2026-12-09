@@ -2,8 +2,9 @@ name: UZrH
 fissile: true
 E: 93.0e9
 nu: 0.30
-# Conductivity frozen at k_UZrH(300 K) for the linear thermal solve.
-k: 18.228225
+k: z3st.materials.fuel_thermal.k_UZrH
+eigenstrain: z3st.materials.fuel_swelling.uzrh_fission_product_swelling
+fima_source: native_openmc
 cp: 316.034755  # cp_UZrH10(300 K), unused in the stationary solve.
 rho: 6300.0
 heavy_metal_fraction: 0.08

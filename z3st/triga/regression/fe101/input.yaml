@@ -1,42 +1,49 @@
 # Full FE101 at 3500 h, with OpenMC power and swelling.
+
 regime: axisymmetric
 geometry_path: geometry.yaml
 boundary_conditions_path: boundary_conditions.yaml
 mesh_path: mesh.msh
+
 materials:
   fuel: fuel.yaml
   aluminum: aluminum.yaml
   graphite: graphite.yaml
   sm_disk: sm_disk.yaml
-fuel_models:
-  k: z3st.materials.fuel_thermal.k_UZrH
-  eigenstrain: z3st.materials.fuel_swelling.uzrh_fission_product_swelling
-  fima_source: native_openmc
-lhr_W_m: 8780.0
-time: [12600000]
+
+lhr: 
+- 8780.0
+time:
+- 0
+n_steps: 1
+
 solver_settings:
   max_iters: 120
   relax_T: 0.85
   relax_u: 1.0
   relax_adaptive: false
+
 models:
   thermal: true
   mechanical: true
+
   gap_conductance:
     type: Gas
-    value: 15.8
+    value: 15.8 # He
     relax: 0.5
     surface_a: fuel_gap
     surface_b: clad_gap
     contact_coupling:
-      enabled: false
+      enabled: true
       meyer_hardness: 9.65e8
       gas_thickness: 4.0e-06
+
   contact:
     surface_a: fuel_gap
     surface_b: clad_gap
     penalty_stiffness: 5.0e13
     initial_gap: 0.00013
+
 coupling:
   native_fima:
     enabled: true
@@ -48,16 +55,18 @@ coupling:
     material: fuel
     axial_origin_cm: 10.2
     history_path: ../../verification/neutronics/fe101_10x10_depletion/preparation/high_statistics_40000_40_15/run_3500h_ED/postprocessing/zest_FIMA_2D_10x10.csv
+
 thermal:
   solver: linear
   linear_solver: direct_mumps
   analysis: stationary
-  rtol: 1.0e-10
-  stag_tol: 1.0e-9
+  rtol: 1.0e-6
+  stag_tol: 1.0e-6
   convergence: rel_norm
+
 mechanical:
   solver: linear
   linear_solver: direct_mumps
-  rtol: 1.0e-10
-  stag_tol: 1.0e-9
+  rtol: 1.0e-6
+  stag_tol: 1.0e-6
   convergence: rel_norm

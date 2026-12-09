@@ -31,6 +31,9 @@ def run(variant, output):
     input_file = load("uniform_input.yaml")
     geometry = load(input_file["geometry_path"])
     materials = {name: load(path) for name, path in input_file["materials"].items()}
+    materials["fuel"].pop("fima_source", None)
+    materials["fuel"].pop("eigenstrain", None)
+    materials["fuel"]["k"] = input_file["fuel_conductivity"]
     power_per_length = 0.0 if cold else input_file["lhr_W_m"]
     bc_source = input_file["boundary_conditions_path"]
     input_file["boundary_conditions_path"] = str(CASE / bc_source)

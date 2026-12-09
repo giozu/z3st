@@ -16,7 +16,7 @@ ROOT = Path(os.environ.get("OPENMC_STUDY_WORK", STUDY)).resolve()
 PHASE1_CODE = STUDY.parent / "mesh_convergence_study"
 PHASE1 = Path(os.environ.get("TRIGA_MESH_STUDY_WORK", PHASE1_CODE)).resolve()
 sys.path.insert(0, str(PHASE1_CODE))
-from run_study import (BASES, TRIGA, Spine, bounds, cylindrical_volumes, gap_metrics, load_runners,
+from run_study import (BASES, TRIGA, Spine, bounds, cylindrical_volumes, gap_metrics, load_static_runner,
                        read_json, read_yaml, stress_regions, write_json)
 sys.path.pop(0)
 
@@ -47,7 +47,7 @@ def source_arrays(case):
 
 
 def solve(fe, case_data, label, provenance):
-    _, static = load_runners()
+    static = load_static_runner()
     phase1 = PHASE1 / MESHES[fe]
     mesh = phase1 / "mesh.msh"
     baseline = BASES[fe]
@@ -56,7 +56,6 @@ def solve(fe, case_data, label, provenance):
     if fe == "fe101":
         inputs["boundary_conditions_path"] = str(phase1 / inputs["boundary_conditions_path"])
         materials = {label: read_yaml(baseline / file) for label, file in inputs["materials"].items()}
-        materials["fuel"].update(read_yaml(baseline / "input.yaml")["fuel_models"])
         inputs["coupling"].pop("native_power")
         history = Path(inputs["coupling"]["native_fima"]["history_path"])
         if not history.is_file():
@@ -79,7 +78,10 @@ def solve(fe, case_data, label, provenance):
     p.current_step = 0
     bin_bounds, watts = source_arrays(case_data)
     power = float(watts.sum())
-    lhr = inputs["lhr_W_m"] if fe == "fe101" else power / geom["Lz"]
+    if fe == "fe101":
+        lhr = inputs["lhr"][0] if "lhr" in inputs else inputs["lhr_W_m"]
+    else:
+        lhr = power / geom["Lz"]
     p.parameters(lhr=lhr)
     p.initialize_fields()
     p.set_boundary_conditions()

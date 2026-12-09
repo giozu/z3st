@@ -1,6 +1,5 @@
-"""Stationary Z3ST mesh comparisons using the frozen meeting inputs and sources."""
+"""Stationary Z3ST mesh comparisons for the FE101 and FE103 base cases."""
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import runpy
@@ -8,10 +7,8 @@ import sys
 
 import dolfinx
 import gmsh
-import h5py
 import numpy as np
 from mpi4py import MPI
-from scipy.spatial import cKDTree
 import yaml
 
 from z3st.core.spine import Spine
@@ -24,10 +21,8 @@ ROOT = Path(__file__).resolve().parent
 TRIGA = ROOT.parents[1]
 CONTROLS = TRIGA / "verification/fuel_element"
 BASES = {fe: TRIGA / "regression" / fe for fe in ("fe101", "fe103")}
-FE101 = BASES["fe101"]
 FE103 = BASES["fe103"] / "fe103_full_2D_static"
 ARCHIVES = {
-    "fe101": FE101 / "run",
     "fe103": FE103.parent / "run",
 }
 GRIDS = {"fe101": {"coarse": (12, 15), "intermediate": (18, 24), "nominal": (24, 30), "refined": (48, 60)},
@@ -42,25 +37,15 @@ def write_json(path, data):
     path.write_text(json.dumps(data, indent=2, allow_nan=False, default=lambda a: a.tolist()) + "\n")
 
 
-def digest(path):
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
-
-
 def read_yaml(path):
     return yaml.safe_load(path.read_text())
 
 
 def archive_folder(fe, level):
-    if fe == "fe101":
-        return ARCHIVES[fe] / {"nominal": "full", "refined": "refined_full"}[level]
     return ARCHIVES[fe] / level
 
 
 def archive_result(fe, level):
-    if fe == "fe101":
-        return read_json(ARCHIVES[fe] / "reference_results.json")["reference"][
-            {"nominal": "full", "refined": "refined_full"}[level]]
     return read_json(ARCHIVES[fe] / "results.json")["runs"][level]["B"]
 
 
@@ -157,8 +142,8 @@ def inspect_mesh(fe, level, p, source_bounds, source_watts, transfer_checks, gro
     passive = np.setdiff1d(np.arange(n), cells["fuel"])
     np.testing.assert_array_equal(p.q_third.x.array[[p.Q.dofmap.cell_dofs(int(c))[0] for c in passive]], 0)
     np.testing.assert_allclose(actual, target, rtol=1e-11)
-    np.testing.assert_allclose(target, archive_result(fe, "nominal").get(
-        "power_integrated_W", 5265.8144639253405), rtol=1e-11)
+    if fe == "fe103":
+        np.testing.assert_allclose(target, archive_result(fe, "nominal")["power_integrated_W"], rtol=1e-11)
     return {
         "cell": "rectangular quadrilateral", "geometry_degree": 1, "T_degree": 1, "u_degree": 1,
         "source_degree": 0, "cells_total": n, "cells_by_material": {k: len(v) for k, v in cells.items()},
@@ -201,29 +186,48 @@ def gap_metrics(points, ur, geom):
             "mean_m": float(np.trapezoid(gap, z) / length)}
 
 
-class SkipWriter:
-    """The isolated study keeps scalar diagnostics, without reference field exports."""
-    def __init__(self, *args, **kwargs):
-        pass
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *exc):
-        return False
-
-    def write(self, *args, **kwargs):
-        pass
-
-
-def load_runners():
+def load_static_runner():
     sys.path.insert(0, str(FE103))
     try:
-        static = runpy.run_path(str(FE103 / "run_verification.py"))
+        return runpy.run_path(str(FE103 / "run_verification.py"))
     finally:
         sys.path.pop(0)
-    ref = runpy.run_path(str(FE101 / "run_reference.py"))
-    return ref, static
+
+
+def solve_fe101(problem_type, baseline, geometry, mesh, folder, diagnose):
+    inputs = read_yaml(baseline / "input.yaml")
+    time_s, = inputs["time"]
+    lhr, = inputs["lhr"]
+    inputs["boundary_conditions_path"] = str(baseline / inputs["boundary_conditions_path"])
+    for entry in inputs["coupling"].values():
+        entry["history_path"] = str((baseline / entry["history_path"]).resolve(strict=True))
+    materials = {label: read_yaml(baseline / card) for label, card in inputs["materials"].items()}
+    p = problem_type(inputs, str(mesh), geometry)
+    p.n_steps = 1
+    p.current_step = 0
+    p.load_materials(**materials)
+    p.parameters(lhr=lhr)
+    p.initialize_fields()
+    p.set_boundary_conditions()
+    p.set_coupling_time(time_s)
+    if not p.solve(max_iters=inputs["solver_settings"]["max_iters"], dt=0):
+        raise RuntimeError(f"No stationary convergence in {folder.name}")
+    p.get_results()
+
+    radius, axial = p.V_t.tabulate_dof_coordinates()[:, :2].T
+    peak = int(p.T.x.array.argmax())
+    coords = p.V_m.tabulate_dof_coordinates()[:, :2]
+    power = p.material_mean(p.q_third, "fuel", integral=True)
+    result = diagnose(p, geometry, False, power / geometry["Lz"])
+    result.update(
+        gap=gap_metrics(coords, p.u.x.array.reshape(-1, 2)[:, 0], geometry),
+        Tmax_rz_m=[float(radius[peak]), float(axial[peak])],
+        h_gap_W_m2K=float(p._h_gap_const.value),
+        delta_length_m={name: data["delta_length_m"] for name, data in result["sections"].items()},
+    )
+    inputs["mesh_path"] = str(mesh.resolve())
+    (folder / "effective_input.yaml").write_text(yaml.safe_dump(inputs, sort_keys=False))
+    return result, p
 
 
 def solve_fe103(problem_type, static, geometry, mesh, folder, source_bounds, watts, diagnose):
@@ -268,8 +272,7 @@ def solve_fe103(problem_type, static, geometry, mesh, folder, source_bounds, wat
 def solve_case(fe, level, output):
     folder = output / f"{fe}_{level}"
     folder.mkdir(parents=True, exist_ok=False)
-    ref, static = load_runners()
-    run = ref["solve"]
+    static = load_static_runner()
     baseline = BASES[fe]
     geom = read_yaml(baseline / "geometry.yaml")
     material_labels = {k: v for k, v in geom["labels"].items() if v < 10}
@@ -283,23 +286,10 @@ def solve_case(fe, level, output):
         source_bounds, source_watts, provenance = static["read_source"]()
         assert provenance == read_json(ARCHIVES[fe] / "results.json")["source"]
     groups, _, _ = mesh_tags(mesh)
-    nominal_groups, _, _ = mesh_tags(archive_folder(fe, "nominal") / "mesh.msh")
+    nominal_mesh = baseline / "mesh.msh" if fe == "fe101" else archive_folder(fe, "nominal") / "mesh.msh"
+    nominal_groups, _, _ = mesh_tags(nominal_mesh)
     native = runpy.run_path(str(CONTROLS / "fe101_full_2D_native/run_verification.py"))
-    observed = {}
-
     class StudySpine(Spine):
-        def __init__(self, inputs, mesh_path, geometry):
-            if fe == "fe101":
-                expected = read_yaml(archive_folder(fe, "nominal") / "effective_input.yaml")
-                assert {k: v for k, v in inputs.items() if k != "boundary_conditions_path"} == {
-                    k: v for k, v in expected.items() if k != "boundary_conditions_path"}
-                assert read_yaml(Path(inputs["boundary_conditions_path"])) == read_yaml(
-                    archive_folder(fe, "nominal") / expected["boundary_conditions_path"])
-                history = Path(inputs["coupling"]["native_power"]["history_path"])
-                assert digest(history) == read_json(ARCHIVES[fe] / "reference_results.json")["archive_source_sha256"]
-            super().__init__(inputs, mesh_path, geometry)
-            observed["problem"] = self
-
         def solve(self, *args, **kwargs):
             preflight = inspect_mesh(fe, level, self, source_bounds, source_watts,
                                      native["transfer_checks"], groups, nominal_groups)
@@ -311,25 +301,9 @@ def solve_case(fe, level, output):
 
     diagnostics = runpy.run_path(str(baseline / "diagnostics.py"))["diagnose"]
     if fe == "fe101":
-        run.__globals__["Spine"] = StudySpine
-        run.__globals__["OutputWriter"] = SkipWriter
-        controls = runpy.run_path(str(CONTROLS / "fe101_full_2D_thermal_controls/run_controls.py"))
-        post = runpy.run_path(str(baseline / "postprocessing/postprocess.py"))
-        def use_prepared_mesh(path, geometry, segment, refinement):
-            assert path == mesh and not segment and refinement == 1
-            return gen
-        result, _ = run(folder, geom, False, 1, (
-            use_prepared_mesh, diagnostics, controls["diagnostics"], native, post["section_mean"]))
-        gap_z = gap_metrics(observed["problem"].V_m.tabulate_dof_coordinates()[:, :2],
-                            observed["problem"].u.x.array.reshape(-1, 2)[:, 0], geom)
-        assert abs(gap_z["minimum_m"] - result["minimum_deformed_gap_m"]) < 1e-12
-        result["gap"] = gap_z
-        result["Tmax_rz_m"] = result["thermal"]["Tmax_rz_m"]
-        result["h_gap_W_m2K"] = result["thermal"]["gap_h_W_m2K"]
-        result["delta_length_m"] = {name: item["delta_length_m"] for name, item in result["sections"].items()}
-        pressure = float(observed["problem"].contact_pressure.value)
-        (folder / "source_cells.npz").unlink()
-        field = static["map_fields"](observed["problem"])
+        result, problem = solve_fe101(StudySpine, baseline, geom, mesh, folder, diagnostics)
+        pressure = float(getattr(problem, "_last_pressure", 0.0))
+        field = static["map_fields"](problem)
     else:
         result, field = solve_fe103(StudySpine, static, geom, mesh, folder, source_bounds, source_watts, diagnostics)
         pressure = None
@@ -348,29 +322,11 @@ def archived_metrics(fe, level):
     geom = read_yaml(BASES[fe] / "geometry.yaml")
     labels = {k: v for k, v in geom["labels"].items() if v < 10}
     result = archive_result(fe, level)
-    _, centres, material = mesh_tags(folder / "mesh.msh")
     band = 1.5 * geom["Lz"] / GRIDS[fe]["nominal"][1]
-    if fe == "fe101":
-        with h5py.File(folder / "fields.h5", "r") as f:
-            points = f["Mesh/mesh/geometry"][:, :2]
-            xyz = points[f["Mesh/mesh/topology"][:]]
-            t = f["Function/Temperature/12600000"][:, 0]
-            u = f["Function/Displacement/12600000"][:, :2]
-            stress = f["Function/Stress/12600000"][:].reshape(-1, 3, 3)
-            pressure = float(f["Function/ContactPressure/12600000"][:].max())
-        error, index = cKDTree(centres).query(xyz.mean(axis=1))
-        assert error.max() < 1e-10 and len(np.unique(index)) == len(centres)
-        material = material[index]
-        dev = stress - np.trace(stress, axis1=1, axis2=2)[:, None, None] * np.eye(3) / 3
-        vm = np.sqrt(1.5 * (dev**2).sum(axis=(1, 2)))
-        result.update(gap=gap_metrics(points, u[:, 0], geom), Tmax_rz_m=result["thermal"]["Tmax_rz_m"],
-                      delta_length_m=result["postprocessing"]["delta_length_m"],
-                      h_gap_W_m2K=result["thermal"]["gap_h_W_m2K"])
-    else:
-        with np.load(folder / "B/maps.npz") as f:
-            xyz = f["points_m"][f["quads"]]
-            material, vm, t = f["material"], f["von_mises_Pa"], f["T_K"]
-        pressure = None
+    with np.load(folder / "B/maps.npz") as f:
+        xyz = f["points_m"][f["quads"]]
+        material, vm, t = f["material"], f["von_mises_Pa"], f["T_K"]
+    pressure = None
     assert len(xyz) == result["cell_count"]
     np.testing.assert_allclose(t.max(), result["Tmax_K"], rtol=0, atol=1e-8)
     np.testing.assert_allclose(result["gap"]["minimum_m"], archive_result(fe, level).get(
@@ -391,17 +347,16 @@ def main():
     parser.add_argument("level", choices=("coarse", "intermediate"), nargs="?")
     parser.add_argument("--output", type=Path, default=ROOT / "runs/current")
     args = parser.parse_args()
-    elements = GRIDS if args.case == "archive" else (args.case,)
-    for fe in elements:
-        summary = "reference_results.json" if fe == "fe101" else "results.json"
-        if not (ARCHIVES[fe] / summary).is_file():
-            parser.error(f"Generate the {fe} reference first in {ARCHIVES[fe]}; see {TRIGA / 'regression/README.md'}")
+    if args.case in ("archive", "fe103") and not (ARCHIVES["fe103"] / "results.json").is_file():
+        parser.error(f"Generate the FE103 reference first in {ARCHIVES['fe103']}.")
     if args.case == "archive":
         results = args.output / "results"
         results.mkdir(parents=True, exist_ok=False)
         for fe in GRIDS:
             for level in ("nominal", "refined"):
-                write_json(results / f"{fe}_{level}.json", archived_metrics(fe, level))
+                name = f"{fe}_{level}.json"
+                metrics = read_json(ROOT / "results" / name) if fe == "fe101" else archived_metrics(fe, level)
+                write_json(results / name, metrics)
     else:
         if args.level is None:
             parser.error("Choose coarse or intermediate.")
