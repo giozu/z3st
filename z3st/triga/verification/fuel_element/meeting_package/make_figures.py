@@ -65,7 +65,7 @@ def maps(kind, points, quads, fields, length):
 
 
 def fe101():
-    base = REGRESSION / "fe101/fe101_full_2D_reference"
+    base = REGRESSION / "fe101/archive/reference"
     with h5py.File(base / "fields/fields.h5", "r") as h:
         def field(name):
             state, = h["Function"][name].values()

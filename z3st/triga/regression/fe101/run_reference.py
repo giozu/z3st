@@ -1,7 +1,7 @@
 """Reproduce the canonical full-FE101 and its matched active-only control."""
 
 import argparse
-from copy import deepcopy
+import hashlib
 import json
 from pathlib import Path
 import runpy
@@ -19,12 +19,9 @@ from z3st.utils.writer import OutputWriter
 
 
 CASE = Path(__file__).resolve().parent
-PROTO = CASE.parent / "fe101_full_2D"
-VERIFICATION = CASE.parents[2] / "verification"
+VERIFICATION = CASE.parents[1] / "verification"
 NATIVE = VERIFICATION / "fuel_element/fe101_full_2D_native"
 CONTROLS = VERIFICATION / "fuel_element/fe101_full_2D_thermal_controls"
-ARCHIVE = VERIFICATION / "coupling/fe101_native_power/runs/full_native"
-TIME_S = 12600000
 
 
 def load(path):
@@ -53,22 +50,14 @@ def axial_displacement(problem, geometry, section_mean, segment):
 
 def solve(out, geometry, segment, refinement, tools):
     generate, full_diagnostics, thermal_diagnostics, native, section_mean = tools
-    inputs = load(PROTO / "input.yaml")
-    archive = load(ARCHIVE / "input.yaml")
-    materials = {label: load(PROTO / card) for label, card in inputs["materials"].items()
+    inputs = load(CASE / "input.yaml")
+    materials = {label: load(CASE / card) for label, card in inputs["materials"].items()
                  if not segment or label in ("fuel", "aluminum")}
-    verified = load(ARCHIVE / "fuel.yaml")
-    materials["fuel"].update(k="z3st." + verified["k"], eigenstrain="z3st." + verified["eigenstrain"],
-                             fima_source=verified["fima_source"])
-    models = inputs["models"]
-    for key in ("gap_conductance", "contact"):
-        models[key] = deepcopy(archive["models"][key])
-        models[key].update(surface_a="fuel_gap", surface_b="clad_gap")
-    inputs["coupling"] = archive["coupling"]
+    materials["fuel"].update(inputs.pop("fuel_models"))
     for entry in inputs["coupling"].values():
-        entry["history_path"] = str((ARCHIVE / entry["history_path"]).resolve(strict=True))
-    inputs["time"] = [TIME_S]
-    boundaries = load(PROTO / inputs["boundary_conditions_path"])
+        entry["history_path"] = str((CASE / entry["history_path"]).resolve(strict=True))
+    time_s, = inputs["time"]
+    boundaries = load(CASE / inputs["boundary_conditions_path"])
     if segment:
         boundaries["thermal"]["aluminum"].pop()
         boundaries["mechanical"]["aluminum"][1]["region"] = "clad_support"
@@ -85,7 +74,7 @@ def solve(out, geometry, segment, refinement, tools):
     p.parameters(lhr=inputs["lhr_W_m"])
     p.initialize_fields()
     p.set_boundary_conditions()
-    p.set_coupling_time(TIME_S)
+    p.set_coupling_time(time_s)
     checks, power = native["transfer_checks"](p)
     if not p.solve(max_iters=inputs["solver_settings"]["max_iters"], dt=0):
         raise RuntimeError(f"No stationary convergence in {out.name}")
@@ -102,7 +91,7 @@ def solve(out, geometry, segment, refinement, tools):
         bounds, q = native["source_cells"](p)
         np.savez(out / "source_cells.npz", bounds_m=bounds, q_W_m3=q)
         with OutputWriter(p, output_format="xdmf", output_dir=str(out), n_steps=1) as writer:
-            writer.write(t=TIME_S)
+            writer.write(t=time_s)
     expanded = deepcopy(inputs)
     expanded["boundary_conditions_path"] = path_bc.name
     (out / "effective_input.yaml").write_text(yaml.safe_dump(expanded, sort_keys=False))
@@ -123,11 +112,11 @@ def main():
         parser.error("this case runs with one MPI rank")
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
-    geometry = load(PROTO / "geometry.yaml")
-    post_tools = runpy.run_path(str(PROTO / "postprocessing/postprocess.py"))
+    geometry = load(CASE / "geometry.yaml")
+    post_tools = runpy.run_path(str(CASE / "postprocessing/postprocess.py"))
     tools = (
-        runpy.run_path(str(PROTO / "mesh.py"))["generate"],
-        runpy.run_path(str(PROTO / "diagnostics.py"))["diagnose"],
+        runpy.run_path(str(CASE / "mesh.py"))["generate"],
+        runpy.run_path(str(CASE / "diagnostics.py"))["diagnose"],
         runpy.run_path(str(CONTROLS / "run_controls.py"))["diagnostics"],
         runpy.run_path(str(NATIVE / "run_verification.py")),
         post_tools["section_mean"],
@@ -152,9 +141,9 @@ def main():
         np.testing.assert_array_equal(full, segment)
     historic = old_post["saved_active_reference"](geometry, post_tools)
     historic_summary = json.loads((NATIVE / "postprocessing/comparison.json").read_text())
-    np.testing.assert_allclose(historic["power_W"], metrics["full"]["thermal"]["power_W"], rtol=1e-11)
     baseline = json.loads((CONTROLS / "thermal_comparison.json").read_text())
     if args.check_archived:
+        np.testing.assert_allclose(historic["power_W"], metrics["full"]["thermal"]["power_W"], rtol=1e-11)
         for case, before in (("full", "full_matched"), ("matched_active", "matched_segment")):
             np.testing.assert_allclose(metrics[case]["Tmax_K"], baseline["controls"][before]["Tmax_K"],
                                        rtol=0, atol=1e-7)
@@ -171,8 +160,12 @@ def main():
         "max_abs_ur_m": full["max_abs_ur_m"] - segment["max_abs_ur_m"],
         "gap_h_W_m2K": full["thermal"]["gap_h_W_m2K"] - segment["thermal"]["gap_h_W_m2K"],
     }
+    case_input = load(CASE / "input.yaml")
+    history = CASE / case_input["coupling"]["native_power"]["history_path"]
+    with history.open("rb") as stream:
+        source_sha256 = hashlib.file_digest(stream, "sha256").hexdigest()
     summary = {
-        "archive_time_h": 3500, "archive_source_sha256": baseline["source_sha256"],
+        "archive_time_h": case_input["time"][0] / 3600, "archive_source_sha256": source_sha256,
         "same_active_DG0_power_and_FIMA": True,
         "reference": metrics, "archived_active": historic,
         "net_terminal_effect_full_minus_matched_active": terminal,

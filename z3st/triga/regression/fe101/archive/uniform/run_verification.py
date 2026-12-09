@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+import sys
 from time import perf_counter
 
 import dolfinx
@@ -13,11 +14,11 @@ import yaml
 from z3st.core.spine import Spine
 from z3st.utils.writer import OutputWriter
 
+CASE = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(CASE))
 from diagnostics import diagnose
 from mesh import generate
-
-
-CASE = Path(__file__).resolve().parent
+sys.path.pop(0)
 
 
 def load(name):
@@ -27,7 +28,7 @@ def load(name):
 def run(variant, output):
     segment = variant == "segment"
     cold = variant == "cold"
-    input_file = load("input.yaml")
+    input_file = load("uniform_input.yaml")
     geometry = load(input_file["geometry_path"])
     materials = {name: load(path) for name, path in input_file["materials"].items()}
     power_per_length = 0.0 if cold else input_file["lhr_W_m"]

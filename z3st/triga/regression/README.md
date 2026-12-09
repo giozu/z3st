@@ -2,15 +2,15 @@
 
 | Elemento | File da leggere o modificare | Runner del riferimento | Output usato dalla convergenza |
 |---|---|---|---|
-| FE101 completo | [Geometria, BC e schede](fe101/fe101_full_2D/) | [run_reference.py](fe101/fe101_full_2D_reference/run_reference.py) | `fe101/run/full` e `fe101/run/refined_full` |
-| FE103 completo | [Geometria, BC e schede](fe103/fe103_full_2D/) | [run_verification.py](fe103/fe103_full_2D_static/run_verification.py), variante B con sorgente OpenMC statica | `fe103/run/nominal/B` e `fe103/run/refined/B` |
+| FE101 completo | [input.yaml](fe101/input.yaml) · [geometry.yaml](fe101/geometry.yaml) · [boundary_conditions.yaml](fe101/boundary_conditions.yaml) · [mesh.msh](fe101/mesh.msh) | [Allrun](fe101/Allrun) | `fe101/run/full` e `fe101/run/refined_full` |
+| FE103 completo | [input.yaml](fe103/input.yaml) · [geometry.yaml](fe103/geometry.yaml) · [boundary_conditions.yaml](fe103/boundary_conditions.yaml) · [mesh.msh](fe103/mesh.msh) | [Allrun](fe103/Allrun), variante B con sorgente OpenMC statica | `fe103/run/nominal/B` e `fe103/run/refined/B` |
 
-[`101_rod_2D`](101_rod_2D/) è il test storico del solo tratto attivo. È riusato dal preparatore della verifica FIMA. I due riferimenti completi e lo studio di convergenza FEM leggono le basi indicate in tabella.
+I due riferimenti completi e lo studio di convergenza FEM leggono le basi indicate in tabella. La [verifica FIMA sul tratto attivo](../verification/coupling/fe101_native_fima/) ha i propri input.
 
 ## Come passano le modifiche
 
-- **FE101.** Il runner legge il caso completo nella cartella `fe101/fe101_full_2D`. Per la simulazione full di riferimento sostituisce la legge del gap, il contatto, la legge di conducibilità del fuel e lo swelling con le impostazioni del [caso accoppiato archiviato](../verification/coupling/fe101_native_power/runs/full_native/). Per seguire le sostituzioni apri [`solve`](fe101/fe101_full_2D_reference/run_reference.py). Le BC e la geometria vengono dalla base in tabella.
-- **FE103.** Il runner legge geometria, BC e materiali da `fe103/fe103_full_2D`. Costruisce la Robin del gap da `gas_temperature_K` e dai raggi della base. Per la convergenza viene usata la variante B, con la sorgente dello [screening 2013](../verification/neutronics/fe_position_screening_2013/).
+- **FE101.** L'input espone la legge `Gas`, il contatto, il tempo e i dati OpenMC. Il blocco `fuel_models` seleziona (k(T)) e lo swelling per il riferimento. [`uniform_input.yaml`](fe101/uniform_input.yaml) documenta la variante storica a sorgente uniforme, riusata dai relativi controlli.
+- **FE103.** L'input espone il coefficiente `Fixed` di 1589,7922251500222 W/(m²·K), derivato per elio a 300 K sul gioco nominale di 90 µm. Il valore resta fisso anche se si cambia la geometria. Per la convergenza viene usata la variante B, con la sorgente dello [screening 2013](../verification/neutronics/fe_position_screening_2013/).
 - **Convergenza FEM.** Lo [studio](../studies/mesh_convergence_study/run_study.py) legge le basi qui sopra e confronta le proprie mesh con i run nominali e raffinati salvati in `fe101/run` e `fe103/run`. Se si modifica una base, occorre generare un riferimento coerente prima di confrontare le nuove mesh. I risultati storici restano consultabili nei report.
 - **Risoluzione OpenMC.** Lo [studio](../studies/openmc_resolution_study/couple.py) legge la base dell'elemento e riusa mesh e input effettivo già prodotti dalla convergenza FEM. Una modifica alle BC o alla geometria della base richiede quindi prima un nuovo studio FEM coerente, poi il confronto OpenMC.
 
@@ -19,9 +19,11 @@
 Dalla radice del repository, nell'ambiente Z3ST, questi comandi scrivono in nuove directory. I runner richiedono le sorgenti OpenMC archiviate e rifiutano una directory di destinazione già esistente.
 
 ```bash
-python -B z3st/triga/regression/fe101/fe101_full_2D_reference/run_reference.py z3st/triga/regression/fe101/run
-python -B z3st/triga/regression/fe103/fe103_full_2D_static/run_verification.py z3st/triga/regression/fe103/run
+./z3st/triga/regression/fe101/Allrun
+./z3st/triga/regression/fe103/Allrun
 ```
+
+I `mesh.msh` alla radice dei casi sono le mesh archiviate da aprire in Gmsh. I runner generano la mesh coerente con il `geometry.yaml` corrente nella nuova directory di output.
 
 Per esempio, per una nuova griglia FE101 intermedia:
 

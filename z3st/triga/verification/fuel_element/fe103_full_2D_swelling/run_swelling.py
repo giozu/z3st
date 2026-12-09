@@ -17,8 +17,8 @@ from swelling_input import SwellingInput, eigenstrain, fuel_cells
 
 
 CASE = Path(__file__).resolve().parent
-BASELINE = CASE.parents[2] / "regression/fe103/fe103_full_2D"
-STATIC = BASELINE.parent / "fe103_full_2D_static"
+BASELINE = CASE.parents[2] / "regression/fe103"
+STATIC = BASELINE / "fe103_full_2D_static"
 LEVELS = (0, 5e-5, 1e-4, 1.5e-4, 2e-4, 3e-4)
 CU = 1.5e-4
 
@@ -146,11 +146,6 @@ def solve(out, mesh, geom, power_bounds, watts, project, diagnose, mode, native=
     for card in materials.values():
         card.update(T_ref=inputs["reference_temperature_K"], T_initial=inputs["wall_temperature_K"])
     materials["fuel"]["eigenstrain"] = "swelling_input.eigenstrain"
-    gap = geom["inner_radius_2"] - geom["outer_radius_1"]
-    inputs["models"]["gap_conductance"] = {
-        "type": "Fixed", "value": 15.8e-4 * inputs["gas_temperature_K"]**0.79 / gap,
-        "surface_a": "stack_gap", "surface_b": "clad_gap",
-    }
     power = float(watts.sum())
     p = Spine(inputs, str(mesh), geom)
     p.load_materials(**materials)

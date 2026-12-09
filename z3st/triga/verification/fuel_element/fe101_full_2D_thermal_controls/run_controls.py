@@ -19,7 +19,7 @@ from z3st.utils.writer import OutputWriter
 
 
 CASE = Path(__file__).resolve().parent
-PROTO = CASE.parents[2] / "regression/fe101/fe101_full_2D"
+PROTO = CASE.parents[2] / "regression/fe101"
 NATIVE = CASE.parent / "fe101_full_2D_native"
 ARCHIVE = CASE.parents[1] / "coupling/fe101_native_power/runs/full_native"
 TIME_S = 3500 * 3600
@@ -80,7 +80,7 @@ def diagnostics(problem, geometry, surfaces, gap_type):
     assert gap.min() > 0 and getattr(p, "_last_pressure", 0.0) == 0
     h = float(p._h_gap_const.value)
     power = p.material_mean(p.q_third, "fuel", integral=True)
-    target = float(p._power_coupling.history.power_at(TIME_S).sum())
+    target = float(p._power_coupling.history.power_at(p._power_coupling.time_s).sum())
     np.testing.assert_allclose(power, target, rtol=1e-11)
     passive_power = {name: p.material_mean(p.q_third, name, integral=True)
                      for name in p.materials if name != "fuel"}
@@ -127,7 +127,7 @@ def main():
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
     generate = runpy.run_path(str(PROTO / "mesh.py"))["generate"]
-    base = load(PROTO / "input.yaml")
+    base = load(PROTO / "uniform_input.yaml")
     old = load(ARCHIVE / "input.yaml")
     geo = load(PROTO / "geometry.yaml")
     old_geo = load(ARCHIVE / "geometry.yaml")

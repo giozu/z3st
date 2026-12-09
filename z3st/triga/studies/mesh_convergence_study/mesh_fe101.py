@@ -1,4 +1,4 @@
-# Adapted from z3st/triga/regression/fe101/fe101_full_2D/mesh.py solely to parameterize cell counts.
+# Adapted from z3st/triga/regression/fe101/mesh.py solely to parameterize cell counts.
 """Generate conforming rectangular blocks from the documented CSG planes."""
 
 from collections import defaultdict

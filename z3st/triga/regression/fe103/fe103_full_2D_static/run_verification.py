@@ -19,7 +19,7 @@ from static_source import project_power, read_source
 
 
 CASE = Path(__file__).resolve().parent
-BASELINE = CASE.parent / "fe103_full_2D"
+BASELINE = CASE.parent
 
 
 def load(name):
@@ -57,15 +57,13 @@ def map_fields(p):
 
 
 def solve(variant, mesh, out, geometry, source_bounds, watts, diagnose):
-    inputs, materials = load("input.yaml"), load("materials.yaml")
-    inputs["boundary_conditions_path"] = str(BASELINE / "boundary_conditions.yaml")
+    inputs = load("input.yaml")
+    materials = load(inputs["materials_path"])
+    inputs["boundary_conditions_path"] = str(BASELINE / inputs["boundary_conditions_path"])
     for card in materials.values():
         card.update(T_ref=inputs["reference_temperature_K"], T_initial=inputs["wall_temperature_K"])
     gap = geometry["inner_radius_2"] - geometry["outer_radius_1"]
-    h = 15.8e-4 * inputs["gas_temperature_K"]**0.79 / gap
-    inputs["models"]["gap_conductance"] = {
-        "type": "Fixed", "value": h, "surface_a": "stack_gap", "surface_b": "clad_gap",
-    }
+    h = inputs["models"]["gap_conductance"]["value"]
     if "coupling" in inputs or any("eigenstrain" in card or "swelling" in card for card in materials.values()):
         raise ValueError("This verification requires thermal-only data transfer and swelling OFF")
     power = float(watts.sum())
@@ -156,7 +154,7 @@ def main():
     out.mkdir(parents=True, exist_ok=False)
     generate = runpy.run_path(str(BASELINE / "mesh.py"))["generate"]
     diagnose = runpy.run_path(str(BASELINE / "diagnostics.py"))["diagnose"]
-    geometry = load("geometry.yaml")
+    geometry = load(load("input.yaml")["geometry_path"])
     source, watts, provenance = read_source()
     cases, deltas = {}, {}
     for label, refinement in (("nominal", 1), ("refined", 2)):

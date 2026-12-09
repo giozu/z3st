@@ -48,6 +48,8 @@ input_check.txt
 
 # --. Mesh and simulation outputs --..
 *.msh
+!z3st/triga/regression/fe101/mesh.msh
+!z3st/triga/regression/fe103/mesh.msh
 *.h5
 *.xdmf
 *.vtu

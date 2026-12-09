@@ -55,11 +55,8 @@ def solve(fe, case_data, label, provenance):
     inputs = read_yaml(phase1 / "effective_input.yaml")
     if fe == "fe101":
         inputs["boundary_conditions_path"] = str(phase1 / inputs["boundary_conditions_path"])
-        fuel_archive = TRIGA / "verification/coupling/fe101_native_power/runs/full_native/fuel.yaml"
-        verified = read_yaml(fuel_archive)
         materials = {label: read_yaml(baseline / file) for label, file in inputs["materials"].items()}
-        materials["fuel"].update(k="z3st." + verified["k"], eigenstrain="z3st." + verified["eigenstrain"],
-                                 fima_source=verified["fima_source"])
+        materials["fuel"].update(read_yaml(baseline / "input.yaml")["fuel_models"])
         inputs["coupling"].pop("native_power")
         history = Path(inputs["coupling"]["native_fima"]["history_path"])
         if not history.is_file():

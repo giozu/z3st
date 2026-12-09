@@ -14,7 +14,6 @@ from z3st.coupling.openmc.depletion_fields import DepletionHistory
 
 CASE = Path(__file__).resolve().parent
 PROJECT = CASE.parents[3]
-REFERENCE = PROJECT/'triga/regression/101_rod_2D'
 SOURCE = PROJECT/'triga/verification/neutronics/fe101_10x10_depletion/preparation/high_statistics_40000_40_15/run_3500h_ED/postprocessing/zest_FIMA_2D_10x10.csv'
 
 
@@ -36,34 +35,28 @@ def synthetic_table(history, path, kind):
 
 
 def prepare():
+    modes = ('baseline_no_swelling', 'zero_import', 'uniform_analytic',
+             'uniform_constant_reference', 'uniform_mean', 'native')
+    for mode in modes:
+        run = CASE/'runs'/mode
+        if (run/'output').exists():
+            raise RuntimeError(f'Refusing to overwrite previous solve: {run}')
+
     history = DepletionHistory(SOURCE)
     assert history.shape == (10,10) and len(history.times) == 21 and history.times[-1] == 3500*3600
     tables = CASE/'synthetic_histories'
     tables.mkdir(exist_ok=True)
     for kind in ['zero','mean','analytic']:
         synthetic_table(history,tables/(kind+'.csv'),kind)
-    inp = yaml.safe_load((REFERENCE/'input.yaml').read_text())
-    geom = yaml.safe_load((REFERENCE/'geometry.yaml').read_text())
-    fuel = yaml.safe_load((REFERENCE/'fuel.yaml').read_text())
-    clad = yaml.safe_load((REFERENCE/'clad.yaml').read_text())
-    bc = yaml.safe_load((REFERENCE/'boundary_conditions.yaml').read_text())
-    geom['Lz'] = 0.3556
-    inp['time'] = [0.0,12600000.0]
-    inp['n_steps'] = [20]
-    inp['output'] = {'format':'vtu'}
-    inp['coupling'] = {'native_fima': {'enabled':True,'material':'fuel','axial_origin_cm':10.20,'history_path':os.path.relpath(SOURCE,CASE)}}
-    fuel['fima_source'] = 'native_openmc'
-    for name,data in [('input',inp),('geometry',geom),('fuel',fuel),('clad',clad),('boundary_conditions',bc)]:
-        (CASE/(name+'.yaml')).write_text(yaml.safe_dump(data,sort_keys=False))
-    geo = (REFERENCE/'mesh.geo').read_text().replace('h1    = 0.356;', 'h1    = 0.3556;').replace('h2    = 0.356;', 'h2    = 0.3556;')
-    (CASE/'mesh.geo').write_text(geo)
+    inp, geom, fuel, clad, bc = (
+        yaml.safe_load((CASE / f'{name}.yaml').read_text())
+        for name in ('input', 'geometry', 'fuel', 'clad', 'boundary_conditions')
+    )
     with (CASE/'log_mesh.md').open('w') as log:
         subprocess.run(['/usr/bin/gmsh','mesh.geo','-2','-nt','1'],cwd=CASE,stdout=log,stderr=subprocess.STDOUT,check=True)
-    for mode in ['baseline_no_swelling','zero_import','uniform_analytic','uniform_constant_reference','uniform_mean','native']:
+    for mode in modes:
         run = CASE/'runs'/mode
         run.mkdir(parents=True,exist_ok=True)
-        if (run/'output').exists():
-            raise RuntimeError(f'Refusing to overwrite previous solve: {run}')
         config,material,al = copy.deepcopy(inp),copy.deepcopy(fuel),copy.deepcopy(clad)
         if mode == 'baseline_no_swelling':
             config.pop('coupling');material.pop('eigenstrain');material.pop('fima_source')

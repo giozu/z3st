@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+import sys
 
 import dolfinx
 import matplotlib
@@ -15,11 +16,11 @@ import yaml
 from z3st.core.spine import Spine
 from z3st.utils.writer import OutputWriter
 
+CASE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(CASE))
 from diagnostics import diagnose
 from mesh import generate
-
-
-CASE = Path(__file__).resolve().parent
+sys.path.pop(0)
 
 
 def load(name):
@@ -74,10 +75,7 @@ def run(variant, out):
     bcs.write_text(yaml.safe_dump(boundaries))
     inputs["boundary_conditions_path"] = str(bcs)
     gap = geometry["inner_radius_2"] - geometry["outer_radius_1"]
-    h = 15.8e-4 * inputs["gas_temperature_K"]**0.79 / gap
-    inputs["models"]["gap_conductance"] = {
-        "type": "Fixed", "value": h, "surface_a": "stack_gap", "surface_b": "clad_gap",
-    }
+    h = inputs["models"]["gap_conductance"]["value"]
     mesh = out / "mesh.msh"
     mesh_stats = generate(mesh, geometry, 2 if variant == "refined" else 1)
     problem = Spine(inputs, str(mesh), geometry)

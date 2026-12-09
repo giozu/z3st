@@ -6,7 +6,7 @@ In VS Code, aprire [`z3st/triga/`](z3st/triga/) per trovare insieme i casi TRIGA
 
 | Domanda | Caso o archivio | Risultati da aprire |
 |---|---|---|
-| Qual è il riferimento FE101 a 3500 h? | [FE101 completo di riferimento](z3st/triga/regression/fe101/fe101_full_2D_reference/REFERENCE_REPORT.md) | [JSON con full nominale, segmento e full raffinato](z3st/triga/regression/fe101/fe101_full_2D_reference/reference_results.json) |
+| Qual è il riferimento FE101 a 3500 h? | [FE101 completo di riferimento](z3st/triga/regression/fe101/archive/reference/REFERENCE_REPORT.md) | [JSON con full nominale, segmento e full raffinato](z3st/triga/regression/fe101/archive/reference/reference_results.json) |
 | Qual è il riferimento FE103 con sorgente OpenMC statica? | [FE103 completo, accoppiamento statico](z3st/triga/regression/fe103/fe103_full_2D_static/STATIC_COUPLING_REPORT.md), caso B | [JSON con varianti nominali e raffinate](z3st/triga/regression/fe103/fe103_full_2D_static/results.json) |
 | Quanto contano mesh FEM e discretizzazione dei tally? | [Fase 1, mesh FEM](z3st/triga/studies/mesh_convergence_study/REPORT.md) e [Fase 2, risoluzione OpenMC](z3st/triga/studies/openmc_resolution_study/REPORT.md) | [Tabelle FEM](z3st/triga/studies/mesh_convergence_study/results/tables.md) e [risultati della Fase 2](z3st/triga/studies/openmc_resolution_study/results/) |
 | Quali risultati sono stati preparati per la riunione? | [Sintesi FE101 e FE103](z3st/triga/verification/fuel_element/meeting_package/FE101_FE103_TECHNICAL_SYNTHESIS.md) | [Audit e provenienza](z3st/triga/verification/fuel_element/meeting_package/FINAL_MEETING_AUDIT.md) |
@@ -15,9 +15,8 @@ In VS Code, aprire [`z3st/triga/`](z3st/triga/) per trovare insieme i casi TRIGA
 
 | Cartella | Ruolo |
 |---|---|
-| [regression/101_rod_2D](z3st/triga/regression/101_rod_2D/) | Modello FE101 del tratto attivo con script di regressione. Il preparatore della verifica FIMA lo usa come base. |
 | [studies/triga_pin](z3st/triga/studies/triga_pin/) | Studio di pin TRIGA 103/104 con profilo assiale di potenza, distinto dal modello completo FE103. |
-| [fe101_full_2D](z3st/triga/regression/fe101/fe101_full_2D/) | Prototipo completo con terminali e conduttanza del gap fissa. |
+| [fe101_full_2D](z3st/triga/regression/fe101/archive/uniform) | Prototipo completo con terminali e conduttanza del gap fissa. |
 | [fe101_full_2D_native](z3st/triga/verification/fuel_element/fe101_full_2D_native/) | Varianti A/B/C del prototipo con potenza e FIMA native secondo la variante. |
 | [fe101_full_2D_thermal_controls](z3st/triga/verification/fuel_element/fe101_full_2D_thermal_controls/) | Controlli su terminali, conducibilità del fuel e legge del gap. |
 | [fe101_axial_elongation](z3st/triga/verification/fuel_element/fe101_axial_elongation/) | Estrazione degli allungamenti dal caso a tratto attivo già archiviato. |

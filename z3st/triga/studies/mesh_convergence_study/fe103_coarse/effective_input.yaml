@@ -29,4 +29,4 @@ mechanical:
   rtol: 1.0e-10
   stag_tol: 1.0e-09
   convergence: rel_norm
-boundary_conditions_path: /home/simone/z3st/z3st/triga/regression/fe103/fe103_full_2D/boundary_conditions.yaml
+boundary_conditions_path: /home/simone/z3st/z3st/triga/regression/fe103/boundary_conditions.yaml

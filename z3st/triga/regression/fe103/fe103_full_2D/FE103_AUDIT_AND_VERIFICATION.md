@@ -15,11 +15,11 @@ Il baseline termoelastico adotta le quote nominali della Fig. 2.6 di Chiesa tra 
 | Perni | **Documentato**, diametro equivalente **7,90 mm**, inferiore **62,0 mm**, superiore **71,6 mm**. | Il perno inferiore è troncato al piano griglia e misura **36,6 mm**. Il perno superiore coincide. |
 | Lunghezza punta–punta | **Derivato** dalle quote assiali della figura, **720,6 mm**. | **695,2 mm** dal piano griglia alla punta. Il modello aggiornato conserva **695,2 mm** sopra quel piano e aggiunge **25,4 mm** sotto di esso. |
 
-La chiusura superiore e lo spazio libero sommano **16,6 mm** anche nel baseline aggiornato. La punta superiore è quindi alla stessa quota del CSG. Il fuel FE103 ha **25,4 mm** di attivo in più del FE101, una barra centrale Zr, **H/Zr ≈ 1,6**, guaina inox e nessun disco Sm. [Chiesa, Fig. 2.6, p. 43](https://tesidottorato.depositolegale.it/bitstream/20.500.14242/106858/4/Phd_unimib_073111.pdf#page=49) · [AISI 304 a Pavia](https://re.public.polimi.it/retrieve/e74945fe-3cf0-4374-b777-7a05b9b376ae/1-s2.0-S0306454924001981-main.pdf#page=3) · [Piani e raggi CSG](../../../verification/neutronics/fe101_geometry_static/source_model.py#L203) · [Celle FE103](../../../verification/neutronics/fe101_geometry_static/source_model.py#L480) · [Riferimento FE101](../../fe101/fe101_full_2D/FULL_FE101_PROTOTYPE_REPORT.md)
+La chiusura superiore e lo spazio libero sommano **16,6 mm** anche nel baseline aggiornato. La punta superiore è quindi alla stessa quota del CSG. Il fuel FE103 ha **25,4 mm** di attivo in più del FE101, una barra centrale Zr, **H/Zr ≈ 1,6**, guaina inox e nessun disco Sm. [Chiesa, Fig. 2.6, p. 43](https://tesidottorato.depositolegale.it/bitstream/20.500.14242/106858/4/Phd_unimib_073111.pdf#page=49) · [AISI 304 a Pavia](https://re.public.polimi.it/retrieve/e74945fe-3cf0-4374-b777-7a05b9b376ae/1-s2.0-S0306454924001981-main.pdf#page=3) · [Piani e raggi CSG](../../../verification/neutronics/fe101_geometry_static/source_model.py#L203) · [Celle FE103](../../../verification/neutronics/fe101_geometry_static/source_model.py#L480) · [Riferimento FE101](../../fe101/archive/uniform/FULL_FE101_PROTOTYPE_REPORT.md)
 
 ## Materiali e affidabilità
 
-Valori usati in [materials.yaml](materials.yaml). E in GPa, α in 10⁻⁶ K⁻¹, k in W/(m K), cp in J/(kg K) e ρ in kg/m³.
+Valori usati in [materials.yaml](../materials.yaml). E in GPa, α in 10⁻⁶ K⁻¹, k in W/(m K), cp in J/(kg K) e ρ in kg/m³.
 
 | Materiale e scheda disponibile | E | ν | α | k | cp | ρ | Fonte e affidabilità per il prototipo |
 |---|---:|---:|---:|---:|---:|---:|---|

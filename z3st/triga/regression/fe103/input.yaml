@@ -1,11 +1,12 @@
 regime: axisymmetric
+geometry_path: geometry.yaml
+boundary_conditions_path: boundary_conditions.yaml
+mesh_path: mesh.msh
+materials_path: materials.yaml
 lhr_W_m: 2624.671916010499
 # Simple 1 kW stationary verification load. No imported power profile.
 wall_temperature_K: 300.0
 reference_temperature_K: 293.15
-# Sensitivity assumption for an open He-filled gap, using the verified gas
-# coefficient at 300 K and the nominal gap inferred from cladding thickness.
-gas_temperature_K: 300.0
 solver_settings:
   max_iters: 100
   relax_T: 0.85
@@ -14,6 +15,12 @@ solver_settings:
 models:
   thermal: true
   mechanical: true
+  # He at 300 K over the nominal 90 µm radial gap.
+  gap_conductance:
+    type: Fixed
+    value: 1589.7922251500222
+    surface_a: stack_gap
+    surface_b: clad_gap
 thermal:
   solver: linear
   linear_solver: direct_mumps

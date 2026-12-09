@@ -44,7 +44,7 @@ Il massimo dell’alluminio (**57,23 MPa**) e quello dei dischi (**36,22 MPa**) 
 Con l’ambiente Python Z3ST attivo, dalla radice del repository:
 
 ```bash
-python z3st/triga/regression/fe101/fe101_full_2D/postprocessing/postprocess.py \
+python z3st/triga/regression/fe101/postprocessing/postprocess.py \
     /tmp/fe101-prototype.aG85vr/final/full
 ```
 

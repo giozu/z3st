@@ -17,7 +17,7 @@ from z3st.utils.writer import OutputWriter
 
 
 CASE = Path(__file__).resolve().parent
-PROTOTYPE = CASE.parents[2] / "regression/fe101/fe101_full_2D"
+PROTOTYPE = CASE.parents[2] / "regression/fe101"
 ARCHIVED = CASE.parents[1] / "coupling/fe101_native_power/runs/full_native"
 TIME_S = 3500 * 3600
 
@@ -36,10 +36,9 @@ def transfer_checks(problem):
     np.testing.assert_array_equal(q[passive], 0)
     if np.any(q < 0):
         raise ValueError("Negative deposited heating")
-    target = float(power.history.power_at(TIME_S).sum()) if power else None
+    target = float(power.history.power_at(power.time_s).sum()) if power else None
     checks = {"passive_max_abs_q_W_m3": float(np.abs(q[passive]).max())}
     if power:
-        assert power.time_s == TIME_S
         checks.update(
             power_target_W=target,
             power_overlap_W=float(q[power.dofs] @ power.transfer.volumes_m3),
@@ -47,7 +46,6 @@ def transfer_checks(problem):
         )
         np.testing.assert_allclose(checks["power_overlap_W"], target, rtol=1e-11)
     if fima:
-        assert fima.time_s == TIME_S
         fields = (
             problem.fima_native, problem.swelling_eigenstrain_native,
             problem.initial_U_Zr_atom_density_native, problem.cumulative_fission_density_native,
@@ -58,7 +56,7 @@ def transfer_checks(problem):
         atoms = float(fields[2].x.array[fima.dofs] @ volume)
         fissions = float(fields[3].x.array[fima.dofs] @ volume)
         target_atoms = float(fima.history.initial_atoms.sum())
-        target_fissions = float(fima.history.fissions_at(TIME_S).sum())
+        target_fissions = float(fima.history.fissions_at(fima.time_s).sum())
         np.testing.assert_allclose([atoms, fissions], [target_atoms, target_fissions], rtol=1e-11)
         values = problem.fima_native.x.array[fima.dofs]
         np.testing.assert_allclose(values @ fima.transfer.initial_atoms, fissions, rtol=1e-11)
@@ -106,7 +104,7 @@ def archived_replay(problem):
 
 
 def solve(variant, output, mesh_path, geometry, native, diagnose):
-    inputs = load(PROTOTYPE / "input.yaml")
+    inputs = load(PROTOTYPE / "uniform_input.yaml")
     materials = {name: load(PROTOTYPE / path) for name, path in inputs["materials"].items()}
     inputs["boundary_conditions_path"] = str(PROTOTYPE / inputs["boundary_conditions_path"])
     baseline_lhr = inputs["lhr_W_m"]

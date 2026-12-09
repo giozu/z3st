@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+exec "${Z3ST_PYTHON:-python3}" -B run_reference.py "${1:-run}"

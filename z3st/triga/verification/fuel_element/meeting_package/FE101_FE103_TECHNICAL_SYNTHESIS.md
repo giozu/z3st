@@ -42,7 +42,7 @@ Quando le evidenze differiscono, lo Status segue l'ordine FE101 / FE103.
 
 ## Risultati e riproducibilità
 
-- [Reference FE101, verifica termica e meccanica](../../../regression/fe101/fe101_full_2D_reference/REFERENCE_REPORT.md)
+- [Reference FE101, verifica termica e meccanica](../../../regression/fe101/archive/reference/REFERENCE_REPORT.md)
 - [Baseline geometrico FE103](../../../regression/fe103/fe103_full_2D/FE103_AUDIT_AND_VERIFICATION.md)
 - [Confronto FE103 a potenza uguale, mesh nominale e raffinata](../../../regression/fe103/fe103_full_2D_static/STATIC_COUPLING_REPORT.md)
 - [Verifica e sensibilità dello swelling FE103](../fe103_full_2D_swelling/SWELLING_VERIFICATION_REPORT.md)

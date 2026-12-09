@@ -1,13 +1,13 @@
 # FE101 completo 2D assialsimmetrico
 
-Prototipo di fattibilità termoelastica con geometria nominale OpenMC, inclusi i perni equivalenti. La mesh è generata da [`mesh.py`](mesh.py) e [`geometry.yaml`](geometry.yaml). [Il report](FULL_FE101_PROTOTYPE_REPORT.md) documenta quote, assunzioni, confronto con l’attivo verificato e limiti. [`results.json`](results.json) contiene i risultati verificati in unità SI.
+Prototipo di fattibilità termoelastica con geometria nominale OpenMC, inclusi i perni equivalenti. La mesh è generata da [`mesh.py`](../../mesh.py) e [`geometry.yaml`](../../geometry.yaml). [Il report](FULL_FE101_PROTOTYPE_REPORT.md) documenta quote, assunzioni, confronto con l’attivo verificato e limiti. [`results.json`](results.json) contiene i risultati verificati in unità SI.
 
 ## Riproduzione
 
 Dalla radice del repository, con l’ambiente Z3ST attivo e il modulo Python `gmsh` disponibile:
 
 ```bash
-case_dir=z3st/triga/regression/fe101/fe101_full_2D
+case_dir=z3st/triga/regression/fe101/archive/uniform
 run_dir=$(mktemp -d)
 export XDG_CACHE_HOME="$run_dir/cache" MPLCONFIGDIR="$run_dir/matplotlib"
 export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1

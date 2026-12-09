@@ -23,11 +23,11 @@ import mesh_fe103
 ROOT = Path(__file__).resolve().parent
 TRIGA = ROOT.parents[1]
 CONTROLS = TRIGA / "verification/fuel_element"
-BASES = {fe: TRIGA / "regression" / fe / f"{fe}_full_2D" for fe in ("fe101", "fe103")}
-FE101 = BASES["fe101"].parent / "fe101_full_2D_reference"
-FE103 = BASES["fe103"].parent / "fe103_full_2D_static"
+BASES = {fe: TRIGA / "regression" / fe for fe in ("fe101", "fe103")}
+FE101 = BASES["fe101"]
+FE103 = BASES["fe103"] / "fe103_full_2D_static"
 ARCHIVES = {
-    "fe101": FE101.parent / "run",
+    "fe101": FE101 / "run",
     "fe103": FE103.parent / "run",
 }
 GRIDS = {"fe101": {"coarse": (12, 15), "intermediate": (18, 24), "nominal": (24, 30), "refined": (48, 60)},
@@ -229,15 +229,12 @@ def load_runners():
 def solve_fe103(problem_type, static, geometry, mesh, folder, source_bounds, watts, diagnose):
     """Match static case B setup, with common study diagnostics after solving."""
     inputs = static["load"]("input.yaml")
-    materials = static["load"]("materials.yaml")
-    inputs["boundary_conditions_path"] = str(BASES["fe103"] / "boundary_conditions.yaml")
+    materials = static["load"](inputs["materials_path"])
+    inputs["boundary_conditions_path"] = str(BASES["fe103"] / inputs["boundary_conditions_path"])
     for card in materials.values():
         card.update(T_ref=inputs["reference_temperature_K"], T_initial=inputs["wall_temperature_K"])
     gap = geometry["inner_radius_2"] - geometry["outer_radius_1"]
-    h_gap = 15.8e-4 * inputs["gas_temperature_K"]**0.79 / gap
-    inputs["models"]["gap_conductance"] = {
-        "type": "Fixed", "value": h_gap, "surface_a": "stack_gap", "surface_b": "clad_gap",
-    }
+    h_gap = inputs["models"]["gap_conductance"]["value"]
     assert "coupling" not in inputs
     assert all("eigenstrain" not in card and "swelling" not in card for card in materials.values())
     (folder / "effective_input.yaml").write_text(yaml.safe_dump(inputs, sort_keys=False))
