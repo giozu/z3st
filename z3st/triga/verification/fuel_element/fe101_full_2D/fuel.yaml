@@ -1,0 +1,13 @@
+name: UZrH
+fissile: true
+E: 93.0e9
+nu: 0.30
+# Conductivity frozen at k_UZrH(300 K) for the linear thermal solve.
+k: 18.228225
+cp: 316.034755  # cp_UZrH10(300 K), unused in the stationary solve.
+rho: 6300.0
+heavy_metal_fraction: 0.08
+hydrogen_zirconium_ratio: 1.0
+alpha: 7.0e-6
+T_ref: 293.15
+T_initial: 300.0

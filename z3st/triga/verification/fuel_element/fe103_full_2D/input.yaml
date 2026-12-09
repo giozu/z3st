@@ -1,0 +1,29 @@
+regime: axisymmetric
+lhr_W_m: 2624.671916010499
+# Simple 1 kW stationary verification load. No imported power profile.
+wall_temperature_K: 300.0
+reference_temperature_K: 293.15
+# Sensitivity assumption for an open He-filled gap, using the verified gas
+# coefficient at 300 K and the nominal gap inferred from cladding thickness.
+gas_temperature_K: 300.0
+solver_settings:
+  max_iters: 100
+  relax_T: 0.85
+  relax_u: 1.0
+  relax_adaptive: false
+models:
+  thermal: true
+  mechanical: true
+thermal:
+  solver: linear
+  linear_solver: direct_mumps
+  analysis: stationary
+  rtol: 1.0e-10
+  stag_tol: 1.0e-9
+  convergence: rel_norm
+mechanical:
+  solver: linear
+  linear_solver: direct_mumps
+  rtol: 1.0e-10
+  stag_tol: 1.0e-9
+  convergence: rel_norm

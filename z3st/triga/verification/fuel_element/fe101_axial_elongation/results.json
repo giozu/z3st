@@ -1,0 +1,53 @@
+{
+  "step": 20,
+  "time_h": 3500,
+  "active_length_m": 0.3556,
+  "Tmax_K": 483.8627871788795,
+  "materials": {
+    "fuel": {
+      "bottom": {
+        "uz_mean_m": 0.0,
+        "uz_min_m": 0.0,
+        "uz_max_m": 0.0
+      },
+      "top": {
+        "uz_mean_m": 0.0003773473185324878,
+        "uz_min_m": 0.00037636055771889793,
+        "uz_max_m": 0.0003789060293783315
+      },
+      "delta_length_m": 0.0003773473185324878,
+      "von_mises_cell_max_Pa": 26054379.877811227,
+      "radial_displacement_max_m": 2.3118605488888785e-05
+    },
+    "clad": {
+      "bottom": {
+        "uz_mean_m": 0.0,
+        "uz_min_m": 0.0,
+        "uz_max_m": 0.0
+      },
+      "top": {
+        "uz_mean_m": 5.931600995898208e-05,
+        "uz_min_m": 5.9315548658256825e-05,
+        "uz_max_m": 5.931648132599241e-05
+      },
+      "delta_length_m": 5.931600995898208e-05,
+      "von_mises_cell_max_Pa": 554436.8311444599,
+      "radial_displacement_max_m": 3.1584332138009385e-06
+    }
+  },
+  "source_sha256": {
+    "geometry.yaml": "54aca24ce65c46fb31af6f69b2440941320283cf6b85eab1bd7d2eb5a7982376",
+    "output/fields_0020.vtu": "b6857baa9bbaaea873fedf9de7d33b2eb2ee2b1029acaeebf612c2c20736d3be",
+    "output/diagnostic_history.jsonl": "3910990f6a80143b83a3b3d1a701a36940c65e47cdda3504beff61318b9b31e5"
+  },
+  "gap": {
+    "initial_m": 0.00013000000000000164,
+    "minimum_m": 0.00010991206345256379,
+    "mean_m": 0.00011400392692145993,
+    "maximum_m": 0.0001191710565941358,
+    "minimum_position_z_m": 0.1896533333333332,
+    "model_contact_pressure_Pa": 0.0,
+    "local_gap_closed": false
+  },
+  "verification_passed": true
+}

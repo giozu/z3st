@@ -1,0 +1,14 @@
+{
+  "checks_passed": true,
+  "domain_count": 100,
+  "time_count_planned": 21,
+  "records_planned": 2100,
+  "fuel_mass_g": 2257.581024841554,
+  "U_mass_kg": 0.18064261050942615,
+  "total_volume_cm3": 358.34619441929397,
+  "max_nuclide_relative_error": 1.5915998532555354e-16,
+  "max_axial_mapping_boundary_error_cm": 0.0,
+  "transport_executed": false,
+  "depletion_executed": false,
+  "mapping_boundaries_bitwise_equal": true
+}

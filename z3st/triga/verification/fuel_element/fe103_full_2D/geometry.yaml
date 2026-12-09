@@ -1,0 +1,42 @@
+name: fe103_pavia_nominal
+geometry_type: cyl-cyl
+inner_radius_1: 0.00285
+# Chiesa Fig. 2.6. Fuel OD 36.40 mm, clad OD 37.60 mm, wall 0.51 mm.
+# The bore and the 90 µm radial clearance are derived nominal values.
+outer_radius_1: 0.01820
+inner_radius_2: 0.01829
+outer_radius_2: 0.01880
+pin_radius_m: 0.00395
+Lz: 0.381
+# Chiesa Fig. 2.6 in metres relative to the active fuel bottom.
+# The OpenMC grid plane is retained only as the support datum.
+axial_planes_m:
+  pin_bottom: -0.1640
+  support: -0.1386
+  cap_bottom: -0.1020
+  stack_bottom: -0.0881
+  fuel_bottom: 0.0
+  fuel_top: 0.3810
+  stack_top: 0.4684
+  cap_inner_top: 0.4714
+  cap_top: 0.4850
+  pin_top: 0.5566
+labels:
+  fuel: 1
+  ss304: 2
+  graphite: 3
+  zirconium: 4
+  wet: 11
+  support: 12
+  axis: 13
+  stack_gap: 14
+  clad_gap: 15
+  fuel_bottom: 16
+  fuel_top: 17
+  tube_bottom: 18
+  tube_top: 19
+  pin_top: 20
+  pin_bottom: 21
+  tube_stack_top: 22
+  free_bottom: 23
+  free_top: 24

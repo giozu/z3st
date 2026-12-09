@@ -1,0 +1,1 @@
+time_s,time_h,radial_index,axial_index,material_id,r_in_cm,r_out_cm,r_in_over_R,r_out_over_R,z_low_cm,z_high_cm,volume_cm3,heating_local_eV_per_source,initial_U_Zr_atoms,initial_U_mass_kg,U235_atoms,U238_atoms,Pu239_atoms,Cs137_atoms,fission_rate_per_s,tally_fission_rate_per_s,cumulative_fissions,FIMA,FIMA_percent,deposited_power_W,cumulative_deposited_energy_J,BU_MWd_kgU

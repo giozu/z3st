@@ -28,19 +28,19 @@ solver_settings:
 models:
   thermal: true
   mechanical: true
+
   gap_conductance:
     type: Gas
-    value: 15.8                 # (He)
-    relax: 0.5                  # under-relax h_gap: damps the gap-h-T feedback
+    value: 15.8
+    relax: 0.5
     contact_coupling:
-      enabled: true
-      meyer_hardness: 9.65e8    # (Pa) Zry
-      gas_thickness: 4.0e-6     # (m)
+      enabled: false
+
   contact:
-    surface_a: lateral_1        # pellet outer
-    surface_b: inner_2          # clad inner
-    penalty_stiffness: 5.0e13   # (Pa/m)
-    initial_gap: 65.0e-6        # (m)
+    surface_a: lateral_1
+    surface_b: inner_2
+    penalty_stiffness: 5.0e13
+    initial_gap: 130.0e-6
 
 mechanical:
   solver: linear
@@ -59,9 +59,9 @@ thermal:
 
 lhr:
 - 0.0
-- 20000.0
-- 20000.0
-- 20000.0
+- 8780.0
+- 8780.0
+- 8780.0
 time:
 - 0.0
 - 1.728e+6     # 20 days

@@ -1,0 +1,27 @@
+{
+  "phase": "uniform_analytic",
+  "completed": false,
+  "solves": {
+    "uniform_analytic": {
+      "resources_before_solve": {
+        "RAM_available_bytes": 8898117632,
+        "RAM_available_GiB": 8.287017822265625,
+        "swap_total_bytes": 6442450944,
+        "swap_used_bytes": 746270720,
+        "disk_available_bytes": 991182139392,
+        "disk_available_GiB": 923.1103019714355,
+        "logical_CPUs": 8,
+        "gate_pass": true,
+        "thresholds": "RAM>=2GiB; disk>=2GiB; swap_used<=max(1GiB,50% total)",
+        "OMP_NUM_THREADS": 2,
+        "MPI_processes": 1,
+        "BLAS_NumExpr_threads": 1
+      },
+      "exit_code": 0,
+      "runtime_s": 7.925059301982401
+    }
+  },
+  "thermal_power_coupled": false,
+  "A_B": "PASS",
+  "error": "RuntimeError('uniform_analytic failed solve/diagnostics validity gate; inspect log')"
+}

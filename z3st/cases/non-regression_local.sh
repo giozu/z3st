@@ -29,10 +29,12 @@ SUMMARY_FILE="${ROOT_DIR}/non-regression_summary.txt"
 
 # --.. ..- .-.. .-.. --- discovery --.. ..- .-.. .-.. ---
 mapfile -t DISCOVERED < <(
-    find "$ROOT_DIR" -type d -name sandbox -prune -o -type f -name Allrun -printf '%h\n' \
+    find -H "$ROOT_DIR" "$ROOT_DIR/regression/101_rod_2D" "$ROOT_DIR/studies/triga_pin" \
+        "$ROOT_DIR/verification/fuel_element" "$ROOT_DIR/verification/coupling" "$ROOT_DIR/verification/neutronics" \
+        -type d -name sandbox -prune -o -type f -name Allrun -printf '%h\n' \
     | while read -r d; do
           [[ -f "$d/output/non-regression_gold.json" ]] && echo "${d#"$ROOT_DIR"/}"
-      done | sort
+      done | sort -u
 )
 
 # exclusions (strip blank lines and comments; first whitespace-separated field)

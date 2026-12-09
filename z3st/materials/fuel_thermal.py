@@ -38,3 +38,12 @@ def k(T):
 def k_UZrH(T):
     """ueueue."""
     return 18.0 + 0.0085 * (T - 273.15)
+
+def cp_UZrH10(T):
+    """
+    Specific heat of 8 wt% U-ZrH1.0 TRIGA fuel.
+    T in K.
+    cp returned in J/(kg K).
+    """
+    Tc = T - 273.15
+    return 300.4 + 0.5823 * Tc

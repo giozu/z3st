@@ -1,0 +1,10 @@
+name: graphite_proxy_AXF-5Q
+E: 11.0e9
+nu: 0.20
+k: 95.0
+alpha: 7.9e-6
+# Required by the material loader, unused in the stationary solve.
+cp: 710.0
+rho: 1675.0
+T_ref: 293.15
+T_initial: 300.0

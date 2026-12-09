@@ -1,0 +1,5 @@
+# Keep the initial-domain audit and empty transfer template reviewable.
+!/domains_10x10.csv
+!/zest_FIMA_2D_10x10.csv
+/preparation/
+/__pycache__/

@@ -70,6 +70,8 @@ Optional flags:
 
 # Simulation Cases
 
+For the Pavia TRIGA thesis cases, see the [FE101 and FE103 simulation and results index](TRIGA.md).
+
 This directory contains example simulation setups (*cases*) used for verification, validation,
 and demonstration of the Z3ST thermo-mechanical solver.
 

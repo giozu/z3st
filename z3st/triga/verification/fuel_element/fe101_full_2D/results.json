@@ -1,0 +1,347 @@
+{
+  "full": {
+    "face_connected_components": 1,
+    "bonded_interior_facets": 168,
+    "max_axis_abs_ur_m": 0.0,
+    "max_support_abs_uz_m": 0.0,
+    "power_by_material_W": {
+      "fuel": 3122.168000000007,
+      "aluminum": 0.0,
+      "graphite": 0.0,
+      "sm_disk": 0.0
+    },
+    "sink_reaction_W": 3122.167986575578,
+    "energy_imbalance_W": -1.342442874374683e-05,
+    "power_across_open_gap_W": 2895.2200425347005,
+    "Tmax_K": 409.5416670137523,
+    "Tmin_K": 299.99999996511605,
+    "fuel_axis_temperature_K_by_active_fraction": {
+      "0": 316.4874454727875,
+      "0.1": 402.5676543859531,
+      "0.25": 409.39816476185,
+      "0.5": 409.5416670137523,
+      "0.75": 409.39817773314667,
+      "0.9": 402.56828861414715,
+      "1": 316.49702765838583
+    },
+    "midplane_gap_temperature_jump_K": 70.88889678007968,
+    "midplane_fuel_surface_ur_m": 1.2336167735431805e-05,
+    "minimum_deformed_gap_m": 0.00011798092292649354,
+    "max_abs_ur_m": 1.2336167735431805e-05,
+    "max_abs_uz_m": 0.0002590983043346585,
+    "sections": {
+      "fuel": {
+        "delta_length_m": 0.00021579092425914867,
+        "bottom_mean_uz_m": 1.8988091067795634e-05,
+        "top_mean_uz_m": 0.0002347790153269443,
+        "top_uz_range_m": [
+          0.00023406519315807427,
+          0.00023568473366294084
+        ]
+      },
+      "cladding": {
+        "delta_length_m": 0.00023690389311672544,
+        "bottom_mean_uz_m": 8.36569460559281e-06,
+        "top_mean_uz_m": 0.00024526958772231824,
+        "top_uz_range_m": [
+          0.0002452262055376236,
+          0.0002453070091135487
+        ]
+      },
+      "assembly": {
+        "delta_length_m": 0.00025909830373235836,
+        "bottom_mean_uz_m": 0.0,
+        "top_mean_uz_m": 0.00025909830373235836,
+        "top_uz_range_m": [
+          0.0002590983022478635,
+          0.0002590983043346585
+        ]
+      }
+    },
+    "materials": {
+      "fuel": {
+        "von_mises_cell_max_Pa": 16113668.329184411,
+        "max_abs_uz_m": 0.00023568473366294084,
+        "max_abs_ur_m": 1.2336167735431805e-05
+      },
+      "aluminum": {
+        "von_mises_cell_max_Pa": 57232310.151725605,
+        "max_abs_uz_m": 0.0002590983043346585,
+        "max_abs_ur_m": 3.076521818797805e-06
+      },
+      "graphite": {
+        "von_mises_cell_max_Pa": 715385.6872920535,
+        "max_abs_uz_m": 0.00024538196606169074,
+        "max_abs_ur_m": 2.5466005119606626e-06
+      },
+      "sm_disk": {
+        "von_mises_cell_max_Pa": 36216300.69978635,
+        "max_abs_uz_m": 0.00023568473366294084,
+        "max_abs_ur_m": 2.4829507874066682e-06
+      }
+    },
+    "cell_count": 1942,
+    "min_jacobian_m2": 2.0583333333136665e-08,
+    "variant": "full",
+    "converged": true,
+    "solve_wall_s": 0.7650140559999272
+  },
+  "refined": {
+    "face_connected_components": 1,
+    "bonded_interior_facets": 336,
+    "max_axis_abs_ur_m": 0.0,
+    "max_support_abs_uz_m": 0.0,
+    "power_by_material_W": {
+      "fuel": 3122.1680000000074,
+      "aluminum": 0.0,
+      "graphite": 0.0,
+      "sm_disk": 0.0
+    },
+    "sink_reaction_W": 3122.1679841446817,
+    "energy_imbalance_W": -1.5855325727898162e-05,
+    "power_across_open_gap_W": 2904.1338128678076,
+    "Tmax_K": 409.49818942670083,
+    "Tmin_K": 299.99999994684634,
+    "fuel_axis_temperature_K_by_active_fraction": {
+      "0": 316.76202114304334,
+      "0.1": 402.1032057730874,
+      "0.25": 409.34572531044347,
+      "0.5": 409.49818942670083,
+      "0.75": 409.34572990253105,
+      "0.9": 402.1034278341141,
+      "1": 316.7643701541492
+    },
+    "midplane_gap_temperature_jump_K": 70.88881571758799,
+    "midplane_fuel_surface_ur_m": 1.2336582629851591e-05,
+    "minimum_deformed_gap_m": 0.00011798183043798977,
+    "max_abs_ur_m": 1.2336582629851591e-05,
+    "max_abs_uz_m": 0.0002594031436649695,
+    "sections": {
+      "fuel": {
+        "delta_length_m": 0.00021639574694347913,
+        "bottom_mean_uz_m": 1.8838099095238337e-05,
+        "top_mean_uz_m": 0.00023523384603871747,
+        "top_uz_range_m": [
+          0.00023460957885899846,
+          0.00023592556613764032
+        ]
+      },
+      "cladding": {
+        "delta_length_m": 0.00023724489877733048,
+        "bottom_mean_uz_m": 8.347346167959354e-06,
+        "top_mean_uz_m": 0.00024559224494528984,
+        "top_uz_range_m": [
+          0.0002455391649071711,
+          0.0002456362657869888
+        ]
+      },
+      "assembly": {
+        "delta_length_m": 0.00025940314366486745,
+        "bottom_mean_uz_m": 0.0,
+        "top_mean_uz_m": 0.00025940314366486745,
+        "top_uz_range_m": [
+          0.00025940314366466806,
+          0.0002594031436649695
+        ]
+      }
+    },
+    "materials": {
+      "fuel": {
+        "von_mises_cell_max_Pa": 16220135.615481585,
+        "max_abs_uz_m": 0.00023592556613764032,
+        "max_abs_ur_m": 1.2336582629851591e-05
+      },
+      "aluminum": {
+        "von_mises_cell_max_Pa": 68604287.01043561,
+        "max_abs_uz_m": 0.0002594031436649695,
+        "max_abs_ur_m": 3.073166804451356e-06
+      },
+      "graphite": {
+        "von_mises_cell_max_Pa": 1297108.8293057624,
+        "max_abs_uz_m": 0.00024569301115738037,
+        "max_abs_ur_m": 2.7833150995460605e-06
+      },
+      "sm_disk": {
+        "von_mises_cell_max_Pa": 49874925.830965936,
+        "max_abs_uz_m": 0.00023592556613764032,
+        "max_abs_ur_m": 2.820235429406762e-06
+      }
+    },
+    "cell_count": 7768,
+    "min_jacobian_m2": 5.14583333318157e-09,
+    "variant": "refined",
+    "converged": true,
+    "solve_wall_s": 2.510612768999863
+  },
+  "segment": {
+    "face_connected_components": 2,
+    "bonded_interior_facets": 0,
+    "max_axis_abs_ur_m": 0.0,
+    "max_support_abs_uz_m": 0.0,
+    "power_by_material_W": {
+      "fuel": 3122.168000000007,
+      "aluminum": 0.0
+    },
+    "sink_reaction_W": 3122.167986330104,
+    "energy_imbalance_W": -1.3669902727997396e-05,
+    "power_across_open_gap_W": 3122.1679992870404,
+    "Tmax_K": 409.5420132646404,
+    "Tmin_K": 300.0,
+    "fuel_axis_temperature_K_by_active_fraction": {
+      "0": 409.54201326460344,
+      "0.1": 409.5420132646089,
+      "0.25": 409.5420132646118,
+      "0.5": 409.54201326461725,
+      "0.75": 409.54201326462606,
+      "0.9": 409.5420132646256,
+      "1": 409.54201326463476
+    },
+    "midplane_gap_temperature_jump_K": 70.88911193038933,
+    "midplane_fuel_surface_ur_m": 1.2181058816282161e-05,
+    "minimum_deformed_gap_m": 0.00012032036691886156,
+    "max_abs_ur_m": 1.2654852940022005e-05,
+    "max_abs_uz_m": 0.00024354115705272828,
+    "sections": {
+      "fuel": {
+        "delta_length_m": 0.0002418528484036508,
+        "bottom_mean_uz_m": 0.0,
+        "top_mean_uz_m": 0.0002418528484036508,
+        "top_uz_range_m": [
+          0.00024076996036212465,
+          0.00024354115705272828
+        ]
+      },
+      "cladding": {
+        "delta_length_m": 5.857119467460911e-05,
+        "bottom_mean_uz_m": 0.0,
+        "top_mean_uz_m": 5.857119467460911e-05,
+        "top_uz_range_m": [
+          5.857079995677779e-05,
+          5.857159776178825e-05
+        ]
+      }
+    },
+    "materials": {
+      "fuel": {
+        "von_mises_cell_max_Pa": 17020226.51560895,
+        "max_abs_uz_m": 0.00024354115705272828,
+        "max_abs_ur_m": 1.2654852940022005e-05
+      },
+      "aluminum": {
+        "von_mises_cell_max_Pa": 269247.3795779561,
+        "max_abs_uz_m": 5.857159776178825e-05,
+        "max_abs_ur_m": 3.100332638131006e-06
+      }
+    },
+    "analytic_segment_Tmax_K": 409.4813464524317,
+    "cell_count": 900,
+    "min_jacobian_m2": 3.7535555555161355e-07,
+    "variant": "segment",
+    "converged": true,
+    "solve_wall_s": 0.3721590059999471
+  },
+  "cold": {
+    "face_connected_components": 1,
+    "bonded_interior_facets": 168,
+    "max_axis_abs_ur_m": 0.0,
+    "max_support_abs_uz_m": 0.0,
+    "power_by_material_W": {
+      "fuel": 0.0,
+      "aluminum": 0.0,
+      "graphite": 0.0,
+      "sm_disk": 0.0
+    },
+    "sink_reaction_W": 2.0485965049441483e-08,
+    "energy_imbalance_W": 2.0485965049441483e-08,
+    "power_across_open_gap_W": 1.7107617420353426e-11,
+    "Tmax_K": 293.1500000000137,
+    "Tmin_K": 293.14999999999117,
+    "fuel_axis_temperature_K_by_active_fraction": {
+      "0": 293.1500000000002,
+      "0.1": 293.1499999999961,
+      "0.25": 293.14999999999526,
+      "0.5": 293.14999999999367,
+      "0.75": 293.15000000001214,
+      "0.9": 293.1500000000075,
+      "1": 293.15000000000674
+    },
+    "midplane_gap_temperature_jump_K": -7.958078640237975e-12,
+    "midplane_fuel_surface_ur_m": -8.788851992632546e-19,
+    "minimum_deformed_gap_m": 0.00013000000000000031,
+    "max_abs_ur_m": 1.4580731118054073e-18,
+    "max_abs_uz_m": 8.191004687622096e-18,
+    "sections": {
+      "fuel": {
+        "delta_length_m": 3.940051650595992e-18,
+        "bottom_mean_uz_m": 2.0274772847072877e-18,
+        "top_mean_uz_m": 5.96752893530328e-18,
+        "top_uz_range_m": [
+          5.937993759078239e-18,
+          6.028787768755149e-18
+        ]
+      },
+      "cladding": {
+        "delta_length_m": 8.020171685505696e-18,
+        "bottom_mean_uz_m": -7.375245909516682e-20,
+        "top_mean_uz_m": 7.946419226410529e-18,
+        "top_uz_range_m": [
+          7.938624683021679e-18,
+          7.95659688074549e-18
+        ]
+      },
+      "assembly": {
+        "delta_length_m": 7.9312482004526e-18,
+        "bottom_mean_uz_m": 0.0,
+        "top_mean_uz_m": 7.9312482004526e-18,
+        "top_uz_range_m": [
+          7.929449361030878e-18,
+          7.931988702875184e-18
+        ]
+      }
+    },
+    "materials": {
+      "fuel": {
+        "von_mises_cell_max_Pa": 3.1061425380979527e-06,
+        "max_abs_uz_m": 6.028787768755149e-18,
+        "max_abs_ur_m": 1.4580731118054073e-18
+      },
+      "aluminum": {
+        "von_mises_cell_max_Pa": 4.863453839484804e-06,
+        "max_abs_uz_m": 8.191004687622096e-18,
+        "max_abs_ur_m": 6.042273663227294e-19
+      },
+      "graphite": {
+        "von_mises_cell_max_Pa": 4.3007038153931005e-07,
+        "max_abs_uz_m": 8.191004687622096e-18,
+        "max_abs_ur_m": 5.6138246793111e-19
+      },
+      "sm_disk": {
+        "von_mises_cell_max_Pa": 1.0429448374245296e-05,
+        "max_abs_uz_m": 6.102791885343371e-18,
+        "max_abs_ur_m": 4.266265958977067e-19
+      }
+    },
+    "cell_count": 1942,
+    "min_jacobian_m2": 2.0583333333136665e-08,
+    "variant": "cold",
+    "converged": true,
+    "solve_wall_s": 0.12686831900009565
+  },
+  "comparison": {
+    "archived_case": "coupling/fe101_native_fima/runs/baseline_no_swelling",
+    "archived_time_h": 3500.0,
+    "archived_Tmax_K": 398.8307551063476,
+    "archived_min_gap_m": 0.00012158627028234964,
+    "archived_delta_length_m": {
+      "fuel": 0.0002170543403278454,
+      "clad": 5.857119472398707e-05
+    },
+    "full_minus_matched_segment_midplane_temperature_K": -0.00034625086493633717,
+    "full_minus_matched_segment_midplane_fuel_surface_ur_m": 1.551089191496439e-07,
+    "refined_minus_full_delta_length_m": {
+      "fuel": 6.048226843304591e-07,
+      "cladding": 3.4100566060504367e-07,
+      "assembly": 3.048399325090859e-07
+    }
+  }
+}

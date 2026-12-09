@@ -1,0 +1,9 @@
+name: Sm_disk_proxy_AD-94_alumina
+E: 303.0e9
+nu: 0.21
+k: 22.4
+alpha: 8.2e-6
+cp: 880.0
+rho: 2420.3
+T_ref: 293.15
+T_initial: 300.0

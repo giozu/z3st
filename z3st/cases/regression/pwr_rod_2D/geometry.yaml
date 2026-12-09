@@ -1,11 +1,13 @@
 name: fuel_rod_segment
 geometry_type: cyl-cyl
 
-inner_radius_1: 0.0       # (m)
-outer_radius_1: 0.0045    # (m)
-inner_radius_2: 0.004565  # (m)
-outer_radius_2: 0.005315  # (m)
-Lz: 0.010                 # (m)
+inner_radius_1: 0.0       # m
+outer_radius_1: 0.01791   # m, fuel 101 outer radius
+
+inner_radius_2: 0.01804   # m, Al clad inner radius
+outer_radius_2: 0.01880   # m, clad outer radius
+
+Lz: 0.010                 # m, KEEP FOR NOW
 
 labels:
   bottom_1: 1

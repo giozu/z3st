@@ -1,0 +1,23 @@
+name: aluminum-1100
+
+E: 69.0e9        # Pa
+nu: 0.33         # -
+
+k: 220.0         # W/(m·K)
+alpha: 23.6e-6   # 1/K
+cp: 904.0        # J/(kg·K)
+
+T_ref: 293.15
+T_initial: 293.15
+
+rho: 2710.0      # kg/m³
+melting_temperature: 916.0   # K, ~643°C solidus
+
+# creep: disabled for thermoelastic baseline
+
+#creep: norton
+#creep_A0: 2.82e-24   # (Pa^-n s^-1)
+#creep_n: 3.0         # (-)
+#creep_Q: 1.2e5       # (J/mol)
+#creep_irr_B: 2.0e-36 # (Pa^-1 per n/m^2) irradiation-creep coefficient
+#fast_flux: 7.0e17    # (n/(m^2.s), E > 1 MeV)

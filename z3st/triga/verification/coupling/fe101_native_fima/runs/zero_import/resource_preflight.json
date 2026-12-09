@@ -1,0 +1,14 @@
+{
+  "RAM_available_bytes": 8848273408,
+  "RAM_available_GiB": 8.240596771240234,
+  "swap_total_bytes": 6442450944,
+  "swap_used_bytes": 745869312,
+  "disk_available_bytes": 991170453504,
+  "disk_available_GiB": 923.0994186401367,
+  "logical_CPUs": 8,
+  "gate_pass": true,
+  "thresholds": "RAM>=2GiB; disk>=2GiB; swap_used<=max(1GiB,50% total)",
+  "OMP_NUM_THREADS": 2,
+  "MPI_processes": 1,
+  "BLAS_NumExpr_threads": 1
+}

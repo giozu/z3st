@@ -1,0 +1,12 @@
+# Robin pair spans the fuel and both graphite reflectors.
+thermal:
+  fuel:
+    - {type: Robin, region: stack_gap, pair: clad_gap}
+  ss304:
+    - {type: Robin, region: clad_gap, pair: stack_gap}
+    - {type: Dirichlet, region: wet, temperature: 300.0}
+    - {type: Dirichlet, region: pin_top, temperature: 300.0}
+mechanical:
+  ss304:
+    - {type: Clamp_x, region: axis}
+    - {type: Clamp_y, region: support}

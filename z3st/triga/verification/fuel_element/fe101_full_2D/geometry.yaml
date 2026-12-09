@@ -1,0 +1,37 @@
+name: fe101_full_2D
+geometry_type: cyl-cyl
+inner_radius_1: 0.0
+outer_radius_1: 0.01791
+inner_radius_2: 0.01804
+outer_radius_2: 0.01880
+Lz: 0.3556
+# OpenMC CSG converted to metres relative to the bottom of the active fuel.
+axial_planes_m:
+  pin_bottom: -0.1525
+  cap_bottom: -0.1147
+  stack_bottom: -0.102
+  sm_bottom: -0.0013
+  fuel_bottom: 0.0
+  fuel_top: 0.3556
+  sm_top: 0.3569
+  stack_top: 0.4563
+  cap_top: 0.469
+  pin_top: 0.5406
+pin_radius_m: 0.00395
+labels:
+  fuel: 1
+  aluminum: 2
+  graphite: 3
+  sm_disk: 4
+  wet: 11
+  support: 12
+  axis: 13
+  fuel_gap: 14
+  clad_gap: 15
+  fuel_bottom: 16
+  fuel_top: 17
+  tube_bottom: 18
+  tube_top: 19
+  pin_top: 20
+  clad_support: 21
+  bonded: 22
