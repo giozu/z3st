@@ -10,7 +10,7 @@ Il runner collega al solo materiale U–ZrH₁.₆ un campo DG0 di FIMA esplicit
 
 Il controllo valuta l’espressione effettivamente legata al materiale e verifica il tensore cella per cella con tolleranza relativa **10⁻¹⁴**, come nel binding FE101. L’assegnazione non modifica q‴. Il controllo cambia temporaneamente il burnup interno durante la valutazione del tensore, ne verifica l’indipendenza e ripristina lo stato prima del solve. [Implementazione locale](swelling_input.py) · [Legge condivisa FE101](../../../../materials/fuel_swelling.py#L68)
 
-**C0** riproduce B. Sugli array nodali, le massime differenze assolute sono **1,14 × 10⁻¹³ K** sulla temperatura e **9,76 × 10⁻¹⁹ m** sullo spostamento. Passano anche le verifiche di gap, ΔL e von Mises con tolleranze assolute rispettivamente di **1 nm**, **1 nm** e **0,01 Pa**. [B archiviato](../../../regression/fe103/fe103_full_2D_static/results.json) · [Risultati dei confronti](results.json)
+**C0** riproduce B. Sugli array nodali, le massime differenze assolute sono **1,14 × 10⁻¹³ K** sulla temperatura e **9,76 × 10⁻¹⁹ m** sullo spostamento. Passano anche le verifiche di gap, ΔL e von Mises con tolleranze assolute rispettivamente di **1 nm**, **1 nm** e **0,01 Pa**. [B archiviato](../../../regression/fe103/archive/static/results.json) · [Risultati dei confronti](results.json)
 
 **CU** usa FIMA prescritta di **1,5 × 10⁻⁴**. Una prova indipendente con il solo anello di fuel, termica disattivata, facce libere da trazioni e riferimento assiale al fondo verifica l’espansione libera analitica. Attesi **ΔL = 57,150 µm**, **u_r esterno = 2,730 µm** e **ΔV/V = 4,5 × 10⁻⁴**. La massima differenza di spostamento sulla mesh è **1,04 × 10⁻¹⁶ m**, entro il gate di **1 nm**. Il massimo valore assoluto delle componenti di stress costitutivo è **5,10 × 10⁻⁵ Pa**. Per questa prova puramente meccanica si valuta direttamente lo stress costitutivo, sommando stress di spostamento ed eigenstress. Il campo di output generico del core in modalità solo meccanica omette l’eigenstress. Nel full-FE con termica attiva si usa il diagnostico standard.
 
@@ -18,7 +18,7 @@ La futura tabella entra tramite `--history` e `--time-s`. Il lettore valida sche
 
 ## B. CURRENT PHYSICAL DATA
 
-Il dato OpenMC effettivamente disponibile è **q‴ statica 3×10**, heating-local archiviato per FE103 B1, seriale **10901**, con **4471,924 W** nel fuel. Tutti i solve usano gli stessi coefficienti DG0 di B, la geometria Chiesa, il gap nominale **90 µm** e la conduttanza radiale fissa **1589,792 W/(m² K)**. Lo screening è una configurazione statica di riferimento. [Caso B e sorgente](../../../regression/fe103/fe103_full_2D_static/STATIC_COUPLING_REPORT.md)
+Il dato OpenMC effettivamente disponibile è **q‴ statica 3×10**, heating-local archiviato per FE103 B1, seriale **10901**, con **4471,924 W** nel fuel. Tutti i solve usano gli stessi coefficienti DG0 di B, la geometria Chiesa, il gap nominale **90 µm** e la conduttanza radiale fissa **1589,792 W/(m² K)**. Lo screening è una configurazione statica di riferimento. [Caso B e sorgente](../../../regression/fe103/archive/static/STATIC_COUPLING_REPORT.md)
 
 ## C. CURRENT MISSING DATA
 

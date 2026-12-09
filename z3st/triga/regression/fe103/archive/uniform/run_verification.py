@@ -16,7 +16,7 @@ import yaml
 from z3st.core.spine import Spine
 from z3st.utils.writer import OutputWriter
 
-CASE = Path(__file__).resolve().parents[1]
+CASE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(CASE))
 from diagnostics import diagnose
 from mesh import generate
@@ -59,18 +59,21 @@ def plot(profiles, out):
 
 
 def run(variant, out):
-    geometry, inputs, materials = (load(name) for name in ("geometry.yaml", "input.yaml", "materials.yaml"))
+    inputs = load("input.yaml")
+    geometry = load(inputs["geometry_path"])
+    materials = {label: load(card) for label, card in inputs["materials"].items()}
+    inputs.pop("coupling", None)
     cold = variant == "cold"
     length = geometry["Lz"]
-    lhr = 0.0 if cold else inputs["lhr_W_m"]
-    ref = inputs["reference_temperature_K"]
-    wall = ref if cold else inputs["wall_temperature_K"]
-    for card in materials.values():
-        card.update(T_ref=ref, T_initial=wall)
+    lhr = 0.0 if cold else 1000.0 / length
+    if cold:
+        for card in materials.values():
+            card["T_initial"] = card["T_ref"]
     boundaries = load("boundary_conditions.yaml")
-    for condition in boundaries["thermal"]["ss304"]:
-        if condition["type"] == "Dirichlet":
-            condition["temperature"] = wall
+    if cold:
+        for condition in boundaries["thermal"]["ss304"]:
+            if condition["type"] == "Dirichlet":
+                condition["temperature"] = materials["ss304"]["T_ref"]
     bcs = out / "boundary_conditions.yaml"
     bcs.write_text(yaml.safe_dump(boundaries))
     inputs["boundary_conditions_path"] = str(bcs)
@@ -96,7 +99,7 @@ def run(variant, out):
     problem.get_results()
     result = diagnose(problem, geometry, length * lhr)
     if cold:
-        np.testing.assert_allclose(result["Tmax_K"], ref, rtol=0, atol=1e-8)
+        np.testing.assert_allclose(result["Tmax_K"], materials["fuel"]["T_ref"], rtol=0, atol=1e-8)
         np.testing.assert_allclose([result["max_abs_ur_m"], result["max_abs_uz_m"]], 0, atol=1e-11)
     result.update(mesh_stats, variant=variant, converged=True, initial_gap_m=gap,
                   gap_conductance_W_m2K=h, power_W=lhr * length)

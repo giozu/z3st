@@ -65,6 +65,7 @@ thermal:
   convergence: rel_norm
 
 mechanical:
+  order: 2
   solver: linear
   linear_solver: direct_mumps
   rtol: 1.0e-6

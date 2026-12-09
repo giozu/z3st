@@ -43,8 +43,8 @@ Quando le evidenze differiscono, lo Status segue l'ordine FE101 / FE103.
 ## Risultati e riproducibilità
 
 - [Reference FE101, verifica termica e meccanica](../../../regression/fe101/archive/reference/REFERENCE_REPORT.md)
-- [Baseline geometrico FE103](../../../regression/fe103/fe103_full_2D/FE103_AUDIT_AND_VERIFICATION.md)
-- [Confronto FE103 a potenza uguale, mesh nominale e raffinata](../../../regression/fe103/fe103_full_2D_static/STATIC_COUPLING_REPORT.md)
+- [Baseline geometrico FE103](../../../regression/fe103/archive/uniform/FE103_AUDIT_AND_VERIFICATION.md)
+- [Confronto FE103 a potenza uguale, mesh nominale e raffinata](../../../regression/fe103/archive/static/STATIC_COUPLING_REPORT.md)
 - [Verifica e sensibilità dello swelling FE103](../fe103_full_2D_swelling/SWELLING_VERIFICATION_REPORT.md)
 
 Le figure in `figures/` sono disponibili in PNG e PDF. `make_figures.py` le rigenera da risultati salvati con Python, NumPy, h5py e Matplotlib. `data/fe103_B_maps.npz` è una copia del file mappe nominale B salvato dal post-processing precedente. L'interpolazione nelle mappe di temperatura riguarda la visualizzazione del campo nodale.

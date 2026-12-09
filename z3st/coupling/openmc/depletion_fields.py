@@ -4,6 +4,7 @@ No OpenMC runtime import; existing FIMA-only tables remain supported.
 """
 import csv
 import hashlib
+import json
 from pathlib import Path
 
 import numpy as np
@@ -125,3 +126,28 @@ class HeatingHistory(DepletionHistory):
 
     def qdot_at(self, time_s):
         return self.power_at(time_s)/(self.volumes_cm3*1e-6)
+
+
+class HeatingSnapshot:
+    """Stationary, heat-only source from an archived screening result."""
+
+    def __init__(self, path):
+        source = json.loads(Path(path).read_text())["source"]
+        bounds = np.asarray(source["bounds_m"], dtype=float)
+        self.power_W = np.asarray(source["deposited_power_W"], dtype=float)
+        if (bounds.ndim != 2 or bounds.shape[1] != 4 or len(bounds) == 0
+                or self.power_W.shape != (len(bounds),)):
+            raise ValueError("A heating snapshot needs one deposited power per r-z bin")
+        ri, ro, zl, zh = bounds.T
+        if (not np.isfinite(bounds).all() or not np.isfinite(self.power_W).all()
+                or np.any(ri < 0) or np.any(ro <= ri) or np.any(zh <= zl)
+                or np.any(self.power_W < 0)):
+            raise ValueError("Invalid bin bounds or deposited power in heating snapshot")
+        self.bounds_cm = bounds * 100
+        self.volumes_cm3 = np.pi * (ro**2 - ri**2) * (zh - zl) * 1e6
+        self.times = np.array([0.0])
+
+    def power_at(self, time_s):
+        if time_s != 0:
+            raise ValueError("A stationary heating snapshot requires time: [0]")
+        return self.power_W

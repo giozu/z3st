@@ -64,10 +64,10 @@ def solve(fe, case_data, label, provenance):
             history = TRIGA.joinpath(*history.parts[start + 2:])
         inputs["coupling"]["native_fima"]["history_path"] = str(history.resolve(strict=True))
     else:
-        materials = read_yaml(baseline / "materials.yaml")
-        for card in materials.values():
-            card.update(T_ref=inputs["reference_temperature_K"], T_initial=inputs["wall_temperature_K"])
-        assert "coupling" not in inputs and not any("eigenstrain" in card for card in materials.values())
+        cards = read_yaml(baseline / "input.yaml")["materials"]
+        materials = {label: read_yaml(baseline / card) for label, card in cards.items()}
+        inputs.pop("coupling", None)
+        assert not any("eigenstrain" in card for card in materials.values())
 
     folder = ROOT / "results" / f"z3st_{fe}_{label}"
     folder.mkdir(exist_ok=False)

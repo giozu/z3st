@@ -2,11 +2,21 @@ regime: axisymmetric
 geometry_path: geometry.yaml
 boundary_conditions_path: boundary_conditions.yaml
 mesh_path: mesh.msh
-materials_path: materials.yaml
-lhr_W_m: 2624.671916010499
-# Simple 1 kW stationary verification load. No imported power profile.
-wall_temperature_K: 300.0
-reference_temperature_K: 293.15
+materials:
+  fuel: fuel.yaml
+  ss304: ss304.yaml
+  zirconium: zirconium.yaml
+  graphite: graphite.yaml
+time: [0]
+n_steps: 1
+lhr: [11737.334241015154]  # 4471.924345826774 W / 0.381 m.
+coupling:
+  native_power:
+    enabled: true
+    format: snapshot
+    material: fuel
+    axial_origin_cm: 0.0  # Snapshot bounds are already relative to the fuel bottom.
+    history_path: archive/static/results.json
 solver_settings:
   max_iters: 100
   relax_T: 0.85

@@ -18,7 +18,7 @@ from swelling_input import SwellingInput, eigenstrain, fuel_cells
 
 CASE = Path(__file__).resolve().parent
 BASELINE = CASE.parents[2] / "regression/fe103"
-STATIC = BASELINE / "fe103_full_2D_static"
+STATIC = BASELINE / "archive/static"
 LEVELS = (0, 5e-5, 1e-4, 1.5e-4, 2e-4, 3e-4)
 CU = 1.5e-4
 
@@ -80,13 +80,14 @@ def free_expansion(out):
     finally:
         gmsh.finalize()
     inputs = load("input.yaml")
+    inputs.pop("coupling", None)
     inputs["models"] = {"mechanical": True}
     inputs["solver_settings"]["relax_u"] = 1.0
     boundary = out / "free_boundary.yaml"
     boundary.write_text("mechanical:\n  fuel:\n    - {type: Clamp_y, region: support}\n")
     inputs["boundary_conditions_path"] = str(boundary)
     p = Spine(inputs, str(mesh), geom)
-    fuel = load("materials.yaml")["fuel"]
+    fuel = load(inputs["materials"]["fuel"])
     fuel.update(eigenstrain="swelling_input.eigenstrain", T_ref=293.15, T_initial=293.15)
     p.load_materials(fuel=fuel)
     p.n_steps = 1
@@ -141,10 +142,10 @@ def manufactured_check(owner, bounds):
 
 
 def solve(out, mesh, geom, power_bounds, watts, project, diagnose, mode, native=None):
-    inputs, materials = load("input.yaml"), load("materials.yaml")
-    inputs["boundary_conditions_path"] = str(BASELINE / "boundary_conditions.yaml")
-    for card in materials.values():
-        card.update(T_ref=inputs["reference_temperature_K"], T_initial=inputs["wall_temperature_K"])
+    inputs = load("input.yaml")
+    materials = {label: load(card) for label, card in inputs["materials"].items()}
+    inputs.pop("coupling", None)
+    inputs["boundary_conditions_path"] = str(BASELINE / inputs["boundary_conditions_path"])
     materials["fuel"]["eigenstrain"] = "swelling_input.eigenstrain"
     power = float(watts.sum())
     p = Spine(inputs, str(mesh), geom)

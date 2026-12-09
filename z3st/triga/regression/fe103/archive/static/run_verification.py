@@ -19,7 +19,7 @@ from static_source import project_power, read_source
 
 
 CASE = Path(__file__).resolve().parent
-BASELINE = CASE.parent
+BASELINE = CASE.parents[1]
 
 
 def load(name):
@@ -58,13 +58,12 @@ def map_fields(p):
 
 def solve(variant, mesh, out, geometry, source_bounds, watts, diagnose):
     inputs = load("input.yaml")
-    materials = load(inputs["materials_path"])
+    materials = {label: load(card) for label, card in inputs["materials"].items()}
     inputs["boundary_conditions_path"] = str(BASELINE / inputs["boundary_conditions_path"])
-    for card in materials.values():
-        card.update(T_ref=inputs["reference_temperature_K"], T_initial=inputs["wall_temperature_K"])
+    inputs.pop("coupling", None)
     gap = geometry["inner_radius_2"] - geometry["outer_radius_1"]
     h = inputs["models"]["gap_conductance"]["value"]
-    if "coupling" in inputs or any("eigenstrain" in card or "swelling" in card for card in materials.values()):
+    if any("eigenstrain" in card or "swelling" in card for card in materials.values()):
         raise ValueError("This verification requires thermal-only data transfer and swelling OFF")
     power = float(watts.sum())
     p = Spine(inputs, str(mesh), geometry)

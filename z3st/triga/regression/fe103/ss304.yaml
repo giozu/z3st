@@ -1,0 +1,9 @@
+name: SS304
+rho: 8030.0
+k: 16.0
+cp: 500.0
+E: 193.0e9
+nu: 0.3
+alpha: 1.6e-05
+T_ref: 293.15
+T_initial: 300.0

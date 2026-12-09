@@ -1,0 +1,9 @@
+name: graphite-AXF-5Q-surrogate
+rho: 1675.0
+k: 95.0
+cp: 710.0
+E: 11.0e9
+nu: 0.2
+alpha: 7.9e-06
+T_ref: 293.15
+T_initial: 300.0

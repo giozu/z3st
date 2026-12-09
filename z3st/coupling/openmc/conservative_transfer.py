@@ -5,7 +5,7 @@ behavior remains unchanged when native_power is disabled.
 """
 import numpy as np
 
-from .depletion_fields import DepletionHistory, HeatingHistory
+from .depletion_fields import DepletionHistory, HeatingHistory, HeatingSnapshot
 
 
 def cylindrical_volumes(bounds):
@@ -40,7 +40,8 @@ class ConservativeTransfer:
         if not np.allclose(self.overlap_m3.sum(axis=1), self.volumes_m3, rtol=1e-10, atol=1e-18):
             raise ValueError('Fuel cells extend outside the saved active domain; no extrapolation allowed')
         self.fractions = self.overlap_m3/(history.volumes_cm3[None, :]*1e-6)
-        self.initial_atoms = self.fractions@history.initial_atoms
+        if hasattr(history, "initial_atoms"):
+            self.initial_atoms = self.fractions @ history.initial_atoms
 
     def fima_at(self, time_s):
         return (self.fractions@self.history.fissions_at(time_s))/self.initial_atoms
@@ -133,7 +134,13 @@ class NativePowerCoupling:
             raise ValueError('Native heating requires axisymmetric thermal model')
         if model.on.get('fission_gas') or model.on.get('porosity'):
             raise ValueError('Native heating is not yet supported with fission-gas/porosity models')
-        self.history=HeatingHistory(config['history_path'])
+        source = config.get("format", "history")
+        if source == "snapshot":
+            self.history = HeatingSnapshot(config["history_path"])
+        elif source == "history":
+            self.history = HeatingHistory(config["history_path"])
+        else:
+            raise ValueError(f"Unknown native heating format: {source}")
         horizon=np.asarray(model.input_file.get('time',[]),dtype=float)
         if len(horizon) and (horizon.min()<0 or horizon.max()>self.history.times[-1]):
             raise ValueError('Thermal history exceeds saved transport times')

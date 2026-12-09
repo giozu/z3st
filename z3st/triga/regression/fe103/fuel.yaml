@@ -1,0 +1,12 @@
+name: U-ZrH1.6
+fissile: true
+rho: 5950.0
+k: 18.0
+cp: 322.0
+E: 130.0e9
+nu: 0.32
+alpha: 1.628e-05
+heavy_metal_fraction: 0.08
+hydrogen_zirconium_ratio: 1.6
+T_ref: 293.15
+T_initial: 300.0

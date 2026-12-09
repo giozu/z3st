@@ -88,7 +88,7 @@ def fe101():
 
 
 def fe103():
-    results = REGRESSION / "fe103/fe103_full_2D_static/results.json"
+    results = REGRESSION / "fe103/archive/static/results.json"
     b = json.loads(results.read_text())["runs"]["nominal"]["B"]
     with np.load(HERE / "data/fe103_B_maps.npz") as data:
         np.testing.assert_allclose([data["T_K"].max(), data["q_W_m3"].max()],

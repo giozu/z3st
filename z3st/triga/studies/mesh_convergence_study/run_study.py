@@ -5,7 +5,6 @@ from pathlib import Path
 import runpy
 import sys
 
-import dolfinx
 import gmsh
 import numpy as np
 from mpi4py import MPI
@@ -21,10 +20,7 @@ ROOT = Path(__file__).resolve().parent
 TRIGA = ROOT.parents[1]
 CONTROLS = TRIGA / "verification/fuel_element"
 BASES = {fe: TRIGA / "regression" / fe for fe in ("fe101", "fe103")}
-FE103 = BASES["fe103"] / "fe103_full_2D_static"
-ARCHIVES = {
-    "fe103": FE103.parent / "run",
-}
+FE103_STATIC = BASES["fe103"] / "archive/static"
 GRIDS = {"fe101": {"coarse": (12, 15), "intermediate": (18, 24), "nominal": (24, 30), "refined": (48, 60)},
          "fe103": {"coarse": (12, 18), "intermediate": (18, 28), "nominal": (24, 36), "refined": (48, 72)}}
 
@@ -39,14 +35,6 @@ def write_json(path, data):
 
 def read_yaml(path):
     return yaml.safe_load(path.read_text())
-
-
-def archive_folder(fe, level):
-    return ARCHIVES[fe] / level
-
-
-def archive_result(fe, level):
-    return read_json(ARCHIVES[fe] / "results.json")["runs"][level]["B"]
 
 
 def mesh_tags(path):
@@ -142,8 +130,6 @@ def inspect_mesh(fe, level, p, source_bounds, source_watts, transfer_checks, gro
     passive = np.setdiff1d(np.arange(n), cells["fuel"])
     np.testing.assert_array_equal(p.q_third.x.array[[p.Q.dofmap.cell_dofs(int(c))[0] for c in passive]], 0)
     np.testing.assert_allclose(actual, target, rtol=1e-11)
-    if fe == "fe103":
-        np.testing.assert_allclose(target, archive_result(fe, "nominal")["power_integrated_W"], rtol=1e-11)
     return {
         "cell": "rectangular quadrilateral", "geometry_degree": 1, "T_degree": 1, "u_degree": 1,
         "source_degree": 0, "cells_total": n, "cells_by_material": {k: len(v) for k, v in cells.items()},
@@ -187,14 +173,14 @@ def gap_metrics(points, ur, geom):
 
 
 def load_static_runner():
-    sys.path.insert(0, str(FE103))
+    sys.path.insert(0, str(FE103_STATIC))
     try:
-        return runpy.run_path(str(FE103 / "run_verification.py"))
+        return runpy.run_path(str(FE103_STATIC / "run_verification.py"))
     finally:
         sys.path.pop(0)
 
 
-def solve_fe101(problem_type, baseline, geometry, mesh, folder, diagnose):
+def solve_base(fe, problem_type, baseline, geometry, mesh, folder, diagnose):
     inputs = read_yaml(baseline / "input.yaml")
     time_s, = inputs["time"]
     lhr, = inputs["lhr"]
@@ -216,57 +202,30 @@ def solve_fe101(problem_type, baseline, geometry, mesh, folder, diagnose):
 
     radius, axial = p.V_t.tabulate_dof_coordinates()[:, :2].T
     peak = int(p.T.x.array.argmax())
-    coords = p.V_m.tabulate_dof_coordinates()[:, :2]
     power = p.material_mean(p.q_third, "fuel", integral=True)
-    result = diagnose(p, geometry, False, power / geometry["Lz"])
+    if fe == "fe101":
+        result = diagnose(p, geometry, False, power / geometry["Lz"])
+        coords = p.V_m.tabulate_dof_coordinates()[:, :2]
+        result["gap"] = gap_metrics(coords, p.u.x.array.reshape(-1, 2)[:, 0], geometry)
+        result["delta_length_m"] = {name: data["delta_length_m"] for name, data in result["sections"].items()}
+    else:
+        result = diagnose(p, geometry, power)
+        z, gap_profile = result["profiles"]["gap"]
+        result["gap"]["maximum_z_m"] = float(z[gap_profile.argmax()])
+        result.update(
+            power_integrated_W=power,
+            nominal_gap_m=geometry["inner_radius_2"] - geometry["outer_radius_1"],
+            source_coverage_error=p._power_coupling.transfer.validate_complete_coverage(p.mesh.comm),
+            converged=True,
+        )
     result.update(
-        gap=gap_metrics(coords, p.u.x.array.reshape(-1, 2)[:, 0], geometry),
         Tmax_rz_m=[float(radius[peak]), float(axial[peak])],
+        Tmin_K=float(p.T.x.array.min()),
         h_gap_W_m2K=float(p._h_gap_const.value),
-        delta_length_m={name: data["delta_length_m"] for name, data in result["sections"].items()},
     )
     inputs["mesh_path"] = str(mesh.resolve())
     (folder / "effective_input.yaml").write_text(yaml.safe_dump(inputs, sort_keys=False))
     return result, p
-
-
-def solve_fe103(problem_type, static, geometry, mesh, folder, source_bounds, watts, diagnose):
-    """Match static case B setup, with common study diagnostics after solving."""
-    inputs = static["load"]("input.yaml")
-    materials = static["load"](inputs["materials_path"])
-    inputs["boundary_conditions_path"] = str(BASES["fe103"] / inputs["boundary_conditions_path"])
-    for card in materials.values():
-        card.update(T_ref=inputs["reference_temperature_K"], T_initial=inputs["wall_temperature_K"])
-    gap = geometry["inner_radius_2"] - geometry["outer_radius_1"]
-    h_gap = inputs["models"]["gap_conductance"]["value"]
-    assert "coupling" not in inputs
-    assert all("eigenstrain" not in card and "swelling" not in card for card in materials.values())
-    (folder / "effective_input.yaml").write_text(yaml.safe_dump(inputs, sort_keys=False))
-    power = float(watts.sum())
-    p = problem_type(inputs, str(mesh), geometry)
-    p.load_materials(**materials)
-    p.n_steps = 1
-    p.current_step = 0
-    p.parameters(lhr=power / geometry["Lz"])
-    p.initialize_fields()
-    p.set_boundary_conditions()
-    cells = p.cell_tags.find(p.label_map["fuel"])
-    xyz = p.mesh.geometry.x[p.mesh.geometry.dofmap[cells], :2]
-    values, coverage = static["project_power"](source_bounds, watts, bounds(xyz))
-    source = dolfinx.fem.Function(p.Q, name="PrescribedHeatSource")
-    source.x.array[[p.Q.dofmap.cell_dofs(int(c))[0] for c in cells]] = values
-    source.x.scatter_forward()
-    p.q_third = source
-    if not p.solve(max_iters=inputs["solver_settings"]["max_iters"], dt=0):
-        raise RuntimeError(f"No stationary convergence in {folder.name}")
-    p.get_results()
-    result = diagnose(p, geometry, power)
-    z, gap_profile = result["profiles"]["gap"]
-    result["gap"]["maximum_z_m"] = float(z[gap_profile.argmax()])
-    result.update(Tmin_K=float(p.T.x.array.min()), h_gap_W_m2K=h_gap, nominal_gap_m=gap,
-                  power_integrated_W=result["materials"]["fuel"]["power_W"],
-                  source_coverage_error=coverage, converged=True)
-    return result, static["map_fields"](p)
 
 
 def solve_case(fe, level, output):
@@ -283,11 +242,12 @@ def solve_case(fe, level, output):
         source_bounds = source_watts = None
     else:
         gen = mesh_fe103.generate(mesh, geom, 1, nr, nz)
-        source_bounds, source_watts, provenance = static["read_source"]()
-        assert provenance == read_json(ARCHIVES[fe] / "results.json")["source"]
+        source_path = read_yaml(baseline / "input.yaml")["coupling"]["native_power"]["history_path"]
+        snapshot = read_json(baseline / source_path)["source"]
+        source_bounds = np.asarray(snapshot["bounds_m"])
+        source_watts = np.asarray(snapshot["deposited_power_W"])
     groups, _, _ = mesh_tags(mesh)
-    nominal_mesh = baseline / "mesh.msh" if fe == "fe101" else archive_folder(fe, "nominal") / "mesh.msh"
-    nominal_groups, _, _ = mesh_tags(nominal_mesh)
+    nominal_groups, _, _ = mesh_tags(baseline / "mesh.msh")
     native = runpy.run_path(str(CONTROLS / "fe101_full_2D_native/run_verification.py"))
     class StudySpine(Spine):
         def solve(self, *args, **kwargs):
@@ -300,13 +260,9 @@ def solve_case(fe, level, output):
             return super().solve(*args, **kwargs)
 
     diagnostics = runpy.run_path(str(baseline / "diagnostics.py"))["diagnose"]
-    if fe == "fe101":
-        result, problem = solve_fe101(StudySpine, baseline, geom, mesh, folder, diagnostics)
-        pressure = float(getattr(problem, "_last_pressure", 0.0))
-        field = static["map_fields"](problem)
-    else:
-        result, field = solve_fe103(StudySpine, static, geom, mesh, folder, source_bounds, source_watts, diagnostics)
-        pressure = None
+    result, problem = solve_base(fe, StudySpine, baseline, geom, mesh, folder, diagnostics)
+    field = static["map_fields"](problem)
+    pressure = getattr(problem, "_last_pressure", None)
     result["contact_pressure_Pa"] = pressure
     result["gap_state"] = "contact" if pressure else "open"
     result["stress_fixed_bands_Pa"] = stress_regions(
@@ -317,45 +273,19 @@ def solve_case(fe, level, output):
     write_json(folder / "metrics.json", result)
 
 
-def archived_metrics(fe, level):
-    folder = archive_folder(fe, level)
-    geom = read_yaml(BASES[fe] / "geometry.yaml")
-    labels = {k: v for k, v in geom["labels"].items() if v < 10}
-    result = archive_result(fe, level)
-    band = 1.5 * geom["Lz"] / GRIDS[fe]["nominal"][1]
-    with np.load(folder / "B/maps.npz") as f:
-        xyz = f["points_m"][f["quads"]]
-        material, vm, t = f["material"], f["von_mises_Pa"], f["T_K"]
-    pressure = None
-    assert len(xyz) == result["cell_count"]
-    np.testing.assert_allclose(t.max(), result["Tmax_K"], rtol=0, atol=1e-8)
-    np.testing.assert_allclose(result["gap"]["minimum_m"], archive_result(fe, level).get(
-        "minimum_deformed_gap_m", result["gap"]["minimum_m"]), atol=1e-12)
-    for name, tag in labels.items():
-        if name in result["materials"]:
-            np.testing.assert_allclose(vm[material == tag].max(),
-                                       result["materials"][name]["von_mises_cell_max_Pa"], rtol=1e-9)
-    result.update(Tmin_K=float(t.min()), contact_pressure_Pa=pressure, gap_state="contact" if pressure else "open",
-                  stress_band_width_m=band,
-                  stress_fixed_bands_Pa=stress_regions(xyz, material, vm, labels, geom["Lz"], band))
-    return result
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("case", choices=(*GRIDS, "archive"))
     parser.add_argument("level", choices=("coarse", "intermediate"), nargs="?")
     parser.add_argument("--output", type=Path, default=ROOT / "runs/current")
     args = parser.parse_args()
-    if args.case in ("archive", "fe103") and not (ARCHIVES["fe103"] / "results.json").is_file():
-        parser.error(f"Generate the FE103 reference first in {ARCHIVES['fe103']}.")
     if args.case == "archive":
         results = args.output / "results"
         results.mkdir(parents=True, exist_ok=False)
         for fe in GRIDS:
             for level in ("nominal", "refined"):
                 name = f"{fe}_{level}.json"
-                metrics = read_json(ROOT / "results" / name) if fe == "fe101" else archived_metrics(fe, level)
+                metrics = read_json(ROOT / "results" / name)
                 write_json(results / name, metrics)
     else:
         if args.level is None:

@@ -1,0 +1,9 @@
+name: Zr-702-surrogate
+rho: 6520.0
+k: 23.11
+cp: 293.3
+E: 95.89e9
+nu: 0.35
+alpha: 5.841e-06
+T_ref: 293.15
+T_initial: 300.0
