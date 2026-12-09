@@ -19,7 +19,7 @@
 | Facce assiali | Fuel e clad adiabatici alle due estremità del segmento. I due corpi hanno riferimenti assiali indipendenti. | Le facce del fuel scambiano calore con i dischi Sm. Il tubo continua oltre l’attivo. La faccia di appoggio inferiore e le spalle interne del gap sono adiabatiche. L’appoggio meccanico è sul perno inferiore. |
 | Regioni terminali e interfacce | Fuori dal dominio. | Dischi Sm surrogati **k = 22,4**, **cp = 880**; grafite surrogata **k = 95**, **cp = 710** nelle rispettive unità SI. Chiusure e perni usano Al 1100. Le interfacce solidali condividono temperatura e spostamento, con resistenza termica di interfaccia nulla. |
 
-Le capacità termiche sono riportate per completezza. Nei replay si usa un cp scalare nel fuel, dato che il ramo stazionario non assembla accumulo. [Caso active-only](../../coupling/fe101_native_power/runs/full_native/input.yaml) · [Prototipo full](../fe101_full_2D/FULL_FE101_PROTOTYPE_REPORT.md) · [Leggi gas e accoppiamento](../../../../models/gap_model.py#L19) · [Correlazioni del fuel](../../../../materials/fuel_thermal.py#L38)
+Le capacità termiche sono riportate per completezza. Nei replay si usa un cp scalare nel fuel, dato che il ramo stazionario non assembla accumulo. [Caso active-only](../../coupling/fe101_native_power/runs/full_native/input.yaml) · [Prototipo full](../../../regression/fe101/fe101_full_2D/FULL_FE101_PROTOTYPE_REPORT.md) · [Leggi gas e accoppiamento](../../../../models/gap_model.py#L19) · [Correlazioni del fuel](../../../../materials/fuel_thermal.py#L38)
 
 ## Verifica della sorgente
 

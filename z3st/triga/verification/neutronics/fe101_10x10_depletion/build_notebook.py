@@ -27,9 +27,9 @@ FIVE_BY_FIVE_HISTORY = None  # Set to future validated 5x5 domain_history.csv
 EXPORT_PREPARED_INPUTS = False
 CASE_DIR = Path(globals().get('FE101_CASE_DIR', Path.cwd()))
 if not (CASE_DIR/'prepare_geometry.py').is_file():
-    CASE_DIR = next(parent/'z3st/cases/verification/neutronics/fe101_10x10_depletion'
+    CASE_DIR = next(parent/'z3st/triga/verification/neutronics/fe101_10x10_depletion'
                     for parent in [Path.cwd(), *Path.cwd().parents]
-                    if (parent/'z3st/cases/verification/neutronics/fe101_10x10_depletion/prepare_geometry.py').is_file())
+                    if (parent/'z3st/triga/verification/neutronics/fe101_10x10_depletion/prepare_geometry.py').is_file())
 RADIAL_CASE_DIR = CASE_DIR.parent/'fe101_radial_depletion'
 RADIAL_NOTEBOOK = RADIAL_CASE_DIR/'triga_single_FE101_B1_1965_5RINGS_CLEAN.ipynb'
 OUTPUT_ROOT = Path(globals().get('FE101_OUTPUT_ROOT', CASE_DIR/'preparation'))

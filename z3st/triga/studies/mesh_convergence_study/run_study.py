@@ -21,12 +21,14 @@ import mesh_fe101
 import mesh_fe103
 
 ROOT = Path(__file__).resolve().parent
-CASES = ROOT.parents[1] / "verification/fuel_element"
-FE101 = CASES / "fe101_full_2D_reference"
-FE103 = CASES / "fe103_full_2D_static"
+TRIGA = ROOT.parents[1]
+CONTROLS = TRIGA / "verification/fuel_element"
+BASES = {fe: TRIGA / "regression" / fe / f"{fe}_full_2D" for fe in ("fe101", "fe103")}
+FE101 = BASES["fe101"].parent / "fe101_full_2D_reference"
+FE103 = BASES["fe103"].parent / "fe103_full_2D_static"
 ARCHIVES = {
-    "fe101": Path("/tmp/fe101-reference.cXevIO/final"),
-    "fe103": Path("/tmp/fe103-static.yBm3oV/final"),
+    "fe101": FE101.parent / "run",
+    "fe103": FE103.parent / "run",
 }
 GRIDS = {"fe101": {"coarse": (12, 15), "intermediate": (18, 24), "nominal": (24, 30), "refined": (48, 60)},
          "fe103": {"coarse": (12, 18), "intermediate": (18, 28), "nominal": (24, 36), "refined": (48, 72)}}
@@ -57,9 +59,9 @@ def archive_folder(fe, level):
 
 def archive_result(fe, level):
     if fe == "fe101":
-        return read_json(FE101 / "reference_results.json")["reference"][
+        return read_json(ARCHIVES[fe] / "reference_results.json")["reference"][
             {"nominal": "full", "refined": "refined_full"}[level]]
-    return read_json(FE103 / "results.json")["runs"][level]["B"]
+    return read_json(ARCHIVES[fe] / "results.json")["runs"][level]["B"]
 
 
 def mesh_tags(path):
@@ -228,7 +230,7 @@ def solve_fe103(problem_type, static, geometry, mesh, folder, source_bounds, wat
     """Match static case B setup, with common study diagnostics after solving."""
     inputs = static["load"]("input.yaml")
     materials = static["load"]("materials.yaml")
-    inputs["boundary_conditions_path"] = str(CASES / "fe103_full_2D/boundary_conditions.yaml")
+    inputs["boundary_conditions_path"] = str(BASES["fe103"] / "boundary_conditions.yaml")
     for card in materials.values():
         card.update(T_ref=inputs["reference_temperature_K"], T_initial=inputs["wall_temperature_K"])
     gap = geometry["inner_radius_2"] - geometry["outer_radius_1"]
@@ -266,12 +268,12 @@ def solve_fe103(problem_type, static, geometry, mesh, folder, source_bounds, wat
     return result, static["map_fields"](p)
 
 
-def solve_case(fe, level):
-    folder = ROOT / f"{fe}_{level}"
-    folder.mkdir(exist_ok=True)
+def solve_case(fe, level, output):
+    folder = output / f"{fe}_{level}"
+    folder.mkdir(parents=True, exist_ok=False)
     ref, static = load_runners()
     run = ref["solve"]
-    baseline = CASES / f"{fe}_full_2D"
+    baseline = BASES[fe]
     geom = read_yaml(baseline / "geometry.yaml")
     material_labels = {k: v for k, v in geom["labels"].items() if v < 10}
     mesh = folder / "mesh.msh"
@@ -282,10 +284,10 @@ def solve_case(fe, level):
     else:
         gen = mesh_fe103.generate(mesh, geom, 1, nr, nz)
         source_bounds, source_watts, provenance = static["read_source"]()
-        assert provenance == read_json(FE103 / "results.json")["source"]
+        assert provenance == read_json(ARCHIVES[fe] / "results.json")["source"]
     groups, _, _ = mesh_tags(mesh)
     nominal_groups, _, _ = mesh_tags(archive_folder(fe, "nominal") / "mesh.msh")
-    native = runpy.run_path(str(CASES / "fe101_full_2D_native/run_verification.py"))
+    native = runpy.run_path(str(CONTROLS / "fe101_full_2D_native/run_verification.py"))
     observed = {}
 
     class StudySpine(Spine):
@@ -297,7 +299,7 @@ def solve_case(fe, level):
                 assert read_yaml(Path(inputs["boundary_conditions_path"])) == read_yaml(
                     archive_folder(fe, "nominal") / expected["boundary_conditions_path"])
                 history = Path(inputs["coupling"]["native_power"]["history_path"])
-                assert digest(history) == read_json(FE101 / "reference_results.json")["archive_source_sha256"]
+                assert digest(history) == read_json(ARCHIVES[fe] / "reference_results.json")["archive_source_sha256"]
             super().__init__(inputs, mesh_path, geometry)
             observed["problem"] = self
 
@@ -314,7 +316,7 @@ def solve_case(fe, level):
     if fe == "fe101":
         run.__globals__["Spine"] = StudySpine
         run.__globals__["OutputWriter"] = SkipWriter
-        controls = runpy.run_path(str(CASES / "fe101_full_2D_thermal_controls/run_controls.py"))
+        controls = runpy.run_path(str(CONTROLS / "fe101_full_2D_thermal_controls/run_controls.py"))
         post = runpy.run_path(str(baseline / "postprocessing/postprocess.py"))
         def use_prepared_mesh(path, geometry, segment, refinement):
             assert path == mesh and not segment and refinement == 1
@@ -346,7 +348,7 @@ def solve_case(fe, level):
 
 def archived_metrics(fe, level):
     folder = archive_folder(fe, level)
-    geom = read_yaml(CASES / f"{fe}_full_2D/geometry.yaml")
+    geom = read_yaml(BASES[fe] / "geometry.yaml")
     labels = {k: v for k, v in geom["labels"].items() if v < 10}
     result = archive_result(fe, level)
     _, centres, material = mesh_tags(folder / "mesh.msh")
@@ -390,13 +392,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("case", choices=(*GRIDS, "archive"))
     parser.add_argument("level", choices=("coarse", "intermediate"), nargs="?")
+    parser.add_argument("--output", type=Path, default=ROOT / "runs/current")
     args = parser.parse_args()
+    elements = GRIDS if args.case == "archive" else (args.case,)
+    for fe in elements:
+        summary = "reference_results.json" if fe == "fe101" else "results.json"
+        if not (ARCHIVES[fe] / summary).is_file():
+            parser.error(f"Generate the {fe} reference first in {ARCHIVES[fe]}; see {TRIGA / 'regression/README.md'}")
     if args.case == "archive":
+        results = args.output / "results"
+        results.mkdir(parents=True, exist_ok=False)
         for fe in GRIDS:
             for level in ("nominal", "refined"):
-                write_json(ROOT / "results" / f"{fe}_{level}.json", archived_metrics(fe, level))
+                write_json(results / f"{fe}_{level}.json", archived_metrics(fe, level))
     else:
-        solve_case(args.case, args.level)
+        if args.level is None:
+            parser.error("Choose coarse or intermediate.")
+        solve_case(args.case, args.level, args.output)
 
 
 if __name__ == "__main__":

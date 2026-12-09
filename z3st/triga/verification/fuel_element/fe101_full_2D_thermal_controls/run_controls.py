@@ -19,7 +19,7 @@ from z3st.utils.writer import OutputWriter
 
 
 CASE = Path(__file__).resolve().parent
-PROTO = CASE.parent / "fe101_full_2D"
+PROTO = CASE.parents[2] / "regression/fe101/fe101_full_2D"
 NATIVE = CASE.parent / "fe101_full_2D_native"
 ARCHIVE = CASE.parents[1] / "coupling/fe101_native_power/runs/full_native"
 TIME_S = 3500 * 3600

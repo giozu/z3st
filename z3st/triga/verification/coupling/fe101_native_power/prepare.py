@@ -8,7 +8,7 @@ from z3st.coupling.openmc.depletion_fields import HeatingHistory
 CASE=Path(__file__).resolve().parent
 ROOT=CASE.parents[4]
 PHASE1=CASE.parent/'fe101_native_fima'
-HIGH=ROOT/'z3st/cases/verification/neutronics/fe101_10x10_depletion/preparation/high_statistics_40000_40_15'
+HIGH=ROOT/'z3st/triga/verification/neutronics/fe101_10x10_depletion/preparation/high_statistics_40000_40_15'
 SOURCE=HIGH/'run_3500h_ED/postprocessing/zest_FIMA_2D_10x10.csv'
 
 

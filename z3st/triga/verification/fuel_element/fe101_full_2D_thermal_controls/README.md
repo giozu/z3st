@@ -5,7 +5,7 @@ Controlli stazionari isolati per attribuire lo scarto di Tmax tra il coupling su
 Dalla radice del repository, con l’ambiente Python Z3ST attivo:
 
 ```bash
-case_dir=z3st/cases/verification/fuel_element/fe101_full_2D_thermal_controls
+case_dir=z3st/triga/verification/fuel_element/fe101_full_2D_thermal_controls
 run_dir=$(mktemp -d)
 export XDG_CACHE_HOME="$run_dir/cache" MPLCONFIGDIR="$run_dir/matplotlib"
 export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1

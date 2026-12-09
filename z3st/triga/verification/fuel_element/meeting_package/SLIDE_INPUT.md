@@ -10,7 +10,7 @@ I percorsi sono relativi alla radice del repository. I PDF hanno una versione PN
 
 **Figure** · [Mappe FE101](figures/fe101_maps.pdf) · [Mappe FE103](figures/fe103_maps.pdf)
 
-**Percorsi** · `z3st/cases/verification/fuel_element/meeting_package/figures/fe101_maps.pdf`, `z3st/cases/verification/fuel_element/meeting_package/figures/fe103_maps.pdf`
+**Percorsi** · `z3st/triga/verification/fuel_element/meeting_package/figures/fe101_maps.pdf`, `z3st/triga/verification/fuel_element/meeting_package/figures/fe103_maps.pdf`
 
 **Takeaway** · I due modelli usano lo stesso schema di lavoro con ingressi neutronici che rappresentano stati differenti.
 
@@ -23,7 +23,7 @@ I percorsi sono relativi alla radice del repository. I PDF hanno una versione PN
 
 **Figure** · [Mappe](figures/fe101_maps.pdf) · [Profili assiali](figures/fe101_profiles.pdf)
 
-**Percorsi** · `z3st/cases/verification/fuel_element/meeting_package/figures/fe101_maps.pdf`, `z3st/cases/verification/fuel_element/meeting_package/figures/fe101_profiles.pdf`
+**Percorsi** · `z3st/triga/verification/fuel_element/meeting_package/figures/fe101_maps.pdf`, `z3st/triga/verification/fuel_element/meeting_package/figures/fe101_profiles.pdf`
 
 **Takeaway** · Il FE101 integra potenza e FIMA native con le leggi termiche verificate nel caso sul tratto attivo.
 
@@ -36,7 +36,7 @@ I percorsi sono relativi alla radice del repository. I PDF hanno una versione PN
 
 **Figure** · [Mappe](figures/fe103_maps.pdf) · [Profili assiali](figures/fe103_profiles.pdf)
 
-**Percorsi** · `z3st/cases/verification/fuel_element/meeting_package/figures/fe103_maps.pdf`, `z3st/cases/verification/fuel_element/meeting_package/figures/fe103_profiles.pdf`
+**Percorsi** · `z3st/triga/verification/fuel_element/meeting_package/figures/fe103_maps.pdf`, `z3st/triga/verification/fuel_element/meeting_package/figures/fe103_profiles.pdf`
 
 **Takeaway** · La distribuzione della sorgente è rilevante anche quando si conserva la potenza totale.
 
@@ -49,6 +49,6 @@ I percorsi sono relativi alla radice del repository. I PDF hanno una versione PN
 
 **Figura** · [Sensibilità uniforme FE103](figures/fe103_uniform_fima_sensitivity.pdf)
 
-**Percorso** · `z3st/cases/verification/fuel_element/meeting_package/figures/fe103_uniform_fima_sensitivity.pdf`
+**Percorso** · `z3st/triga/verification/fuel_element/meeting_package/figures/fe103_uniform_fima_sensitivity.pdf`
 
 **Takeaway** · Il caso C dipende dalla disponibilità della FIMA locale FE103.

@@ -1,6 +1,6 @@
 # Full-FE101 2D di riferimento a 3.500 h
 
-Il riferimento mantiene geometria e vincoli del full-FE, alluminio a 300 K sulla parete bagnata, potenza e FIMA OpenMC native e swelling attivo. Nel fuel usa **k(T) = 18 + 0,0085 (T − 273,15) W/(m K)**. Nel gap usa la legge del gas del coupling active-only, **h = 15,8 × 10⁻⁴ Tgap⁰·⁷⁹ / gmedio**, con temperatura media delle due facce e gap medio deformato in metri. Il gap è aperto e la pressione di contatto è zero. [Controlli termici precedenti](../fe101_full_2D_thermal_controls/THERMAL_COMPARISON_REPORT.md)
+Il riferimento mantiene geometria e vincoli del full-FE, alluminio a 300 K sulla parete bagnata, potenza e FIMA OpenMC native e swelling attivo. Nel fuel usa **k(T) = 18 + 0,0085 (T − 273,15) W/(m K)**. Nel gap usa la legge del gas del coupling active-only, **h = 15,8 × 10⁻⁴ Tgap⁰·⁷⁹ / gmedio**, con temperatura media delle due facce e gap medio deformato in metri. Il gap è aperto e la pressione di contatto è zero. [Controlli termici precedenti](../../../verification/fuel_element/fe101_full_2D_thermal_controls/THERMAL_COMPARISON_REPORT.md)
 
 La coerenza con l’active-only riguarda le leggi termiche del tratto attivo. Le interfacce solidali, l’appoggio al perno inferiore e le proprietà surrogate di grafite e dischi Sm restano ipotesi del prototipo full-FE. In particolare condizionano le tensioni terminali e il trasferimento assiale di carico.
 
@@ -42,7 +42,7 @@ Il segmento di controllo usa le stesse celle attive del full nominale e gli stes
 | ΔL tubo sulla stessa lunghezza attiva | **+281,851 µm** |
 | Massimo spostamento radiale | **−0,067 µm** |
 
-Il full trasferisce circa **247 W** fuori dall’attivo per via assiale. Nel controllo precedente con la stessa conduttanza imposta su entrambi i domini, aggiungere i terminali cambiava il Tmax di appena **−0,00016 K**, pur raffreddando molto le facce. Con la legge del gas attiva, il gap medio più piccolo aumenta h e produce quasi tutta la riduzione di picco. Il confronto diretto con l’archivio dà **−2,689 K**, includendo lo scarto residuo di mesh e replay. L’aumento di ΔL del tubo a parità di lunghezza di misura quantifica il trasferimento di carico dovuto alla pila solidale del prototipo. [Attribuzione termica a h uguale](../fe101_full_2D_thermal_controls/THERMAL_COMPARISON_REPORT.md)
+Il full trasferisce circa **247 W** fuori dall’attivo per via assiale. Nel controllo precedente con la stessa conduttanza imposta su entrambi i domini, aggiungere i terminali cambiava il Tmax di appena **−0,00016 K**, pur raffreddando molto le facce. Con la legge del gas attiva, il gap medio più piccolo aumenta h e produce quasi tutta la riduzione di picco. Il confronto diretto con l’archivio dà **−2,689 K**, includendo lo scarto residuo di mesh e replay. L’aumento di ΔL del tubo a parità di lunghezza di misura quantifica il trasferimento di carico dovuto alla pila solidale del prototipo. [Attribuzione termica a h uguale](../../../verification/fuel_element/fe101_full_2D_thermal_controls/THERMAL_COMPARISON_REPORT.md)
 
 ## Tensioni e sensibilità numerica
 

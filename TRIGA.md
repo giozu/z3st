@@ -1,11 +1,13 @@
 # TRIGA Pavia — indice di simulazioni e risultati
 
+Le due basi complete sono in [`z3st/triga/regression/fe101`](z3st/triga/regression/fe101/) e [`z3st/triga/regression/fe103`](z3st/triga/regression/fe103/). La [guida alle basi](z3st/triga/regression/README.md) indica quali file modificare e quali run usa la convergenza.
+
 In VS Code, aprire [`z3st/triga/`](z3st/triga/) per trovare insieme i casi TRIGA. `regression/` contiene il caso di regressione, `verification/` contiene modelli completi, prove di accoppiamento e archivi neutronici, e `studies/` contiene gli studi parametrici. Per leggere i risultati della tesi, partire dal riferimento del singolo elemento.
 
 | Domanda | Caso o archivio | Risultati da aprire |
 |---|---|---|
-| Qual è il riferimento FE101 a 3500 h? | [FE101 completo di riferimento](z3st/triga/verification/fuel_element/fe101_full_2D_reference/REFERENCE_REPORT.md) | [JSON con full nominale, segmento e full raffinato](z3st/triga/verification/fuel_element/fe101_full_2D_reference/reference_results.json) |
-| Qual è il riferimento FE103 con sorgente OpenMC statica? | [FE103 completo, accoppiamento statico](z3st/triga/verification/fuel_element/fe103_full_2D_static/STATIC_COUPLING_REPORT.md), caso B | [JSON con varianti nominali e raffinate](z3st/triga/verification/fuel_element/fe103_full_2D_static/results.json) |
+| Qual è il riferimento FE101 a 3500 h? | [FE101 completo di riferimento](z3st/triga/regression/fe101/fe101_full_2D_reference/REFERENCE_REPORT.md) | [JSON con full nominale, segmento e full raffinato](z3st/triga/regression/fe101/fe101_full_2D_reference/reference_results.json) |
+| Qual è il riferimento FE103 con sorgente OpenMC statica? | [FE103 completo, accoppiamento statico](z3st/triga/regression/fe103/fe103_full_2D_static/STATIC_COUPLING_REPORT.md), caso B | [JSON con varianti nominali e raffinate](z3st/triga/regression/fe103/fe103_full_2D_static/results.json) |
 | Quanto contano mesh FEM e discretizzazione dei tally? | [Fase 1, mesh FEM](z3st/triga/studies/mesh_convergence_study/REPORT.md) e [Fase 2, risoluzione OpenMC](z3st/triga/studies/openmc_resolution_study/REPORT.md) | [Tabelle FEM](z3st/triga/studies/mesh_convergence_study/results/tables.md) e [risultati della Fase 2](z3st/triga/studies/openmc_resolution_study/results/) |
 | Quali risultati sono stati preparati per la riunione? | [Sintesi FE101 e FE103](z3st/triga/verification/fuel_element/meeting_package/FE101_FE103_TECHNICAL_SYNTHESIS.md) | [Audit e provenienza](z3st/triga/verification/fuel_element/meeting_package/FINAL_MEETING_AUDIT.md) |
 
@@ -15,11 +17,11 @@ In VS Code, aprire [`z3st/triga/`](z3st/triga/) per trovare insieme i casi TRIGA
 |---|---|
 | [regression/101_rod_2D](z3st/triga/regression/101_rod_2D/) | Modello FE101 del tratto attivo con script di regressione. Il preparatore della verifica FIMA lo usa come base. |
 | [studies/triga_pin](z3st/triga/studies/triga_pin/) | Studio di pin TRIGA 103/104 con profilo assiale di potenza, distinto dal modello completo FE103. |
-| [fe101_full_2D](z3st/triga/verification/fuel_element/fe101_full_2D/) | Prototipo completo con terminali e conduttanza del gap fissa. |
+| [fe101_full_2D](z3st/triga/regression/fe101/fe101_full_2D/) | Prototipo completo con terminali e conduttanza del gap fissa. |
 | [fe101_full_2D_native](z3st/triga/verification/fuel_element/fe101_full_2D_native/) | Varianti A/B/C del prototipo con potenza e FIMA native secondo la variante. |
 | [fe101_full_2D_thermal_controls](z3st/triga/verification/fuel_element/fe101_full_2D_thermal_controls/) | Controlli su terminali, conducibilità del fuel e legge del gap. |
 | [fe101_axial_elongation](z3st/triga/verification/fuel_element/fe101_axial_elongation/) | Estrazione degli allungamenti dal caso a tratto attivo già archiviato. |
-| [fe103_full_2D](z3st/triga/verification/fuel_element/fe103_full_2D/) | Baseline geometrica e verifiche termoelastiche a potenza prescritta, incluso il controllo freddo. |
+| [fe103_full_2D](z3st/triga/regression/fe103/fe103_full_2D/) | Baseline geometrica e verifiche termoelastiche a potenza prescritta, incluso il controllo freddo. |
 | [fe103_full_2D_swelling](z3st/triga/verification/fuel_element/fe103_full_2D_swelling/) | Sensibilità allo swelling con FIMA prescritta e verifica separata di espansione libera. |
 
 Le verifiche FE101 in `verification/coupling/` documentano passaggi distinti. [FIMA nativa](z3st/triga/verification/coupling/fe101_native_fima/) verifica il trasferimento della FIMA, [potenza nativa](z3st/triga/verification/coupling/fe101_native_power/) verifica anche la sorgente termica, [ablazione](z3st/triga/verification/coupling/fe101_swelling_ablation/) e [sensibilità](z3st/triga/verification/coupling/fe101_swelling_sensitivity/) isolano lo swelling, e lo [stress test di potenza](z3st/triga/verification/coupling/fe101_power_stress_test/) esplora la risposta al carico. Il riferimento completo FE101 legge le impostazioni del gap e i dati di accoppiamento dal [caso archiviato a tratto attivo](z3st/triga/verification/coupling/fe101_native_power/runs/full_native/).
@@ -39,4 +41,4 @@ Le verifiche FE101 in `verification/coupling/` documentano passaggi distinti. [F
 - **Fase 2.** I tre solve per elemento riusano una sola mesh FEM della Fase 1, `fe101_intermediate` e `fe103_coarse`. Le sorgenti sono rispettivamente la mappa archiviata, la mappa grossolana del pilot A e quella fine dello stesso pilot A. Le directory dei pilot B contengono configurazioni predisposte. Il [report](z3st/triga/studies/openmc_resolution_study/REPORT.md) e il [README di riproduzione](z3st/triga/studies/openmc_resolution_study/README.md) indicano quali run sono stati eseguiti.
 - **Copie identiche per SHA-256.** FE101 coarse e intermediate hanno gli stessi `effective_input.yaml` e `boundary_conditions.yaml` nella Fase 1. I tre `effective_input.yaml` FE101 della Fase 2 coincidono fra loro. Per FE103 coincidono i due `effective_input.yaml` della Fase 1 e tutti e tre quelli della Fase 2. Il confronto riguarda i file indicati. Mesh e sorgente possono essere fornite dal runner separatamente dall'input YAML.
 
-I vecchi percorsi dei casi sotto `z3st/cases/` sono collegamenti simbolici alle directory spostate e mantengono compatibile la suite di regressione. Gli studi di mesh e risoluzione OpenMC si trovano sotto `z3st/triga/studies/`. Il [runner della Fase 2](z3st/triga/studies/openmc_resolution_study/couple.py) e gli YAML di input effettivo FE101 puntano alle mesh e alle BC nella nuova struttura. I JSON di metriche e preflight conservano i percorsi originali come provenienza delle esecuzioni. Alcuni archivi e run sono locali o ignorati da Git e vanno recuperati separatamente in un altro checkout.
+I runner, la suite di regressione e gli input riutilizzabili puntano alle directory reali sotto `z3st/triga/`. I JSON di metriche e preflight conservano i percorsi originali come provenienza delle esecuzioni. Alcuni archivi e run sono locali o ignorati da Git e vanno recuperati separatamente in un altro checkout.

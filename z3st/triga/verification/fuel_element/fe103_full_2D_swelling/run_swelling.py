@@ -17,8 +17,8 @@ from swelling_input import SwellingInput, eigenstrain, fuel_cells
 
 
 CASE = Path(__file__).resolve().parent
-BASELINE = CASE.parent / "fe103_full_2D"
-STATIC = CASE.parent / "fe103_full_2D_static"
+BASELINE = CASE.parents[2] / "regression/fe103/fe103_full_2D"
+STATIC = BASELINE.parent / "fe103_full_2D_static"
 LEVELS = (0, 5e-5, 1e-4, 1.5e-4, 2e-4, 3e-4)
 CU = 1.5e-4
 

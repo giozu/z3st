@@ -1,6 +1,6 @@
 # FE101 full 2D con sorgenti OpenMC archiviate
 
-Caso isolato di verifica metodologica allo stato archiviato di **3.500 h** del FE101. Usa la mesh e le ipotesi del [prototipo full-FE](../fe101_full_2D/README.md) e gli adapter conservativi del [coupling originale](../../coupling/fe101_native_power/README.md). Il riferimento temporale identifica lo snapshot sorgente. I tre solve sono stazionari e i risultati non descrivono la storia del FE critico del core 2013.
+Caso isolato di verifica metodologica allo stato archiviato di **3.500 h** del FE101. Usa la mesh e le ipotesi del [prototipo full-FE](../../../regression/fe101/fe101_full_2D/README.md) e gli adapter conservativi del [coupling originale](../../coupling/fe101_native_power/README.md). Il riferimento temporale identifica lo snapshot sorgente. I tre solve sono stazionari e i risultati non descrivono la storia del FE critico del core 2013.
 
 - **A** riproduce il full-FE con sorgente uniforme a 8.780 W/m e swelling disattivato.
 - **B** usa il deposito di potenza nativo alla normalizzazione assoluta archiviata e swelling disattivato.
@@ -9,7 +9,7 @@ Caso isolato di verifica metodologica allo stato archiviato di **3.500 h** del F
 Dalla radice del repository, con l’ambiente Z3ST attivo:
 
 ```bash
-case_dir=z3st/cases/verification/fuel_element/fe101_full_2D_native
+case_dir=z3st/triga/verification/fuel_element/fe101_full_2D_native
 run_dir=$(mktemp -d)
 export XDG_CACHE_HOME="$run_dir/cache" MPLCONFIGDIR="$run_dir/matplotlib"
 export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1

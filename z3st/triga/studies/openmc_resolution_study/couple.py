@@ -13,9 +13,10 @@ import yaml
 
 STUDY = Path(__file__).resolve().parent
 ROOT = Path(os.environ.get("OPENMC_STUDY_WORK", STUDY)).resolve()
-PHASE1 = STUDY.parent / "mesh_convergence_study"
-sys.path.insert(0, str(PHASE1))
-from run_study import (CASES, Spine, bounds, cylindrical_volumes, gap_metrics, load_runners,
+PHASE1_CODE = STUDY.parent / "mesh_convergence_study"
+PHASE1 = Path(os.environ.get("TRIGA_MESH_STUDY_WORK", PHASE1_CODE)).resolve()
+sys.path.insert(0, str(PHASE1_CODE))
+from run_study import (BASES, TRIGA, Spine, bounds, cylindrical_volumes, gap_metrics, load_runners,
                        read_json, read_yaml, stress_regions, write_json)
 sys.path.pop(0)
 
@@ -49,12 +50,12 @@ def solve(fe, case_data, label, provenance):
     _, static = load_runners()
     phase1 = PHASE1 / MESHES[fe]
     mesh = phase1 / "mesh.msh"
-    baseline = CASES / f"{fe}_full_2D"
+    baseline = BASES[fe]
     geom = read_yaml(baseline / "geometry.yaml")
     inputs = read_yaml(phase1 / "effective_input.yaml")
     if fe == "fe101":
         inputs["boundary_conditions_path"] = str(phase1 / inputs["boundary_conditions_path"])
-        fuel_archive = CASES.parents[1] / "verification/coupling/fe101_native_power/runs/full_native/fuel.yaml"
+        fuel_archive = TRIGA / "verification/coupling/fe101_native_power/runs/full_native/fuel.yaml"
         verified = read_yaml(fuel_archive)
         materials = {label: read_yaml(baseline / file) for label, file in inputs["materials"].items()}
         materials["fuel"].update(k="z3st." + verified["k"], eigenstrain="z3st." + verified["eigenstrain"],
@@ -62,9 +63,9 @@ def solve(fe, case_data, label, provenance):
         inputs["coupling"].pop("native_power")
         history = Path(inputs["coupling"]["native_fima"]["history_path"])
         if not history.is_file():
-            marker = ("z3st", "cases")
-            start = next(i for i in range(len(history.parts) - 1) if history.parts[i:i+2] == marker)
-            history = STUDY.parents[2].joinpath(*history.parts[start:])
+            start = next(i for i in range(len(history.parts) - 1)
+                         if history.parts[i] == "z3st" and history.parts[i + 1] in ("cases", "triga"))
+            history = TRIGA.joinpath(*history.parts[start + 2:])
         inputs["coupling"]["native_fima"]["history_path"] = str(history.resolve(strict=True))
     else:
         materials = read_yaml(baseline / "materials.yaml")

@@ -10,7 +10,7 @@ import numpy as np
 from z3st.coupling.openmc.conservative_transfer import cylindrical_volumes
 
 
-SCREENING = Path(__file__).resolve().parents[2] / "neutronics/fe_position_screening_2013/production_run"
+SCREENING = Path(__file__).resolve().parents[3] / "verification/neutronics/fe_position_screening_2013/production_run"
 ORIGIN_CM = 8.81
 
 

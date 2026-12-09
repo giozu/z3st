@@ -13,6 +13,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 CASES = HERE.parent
+REGRESSION = HERE.parents[2] / "regression"
 OUT = HERE / "figures"
 COLORS = ("#245b76", "#ae4d35", "#56805d")
 TITLES = {
@@ -64,7 +65,7 @@ def maps(kind, points, quads, fields, length):
 
 
 def fe101():
-    base = CASES / "fe101_full_2D_reference"
+    base = REGRESSION / "fe101/fe101_full_2D_reference"
     with h5py.File(base / "fields/fields.h5", "r") as h:
         def field(name):
             state, = h["Function"][name].values()
@@ -72,13 +73,13 @@ def fe101():
         q = field("qdot_native_OpenMC_W_m3")
         fima = field("FIMA_native_OpenMC")
         temp = field("Temperature")
-        results = read("fe101_full_2D_reference/reference_results.json")["reference"]["full"]
+        results = json.loads((base / "reference_results.json").read_text())["reference"]["full"]
         np.testing.assert_allclose([temp.max(), fima.max()], [results["Tmax_K"], results["coupling"]["FIMA_max"]])
         maps("fe101", h["Mesh/mesh/geometry"][:, :2], h["Mesh/mesh/topology"][:],
              [("q‴ nativo (MW/m³)", q * 1e-6, "viridis", "cell"),
               ("FIMA nativa (×10⁻⁶)", fima * 1e6, "cividis", "cell"),
               ("Temperatura (K)", temp, "inferno", "node")], 355.6)
-    p = read("fe101_full_2D_reference/reference_profiles.json")["full"]
+    p = json.loads((base / "reference_profiles.json").read_text())["full"]
     profiles("fe101", (p["active_z_m"], p["gap_m"]), (
         ("Asse assieme", p["assembly_z_m"], p["assembly_uz_m"], "-"),
         ("Asse fuel attivo", p["active_z_m"], p["fuel_axis_uz_m"], "--"),
@@ -87,7 +88,8 @@ def fe101():
 
 
 def fe103():
-    b = read("fe103_full_2D_static/results.json")["runs"]["nominal"]["B"]
+    results = REGRESSION / "fe103/fe103_full_2D_static/results.json"
+    b = json.loads(results.read_text())["runs"]["nominal"]["B"]
     with np.load(HERE / "data/fe103_B_maps.npz") as data:
         np.testing.assert_allclose([data["T_K"].max(), data["q_W_m3"].max()],
                                    [b["Tmax_K"], b["q_fuel_W_m3"]["max"]], rtol=1e-12)

@@ -5,7 +5,7 @@ This is a thermo-mechanical parametric stress test at fixed 3500 h irradiation s
 Run from the repository's `z3st` Conda environment:
 
 ```bash
-python z3st/cases/verification/coupling/fe101_power_stress_test/run_power_stress_test.py
+python z3st/triga/verification/coupling/fe101_power_stress_test/run_power_stress_test.py
 ```
 
 The runner reads the existing verified `fe101_native_power/runs/full_native` configuration and native CSV. It uses the committed OpenMC native transfer path without reimplementing transfer or invoking OpenMC. All four stationary solves evaluate the final 3500 h state directly. Only the local power CSV's `deposited_power_W` column is multiplied by 1, 1.5, 2 or 3; native FIMA reads the original source unchanged. Mesh, material cards, physics and solver settings come from the verified case. No input or output in another case is written.

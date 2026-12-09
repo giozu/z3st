@@ -1,4 +1,4 @@
-# Adapted from z3st/cases/verification/fuel_element/fe103_full_2D/mesh.py solely to parameterize cell counts.
+# Adapted from z3st/triga/regression/fe103/fe103_full_2D/mesh.py solely to parameterize cell counts.
 """Conforming FE103 blocks, with an unmeshed annular gap."""
 
 from collections import defaultdict

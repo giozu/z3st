@@ -14,8 +14,8 @@ from z3st.coupling.openmc.depletion_fields import DepletionHistory
 
 CASE = Path(__file__).resolve().parent
 PROJECT = CASE.parents[3]
-REFERENCE = PROJECT/'cases/regression/101_rod_2D'
-SOURCE = PROJECT/'cases/verification/neutronics/fe101_10x10_depletion/preparation/high_statistics_40000_40_15/run_3500h_ED/postprocessing/zest_FIMA_2D_10x10.csv'
+REFERENCE = PROJECT/'triga/regression/101_rod_2D'
+SOURCE = PROJECT/'triga/verification/neutronics/fe101_10x10_depletion/preparation/high_statistics_40000_40_15/run_3500h_ED/postprocessing/zest_FIMA_2D_10x10.csv'
 
 
 def synthetic_table(history, path, kind):

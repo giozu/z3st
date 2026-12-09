@@ -5,7 +5,7 @@ Prototipo termoelastico assialsimmetrico con quote nominali della Fig. 2.6 di Ch
 Dalla radice del repository, con l’ambiente Z3ST attivo:
 
 ```bash
-case_dir=z3st/cases/verification/fuel_element/fe103_full_2D
+case_dir=z3st/triga/regression/fe103/fe103_full_2D
 run_dir=$(mktemp -d)
 export XDG_CACHE_HOME="$run_dir/cache" MPLCONFIGDIR="$run_dir/matplotlib"
 export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1

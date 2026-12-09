@@ -16,7 +16,7 @@ Lo script seleziona il materiale tramite `MaterialID` e identifica le facce nell
 Dalla radice del repository, con l’ambiente Python Z3ST attivo:
 
 ```bash
-python z3st/cases/verification/fuel_element/fe101_axial_elongation/diagnostics.py
+python z3st/triga/verification/fuel_element/fe101_axial_elongation/diagnostics.py
 ```
 
 Lo script restituisce JSON su stdout e termina con errore se le tre metriche di milestone si discostano di oltre 1 µm da 377, 59 e 110 µm. Controlla inoltre temperatura, von Mises, gap, pressione e massimo radiale del fuel rispetto ai diagnostici già salvati. [`results.json`](results.json) contiene il risultato in unità SI e gli hash SHA-256 dei tre input.

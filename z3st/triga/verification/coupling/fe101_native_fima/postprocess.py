@@ -65,7 +65,7 @@ def main():
     after={path:digest(ROOT/path) for path in before}
     assert before==after
     (CASE/'protected_manifest_after.json').write_text(json.dumps(after,indent=2)+'\n')
-    audit=ROOT/'z3st/cases/verification/neutronics/fe101_5x5_depletion/preparation/high_statistics_40000_40_15/run_3500h_ED/postprocessing/reporting_correction_protected_files.json'
+    audit=ROOT/'z3st/triga/verification/neutronics/fe101_5x5_depletion/preparation/high_statistics_40000_40_15/run_3500h_ED/postprocessing/reporting_correction_protected_files.json'
     archived=json.loads(audit.read_text())['sha256']
     unchanged_operators=[]
     for rel in ['z3st/models/mechanical_model.py','z3st/models/thermal_model.py','z3st/core/solver.py','z3st/core/finite_element_setup.py']:

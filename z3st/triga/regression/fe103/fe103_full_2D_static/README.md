@@ -11,7 +11,7 @@ Il caso usa esclusivamente il tally di potenza 3×10 archiviato nello screening 
 Dalla radice del repository, con l’ambiente Z3ST attivo:
 
 ```bash
-case_dir=z3st/cases/verification/fuel_element/fe103_full_2D_static
+case_dir=z3st/triga/regression/fe103/fe103_full_2D_static
 run_dir=$(mktemp -d)
 export XDG_CACHE_HOME="$run_dir/cache" MPLCONFIGDIR="$run_dir/matplotlib"
 export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1

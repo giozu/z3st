@@ -15,13 +15,13 @@ Regressioni s=0/OFF e s=1/full-native (tutti i 21 stati e campi primari finali):
     "PASS": true,
     "max_temperature_difference_K": 1.3073986337985843e-11,
     "max_displacement_difference_m": 2.710505431213761e-18,
-    "reference": "/home/simone/z3st/z3st/cases/verification/coupling/fe101_swelling_ablation/runs/swelling_off"
+    "reference": "/home/simone/z3st/z3st/triga/verification/coupling/fe101_swelling_ablation/runs/swelling_off"
   },
   "1.0": {
     "PASS": true,
     "max_temperature_difference_K": 1.1596057447604835e-11,
     "max_displacement_difference_m": 5.5294310796760726e-18,
-    "reference": "/home/simone/z3st/z3st/cases/verification/coupling/fe101_native_power/runs/full_native"
+    "reference": "/home/simone/z3st/z3st/triga/verification/coupling/fe101_native_power/runs/full_native"
   }
 }
 ```

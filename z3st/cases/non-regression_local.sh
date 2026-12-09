@@ -6,7 +6,7 @@
 # Date  : 2026-06-11
 #
 # Membership is discovered: every directory under
-# cases/ that has both an Allrun and a blessed output/non-regression_gold.json
+# cases/ or triga/ that has both an Allrun and a blessed output/non-regression_gold.json
 # is part of the local suite. sandbox/ is never scanned (explicitly
 # unprotected work lives there). Exceptions go in suite_exclude.txt,
 # one case per line, with a reason as a trailing comment.
@@ -24,16 +24,20 @@
 # --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
 
 ROOT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+TRIGA_DIR="$(dirname "$ROOT_DIR")/triga"
 EXCLUDE_FILE="${ROOT_DIR}/suite_exclude.txt"
 SUMMARY_FILE="${ROOT_DIR}/non-regression_summary.txt"
 
 # --.. ..- .-.. .-.. --- discovery --.. ..- .-.. .-.. ---
 mapfile -t DISCOVERED < <(
-    find -H "$ROOT_DIR" "$ROOT_DIR/regression/101_rod_2D" "$ROOT_DIR/studies/triga_pin" \
-        "$ROOT_DIR/verification/fuel_element" "$ROOT_DIR/verification/coupling" "$ROOT_DIR/verification/neutronics" \
+    find "$ROOT_DIR" "$TRIGA_DIR" \
         -type d -name sandbox -prune -o -type f -name Allrun -printf '%h\n' \
     | while read -r d; do
-          [[ -f "$d/output/non-regression_gold.json" ]] && echo "${d#"$ROOT_DIR"/}"
+          [[ -f "$d/output/non-regression_gold.json" ]] || continue
+          case "$d" in
+              "$TRIGA_DIR"/*) echo "../triga/${d#"$TRIGA_DIR"/}" ;;
+              *) echo "${d#"$ROOT_DIR"/}" ;;
+          esac
       done | sort -u
 )
 

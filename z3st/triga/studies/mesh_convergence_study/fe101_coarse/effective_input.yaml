@@ -49,11 +49,11 @@ coupling:
     enabled: true
     material: fuel
     axial_origin_cm: 10.2
-    history_path: /home/simone/z3st/z3st/cases/verification/neutronics/fe101_10x10_depletion/preparation/high_statistics_40000_40_15/run_3500h_ED/postprocessing/zest_FIMA_2D_10x10.csv
+    history_path: /home/simone/z3st/z3st/triga/verification/neutronics/fe101_10x10_depletion/preparation/high_statistics_40000_40_15/run_3500h_ED/postprocessing/zest_FIMA_2D_10x10.csv
   native_power:
     enabled: true
     material: fuel
     axial_origin_cm: 10.2
-    history_path: /home/simone/z3st/z3st/cases/verification/neutronics/fe101_10x10_depletion/preparation/high_statistics_40000_40_15/run_3500h_ED/postprocessing/zest_FIMA_2D_10x10.csv
+    history_path: /home/simone/z3st/z3st/triga/verification/neutronics/fe101_10x10_depletion/preparation/high_statistics_40000_40_15/run_3500h_ED/postprocessing/zest_FIMA_2D_10x10.csv
 time:
 - 12600000

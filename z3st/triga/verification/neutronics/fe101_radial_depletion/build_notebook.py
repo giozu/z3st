@@ -48,9 +48,9 @@ RUN_POSTPROCESS = False
 EXPORT_PREPARED_INPUTS = True
 CASE_DIR = Path(globals().get("FE101_CASE_DIR", Path.cwd()))
 if not (CASE_DIR/"radial_geometry.py").is_file():
-    CASE_DIR = next(parent/"z3st/cases/verification/neutronics/fe101_radial_depletion"
+    CASE_DIR = next(parent/"z3st/triga/verification/neutronics/fe101_radial_depletion"
                     for parent in [Path.cwd(), *Path.cwd().parents]
-                    if (parent/"z3st/cases/verification/neutronics/fe101_radial_depletion/radial_geometry.py").is_file())
+                    if (parent/"z3st/triga/verification/neutronics/fe101_radial_depletion/radial_geometry.py").is_file())
 SOURCE_MODEL = CASE_DIR.parent/"fe101_geometry_static/source_model.py"
 OUTPUT_ROOT = Path(globals().get("FE101_OUTPUT_ROOT", CASE_DIR/"preparation"))
 PREPARED_DIR = OUTPUT_ROOT/"prepared_inputs"
