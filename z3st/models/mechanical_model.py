@@ -37,16 +37,25 @@ class MechanicalModel:
             print(f"  {key:<20}: {value}")
 
         # Inserisco il blocco del modello gas
-        try:
-            from gas_pressure import GasPressureModel
-        except ImportError:
-            from .gas_pressure import GasPressureModel
+        from z3st.models.gas_pressure import GasPressureModel
 
-        p0_init = float(self.mech_cfg.get("gas_p0", 4.1e6))
-        T0_init = float(self.mech_cfg.get("gas_T0", 823.0))
-        r_clad_in0 = float(self.mech_cfg.get("r_clad_in0", 4.18e-3))
-        r_fuel0 = float(self.mech_cfg.get("r_fuel0", 4.095e-3))
-        height0 = float(self.mech_cfg.get("height0", 77.0e-3))
+        p0_init = float(self.mech_cfg["gas_p0"])
+        T0_init = float(self.mech_cfg["gas_T0"])
+        r_clad_in0 = float(self.mech_cfg["r_clad_in0"])
+        r_fuel0 = float(self.mech_cfg["r_fuel0"])
+        height0 = float(self.mech_cfg["height0"])
+
+        # Determine coordinate columns based on regime and topology dimension
+        # axisymmetric: (r, z) -> r=0, axial(z)=1
+        # 2d: (x, y) -> r=0, axial(y)=1
+        # 1d: (z) -> r=0, axial(z)=0
+        # 3d: (x, y, z) -> r=0 (or 1), axial(z)=2
+        if self.mgr.tdim == 1:
+            r_col, y_col = 0, 0
+        elif self.regime in ["axisymmetric", "2d"]:
+            r_col, y_col = 0, 1
+        else:  # 3d
+            r_col, y_col = 0, 2
 
         self.gas_pressure_model = GasPressureModel(
             p0=p0_init,
@@ -54,6 +63,8 @@ class MechanicalModel:
             r_clad_in0=r_clad_in0,
             r_fuel0=r_fuel0,
             height0=height0,
+            r_col=r_col,
+            y_col=y_col,
         )
         self._last_gas_step = -1
         # --- Fine blocco

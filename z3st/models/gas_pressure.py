@@ -7,11 +7,11 @@ class GasPressureModel:
 
     def __init__(
         self,
-        p0: float = 4.1e6,
-        T0: float = 823.0,
-        r_clad_in0: float = 4.18e-3,
-        r_fuel0: float = 4.095e-3,
-        height0: float = 77.0e-3,
+        p0: float,
+        T0: float,
+        r_clad_in0: float,
+        r_fuel0: float,
+        height0: float,
         r_col: int = 0,
         y_col: int = 1,
     ):

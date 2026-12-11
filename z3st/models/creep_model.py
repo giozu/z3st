@@ -351,7 +351,15 @@ class CreepModel:
                 tmp.interpolate(c["n"], cells0=cells)
                 n = tmp.x.array[dofs].copy()
 
-            G = float(getattr(material["G"], "value", material["G"]))
+            # G = float(getattr(material["G"], "value", material["G"])) # Commento questa riga e aggiungo le due righe seguenti
+            # Usa G_0 temperatura-dipendente se disponibile, altrimenti fallback a G
+            # G = material.get("G_0", float(getattr(material["G"], "value", material["G"])))
+            G_val = material.get("G_0")
+            if G_val is None:
+                # Fallback sicuro: non chiamare float() su UFL
+                G_raw = material["G"]
+                G_val = float(getattr(G_raw, "value", G_raw)) if not hasattr(G_raw, "ufl_shape") else 0.0
+            G = G_val
 
             # Qui riprende il codice originale
             Cdt = dt * self._creep_irr_C(material)

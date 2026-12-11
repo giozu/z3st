@@ -12,8 +12,8 @@ solver_settings:
   max_iters: 100
   relax_T: 1.0
   relax_u: 1.0
-  relax_aitken: false
-  relax_adaptive: false
+  relax_aitken: true
+  relax_adaptive: true
 
 models:
   thermal: true
@@ -34,6 +34,11 @@ mechanical:
   stag_tol: 1e-6
   convergence: rel_norm
   order: 1
+  gas_p0: 4.1e6
+  gas_T0: 823.0
+  r_clad_in0: 4.18e-3
+  r_fuel0: 4.09e-3
+  height0: 77.0e-3
 
 # dt = 5 s below ~1000 K (creep negligible), 0.5 s, 0.25 s, then 0.1 s above 1143 K (t > 80 s)
 time: [0.0, 45.0, 70.0, 80.0, 87.5]
