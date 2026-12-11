@@ -14,6 +14,7 @@ import ufl
 from dolfinx.fem.petsc import NonlinearProblem
 from petsc4py import PETSc
 
+from z3st.models.gas_pressure import GasPressureModel
 from z3st.core.solver import (
     aitken_omega,
     as_bool,
@@ -35,39 +36,6 @@ class MechanicalModel:
         print("[MechanicalModel] options loaded from input.yaml:")
         for key, value in self.mech_cfg.items():
             print(f"  {key:<20}: {value}")
-
-        # Inserisco il blocco del modello gas
-        from z3st.models.gas_pressure import GasPressureModel
-
-        p0_init = float(self.mech_cfg["gas_p0"])
-        T0_init = float(self.mech_cfg["gas_T0"])
-        r_clad_in0 = float(self.mech_cfg["r_clad_in0"])
-        r_fuel0 = float(self.mech_cfg["r_fuel0"])
-        height0 = float(self.mech_cfg["height0"])
-
-        # Determine coordinate columns based on regime and topology dimension
-        # axisymmetric: (r, z) -> r=0, axial(z)=1
-        # 2d: (x, y) -> r=0, axial(y)=1
-        # 1d: (z) -> r=0, axial(z)=0
-        # 3d: (x, y, z) -> r=0 (or 1), axial(z)=2
-        if self.mgr.tdim == 1:
-            r_col, y_col = 0, 0
-        elif self.regime in ["axisymmetric", "2d"]:
-            r_col, y_col = 0, 1
-        else:  # 3d
-            r_col, y_col = 0, 2
-
-        self.gas_pressure_model = GasPressureModel(
-            p0=p0_init,
-            T0=T0_init,
-            r_clad_in0=r_clad_in0,
-            r_fuel0=r_fuel0,
-            height0=height0,
-            r_col=r_col,
-            y_col=y_col,
-        )
-        self._last_gas_step = -1
-        # --- Fine blocco
 
     # BC types handled per displacement component (single sub-space).
     _COMPONENT_BC_TYPES = (
@@ -136,13 +104,15 @@ class MechanicalModel:
                     self._add_dirichlet_bc(V_u, mat_type, bc_info, region_name, region_id, facets)
                 elif bc_type == "Neumann":
                     self._add_neumann_bc(V_u, mat_type, bc_info, region_name, region_id, facets)
+                elif bc_type == "RodPressure":
+                    self._add_rod_pressure_bc(mat_type, bc_info, region_name, region_id)
                 elif bc_type in self._COMPONENT_BC_TYPES:
                     self._add_component_bc(V_u, mat_type, bc_info, region_name, region_id, facets, bc_type)
                 elif bc_type in self._SLIP_BC_TYPES:
                     self._add_slip_bc(V_u, mat_type, region_name, facets, bc_type)
                 else:
                     print(f"  [ERROR] Unknown mechanical BC type '{bc_type}' for '{mat_type}'.")
-                    print(f"  Available are: Dirichlet, Dirichlet_x/y/z, Neumann, Clamp_x/y/z, Slip_x/y/z.")
+                    print(f"  Available are: Dirichlet, Dirichlet_x/y/z, Neumann, RodPressure, Clamp_x/y/z, Slip_x/y/z.")
                     sys.exit(1)
 
     @staticmethod
@@ -263,6 +233,36 @@ class MechanicalModel:
         })
 
         print(f"  [INFO] Neumann mechanical BC on '{mat_type}' → {region_name}: {initial_val} Pa (list loaded)")
+
+    def _add_rod_pressure_bc(self, mat_type, bc_info, region_name, region_id):
+        """Ideal-gas rod pressure (see models/gas_pressure.py). Keys: p0 (Pa),
+        T0 (K), r_fuel (m, default 0), V_plenum (m^3, default 0), cap (region
+        of the closed end that carries the plug load, optional)."""
+        if self.regime != "axisymmetric":
+            print(f"  [ERROR] RodPressure needs the axisymmetric regime (got '{self.regime}').")
+            sys.exit(1)
+        cap_name = bc_info.get("cap")
+        cap_id = None
+        if cap_name is not None:
+            cap_id = self.label_map.get(cap_name)
+            if cap_id is None:
+                print(f"  [ERROR] RodPressure cap region '{cap_name}' not found in label_map.")
+                sys.exit(1)
+        gas = GasPressureModel(self.mesh, region_id, bc_info["p0"], bc_info["T0"],
+                               r_fuel=bc_info.get("r_fuel", 0.0),
+                               V_plenum=bc_info.get("V_plenum", 0.0), cap_id=cap_id)
+        # One traction entry per surface, sharing the gas model; values set at each step
+        for rid, rname in ((region_id, region_name), (cap_id, cap_name)):
+            if rid is None:
+                continue
+            const = dolfinx.fem.Constant(self.mesh, PETSc.ScalarType(0.0))
+            self.traction[mat_type].append({
+                "id": rid, "region_name": rname,
+                "value": const * self._regime_normal(), "const": const,
+                "raw": 0.0, "gas": gas,
+            })
+        print(f"  [INFO] RodPressure BC on '{mat_type}' → {region_name}"
+              f"{f' (cap: {cap_name})' if cap_name else ''}: p0 = {bc_info['p0']} Pa at T0 = {bc_info['T0']} K")
 
     def _add_component_bc(self, V_u, mat_type, bc_info, region_name, region_id, facets, bc_type):
         """Component-wise Dirichlet / Clamp on a single axis (x, y, z)."""
@@ -852,33 +852,16 @@ class MechanicalModel:
                         bc["const"].value = np.array(val, dtype=dolfinx.default_scalar_type)
                         print(f"  [INFO] Updating Displacement Dirichlet on region {bc['id']} → {val}")
 
-                # --- INSERISCI QUI (16 spazi) ---
-                if self.current_step > 0 and self._last_gas_step != self.current_step:
-                    if T_current is not None and hasattr(T_current, "x"):
-                        T_gas_curr = float(np.mean(T_current.x.array))
-                    else:
-                        t_curr = float(getattr(self, "current_time", self.current_step * getattr(self, "dt", 1.0)))
-                        T_gas_curr = min(1173.0, 823.0 + 4.0 * t_curr)
-
-                    p_gas_curr = self.gas_pressure_model.pressure(T_gas=T_gas_curr, u=u_old)
-                    for _, bc_list in self.traction.items():
-                        for bc in bc_list:
-                            if bc.get("region_name") == "inner":
-                                bc["raw"] = -float(p_gas_curr)
-                                bc["const"].value = np.array(-float(p_gas_curr), dtype=dolfinx.default_scalar_type)
-                                print(
-                                    f"  [INFO] Ideal-gas inner pressure update (step {self.current_step}): "
-                                    f"T={T_gas_curr:.2f} K -> p={p_gas_curr/1e6:.4f} MPa (traction={-p_gas_curr:.2f} Pa)"
-                                )
-                    self._last_gas_step = self.current_step
-                # --- FINE BLOCCO ---        
 
             # --- update step-dependent tractions ---
             for _, bc_list in self.traction.items():
                 for bc in bc_list:
                     raw = bc.get("raw", None)
 
-                    if isinstance(raw, list):
+                    if "gas" in bc:  # RodPressure, lagged on the start-of-step displacement
+                        bc["gas"].update(self.current_step, self.ds_tags, u_new, T_current)
+                        val = bc["gas"].traction(bc["id"])
+                    elif isinstance(raw, list):
                         val = self._value_at_step(raw)
                     elif isinstance(raw, (int, float)):
                         val = raw

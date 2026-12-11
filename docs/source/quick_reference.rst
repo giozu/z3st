@@ -127,6 +127,7 @@ boundary_conditions.yaml
      - {type: Clamp_y,   region: top, value: -1.0e-6}   # prescribed u_y (m)
      - {type: Slip_x,    region: xmin}            # u_x free, u_y = u_z = 0
      - {type: Neumann,   region: inner, traction: -1.0e6}   # (Pa) t = value * n
+     - {type: RodPressure, region: inner, p0: 4.1e6, T0: 823.0, r_fuel: 4.09e-3}   # ideal gas, axisymmetric
 
    damage:
      steel:

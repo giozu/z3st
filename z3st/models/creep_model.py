@@ -307,6 +307,9 @@ class CreepModel:
             "A": None if const_A else dolfinx.fem.Expression(ufl.as_ufl(A_T_ufl), pts),
             "n": None if (const_A or isinstance(n_ufl, (int, float)))
                  else dolfinx.fem.Expression(ufl.as_ufl(n_ufl), pts),
+            # G(T) from a temperature-dependent E/nu card, else a scalar
+            "G": dolfinx.fem.Expression(material["G"], pts)
+                 if ("_E_func" in material or "_nu_func" in material) else None,
             "n_const": float(material["creep_n"]) if const_A
                        else (float(n_ufl) if isinstance(n_ufl, (int, float)) else None),
             "inc": dolfinx.fem.Expression(
@@ -351,17 +354,12 @@ class CreepModel:
                 tmp.interpolate(c["n"], cells0=cells)
                 n = tmp.x.array[dofs].copy()
 
-            # G = float(getattr(material["G"], "value", material["G"])) # Commento questa riga e aggiungo le due righe seguenti
-            # Usa G_0 temperatura-dipendente se disponibile, altrimenti fallback a G
-            # G = material.get("G_0", float(getattr(material["G"], "value", material["G"])))
-            G_val = material.get("G_0")
-            if G_val is None:
-                # Fallback sicuro: non chiamare float() su UFL
-                G_raw = material["G"]
-                G_val = float(getattr(G_raw, "value", G_raw)) if not hasattr(G_raw, "ufl_shape") else 0.0
-            G = G_val
+            if c["G"] is None:
+                G = float(getattr(material["G"], "value", material["G"]))
+            else:
+                tmp.interpolate(c["G"], cells0=cells)
+                G = tmp.x.array[dofs].copy()
 
-            # Qui riprende il codice originale
             Cdt = dt * self._creep_irr_C(material)
 
             # Warm-started Newton on g(x) = x − Adt·(σ − 3Gx)^n − Cdt·(σ − 3Gx),

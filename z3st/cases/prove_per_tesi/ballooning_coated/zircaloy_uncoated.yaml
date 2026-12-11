@@ -1,5 +1,5 @@
 name: Zircaloy-4 Cladding (LOCA high-T creep & beta-phase, OPERA-HPC D2.1)
-E: 6.5e+10
+E: materials.zircaloy.E  # Pa, MATPRO alpha phase: 63.7 GPa (823 K) -> 44.6 GPa (1173 K)
 nu: 0.34                # -
 k: 18.0                 # W/(m*K)
 cp: 330.0               # J/(kg*K)

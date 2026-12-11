@@ -789,6 +789,16 @@ Mechanical conditions
    * - ``Neumann``
      - ``traction`` (Pa), scalar or a list with one value per time point
      - :math:`\boldsymbol{\sigma}\mathbf{n} = t\,\mathbf{n}`.
+   * - ``RodPressure``
+     - ``p0`` (Pa), ``T0`` (K), ``r_fuel`` (m, default 0), ``V_plenum``
+       (m³, default 0)
+     - Ideal-gas pressure on the inner clad surface, ``axisymmetric`` only.
+       The moles are set by ``p0`` at ``T0`` in the undeformed gas volume;
+       each step :math:`p = nRT_{gas}/V(\mathbf u)`, with :math:`V` the volume
+       inside the deformed region minus a rigid fuel column of radius
+       ``r_fuel``, plus ``V_plenum``, and :math:`T_{gas}` the mean
+       temperature on the region. :math:`p` uses the displacement at the start
+       of the step.
 
 The scalar traction acts along the outward normal :math:`\mathbf{n}`. A positive
 value is a tension. A pressure :math:`p` on a surface is ``traction: -p``.
@@ -991,7 +1001,8 @@ Available cards
 
 Python modules in the same directory: ``ceramic.py``, ``oxide.py``,
 ``fuel_thermal.py`` (UO\ :sub:`2` ``k(T)``), ``magni_mox_thermal.py`` (MA-MOX
-``k``), ``zircaloy_E.py`` (``E(T)``, a constant 99.3 GPa),
+``k``), ``zircaloy_E.py`` (``E(T)``, a constant 99.3 GPa), ``chromium.py``
+(Cr ``E(T)`` and thermal strain), ``zircaloy.py`` (MATPRO ``E(T)``),
 ``fuel_swelling.py`` and ``sciantix_swelling.py`` (eigenstrains),
 ``fuel_profiles.py`` (radial and axial power profiles).
 

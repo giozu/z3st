@@ -617,17 +617,6 @@ class Spine(
                 mat["lmbda"] = E_T * nu_T / ((1 + nu_T) * (1 - 2 * nu_T))
                 mat["G"] = E_T / (2 * (1 + nu_T))
                 mat["bulk_modulus"] = E_T / (3 * (1 - 2 * nu_T))
-                # Valori float a T_ref per predittore numpy creep (approssimazione scalare). # Modifica del 11/12/2026 
-                T_ref = mat.get("T_ref", 823.0)
-                E_ref = float(mat["_E_func"](T_ref)) if "_E_func" in mat else float(mat["E"])
-                nu_ref = float(mat["_nu_func"](T_ref)) if "_nu_func" in mat else float(mat["nu"])
-                mat["lmbda_0"] = E_ref * nu_ref / ((1 + nu_ref) * (1 - 2 * nu_ref))
-                mat["G_0"] = E_ref / (2 * (1 + nu_ref))
-                mat["bulk_modulus_0"] = E_ref / (3 * (1 - 2 * nu_ref))
-                mat["E_0"] = E_ref
-                print(f"\nE/nu expression for {name} → lmbda, G built as UFL(T)")
-                print(f"  Creep predictor usa G_0 = {mat['G_0']:.2e} Pa (a T_ref={T_ref} K)")
-                # Ora riprende il codice originario
                 print(f"\nE/nu expression for {name} → lmbda, G built as UFL(T)")
 
             if "_Gc_func" in mat:

@@ -1,11 +1,10 @@
 name: Chromium
-# E: 2.228e+11              # Pa (stima a ~1100 K da 264110 - 10*T - 0.025*T^2 MPa; usa E costante col predittore di creep)
-E: materials.chromium_E.E   # Pa, temperatura-dipendente: (264110 - 10*T - 0.025*T^2) * 1e6
-nu: 0.21                    # -
+E: chromium.E     # Pa, E(T) = 264110 - 10 T - 0.025 T^2 MPa (Wagih 2018; OPERA-HPC D2.1 Tab. 5)
+nu: 0.22                    # - (Simmons & Wang 1971, in Aragon 2025)
 k: 76.0                     # W/(m*K)
 cp: 520.0                   # J/(kg*K)
 rho: 7190.0                 # kg/m^3
-alpha: 8.2e-6               # 1/K
+eigenstrain: chromium.thermal_strain  # thermal strain from alpha(T), Holzwarth & Stamm 2002
 T_ref: 823.0                # K
 T_initial: 823.0            # K
 

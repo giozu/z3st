@@ -39,26 +39,32 @@ s_rr, s_tt, s_zz = S[:, :, 0], S[:, :, 4], S[:, :, 8]
 zr = r < R_int  # Zircaloy cells
 cr = r > R_int  # Chromium cells
 
-# Radial profiles at the last step
+# Radial profiles at the step "step"
+# step = 0  # first step, initial time
+step = -1 # last step, final time
+
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
 
-ax1.plot(r[zr] * 1e3, s_rr[-1, zr], "o-", label=r"$\sigma_{rr}$")
-ax1.plot(r[zr] * 1e3, s_tt[-1, zr], "o-", label=r"$\sigma_{\theta\theta}$")
-ax1.plot(r[zr] * 1e3, s_zz[-1, zr], "o-", label=r"$\sigma_{zz}$")
+ax1.plot(r[zr] * 1e3, s_rr[step, zr], "o-", label=r"$\sigma_{rr}$")
+ax1.plot(r[zr] * 1e3, s_tt[step, zr], "o-", label=r"$\sigma_{\theta\theta}$")
+ax1.plot(r[zr] * 1e3, s_zz[step, zr], "o-", label=r"$\sigma_{zz}$")
 ax1.set_title("Zircaloy")
 ax1.set_xlabel("Radius (mm)")
 ax1.set_ylabel("Stress (MPa)")
 ax1.grid(alpha=0.5)
 ax1.legend()
 
-ax2.plot(r[cr] * 1e3, s_rr[-1, cr], "o-", label=r"$\sigma_{rr}$")
-ax2.plot(r[cr] * 1e3, s_tt[-1, cr], "o-", label=r"$\sigma_{\theta\theta}$")
-ax2.plot(r[cr] * 1e3, s_zz[-1, cr], "o-", label=r"$\sigma_{zz}$")
+ax2.plot(r[cr] * 1e3, s_rr[step, cr], "o-", label=r"$\sigma_{rr}$")
+ax2.plot(r[cr] * 1e3, s_tt[step, cr], "o-", label=r"$\sigma_{\theta\theta}$")
+ax2.plot(r[cr] * 1e3, s_zz[step, cr], "o-", label=r"$\sigma_{zz}$")
 ax2.set_title("Chromium")
 ax2.set_xlabel("Radius (mm)")
 ax2.set_ylabel("Stress (MPa)")
 ax2.grid(alpha=0.5)
 ax2.legend()
+
+# title
+fig.suptitle(f"Stress profiles at z = {z_mid * 1e3:.1f} mm, t = {times[step]:.1f} s")
 
 fig.tight_layout()
 fig.savefig("output/stress_midheight.png", dpi=200)

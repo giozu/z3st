@@ -512,8 +512,10 @@ model is on), ``swelling`` (constant :math:`\Delta V/V`) and ``eigenstrain``
 **Boundary conditions** (``mechanical:`` block of ``boundary_conditions.yaml``):
 ``Dirichlet`` (full vector ``displacement``), ``Dirichlet_x/y/z`` (one
 component), ``Clamp_x/y/z`` (one component set to zero), ``Slip_x/y/z`` (the
-named component free, the others zero) and ``Neumann`` (key ``traction``, a
-normal traction :math:`t_N\boldsymbol n`). Values may be lists with one entry
+named component free, the others zero), ``Neumann`` (key ``traction``, a
+normal traction :math:`t_N\boldsymbol n`) and ``RodPressure`` (ideal-gas
+pressure :math:`p = nRT_{gas}/V(\boldsymbol u)` with fixed moles, see the
+usage guide). Values may be lists with one entry
 per generated time point (the sum of the intervals plus one).
 
 **Weak form** (linear elastic path):

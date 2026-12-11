@@ -16,7 +16,6 @@
 #
 # See NOTICE for the full MIT text.
 
-# from cases.benchmarks.damage.sen_shear.plot_energy_balance import Gc
 import dolfinx
 import dolfinx.fem.petsc
 import numpy as np
@@ -140,12 +139,9 @@ class CohesiveModel:
         p_c = float(material["p_c"])
 
         if self.scalar_eigenstrain:
-            # return Gc * float(material["E"]) / p_c**2 # Commento questa riga e aggiungo le due seguenti
-            E_val = material.get("E_0", float(getattr(material["E"], "value", material["E"])))
-            return Gc * E_val / p_c**2
+            return Gc * float(material["E"]) / p_c**2
 
-        mu = float(material["G"]) # Commento e aggiungo la riga seguente
-        mu = material.get("G_0", float(getattr(material["G"], "value", material["G"])))
+        mu = float(material["G"])
         kappa = float(material["bulk_modulus"])
         tau_c = float(material["tau_c"])
 
