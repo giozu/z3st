@@ -34,6 +34,7 @@ mechanical:
   stag_tol: 1e-6
   convergence: rel_norm
   order: 1
+  finite_strain: true # total Lagrangian, Hencky elasticity in log strain space
 
 # dt = 5 s below ~1000 K (creep negligible), 0.5 s, 0.25 s, then 0.1 s above 1143 K (t > 80 s)
 time: [0.0, 45.0, 70.0, 80.0, 87.5]

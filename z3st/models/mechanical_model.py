@@ -236,8 +236,9 @@ class MechanicalModel:
 
     def _add_rod_pressure_bc(self, mat_type, bc_info, region_name, region_id):
         """Ideal-gas rod pressure (see models/gas_pressure.py). Keys: p0 (Pa),
-        T0 (K), r_fuel (m, default 0), V_plenum (m^3, default 0), cap (region
-        of the closed end that carries the plug load, optional)."""
+        T0 (K), r_fuel (m, default 0), V_plenum (m^3, default 0), T_plenum (K,
+        default: the gas temperature), cap (region of the closed end that
+        carries the plug load, optional)."""
         if self.regime != "axisymmetric":
             print(f"  [ERROR] RodPressure needs the axisymmetric regime (got '{self.regime}').")
             sys.exit(1)
@@ -250,7 +251,8 @@ class MechanicalModel:
                 sys.exit(1)
         gas = GasPressureModel(self.mesh, region_id, bc_info["p0"], bc_info["T0"],
                                r_fuel=bc_info.get("r_fuel", 0.0),
-                               V_plenum=bc_info.get("V_plenum", 0.0), cap_id=cap_id)
+                               V_plenum=bc_info.get("V_plenum", 0.0), cap_id=cap_id,
+                               T_plenum=bc_info.get("T_plenum"))
         # One traction entry per surface, sharing the gas model; values set at each step
         for rid, rname in ((region_id, region_name), (cap_id, cap_name)):
             if rid is None:
@@ -464,6 +466,83 @@ class MechanicalModel:
 
         return ufl.variable(F_def)
 
+    # --. finite strain (mechanical: finite_strain: true) --..
+    #
+    # Total Lagrangian, Hencky elasticity in logarithmic strain space (Miehe,
+    # Apel & Lambrecht, CMAME 191, 2002): E = ½ ln C replaces ε, the stress T
+    # conjugate to E follows the small-strain laws unchanged (Lamé, Norton
+    # radial return with additive ε* and ε_cr), virtual work is ∫ T : δE dV and
+    # the Cauchy stress is σ = J⁻¹ F S Fᵀ with S = 2 T : ∂E/∂C. Exact for large
+    # creep strain; the elastic part is the quadratic Hencky energy, accurate
+    # for elastic strains of a few per cent. Axisymmetric only.
+
+    def finite_strain(self):
+        return as_bool(self.mech_cfg.get("finite_strain", False))
+
+    def _check_finite_strain(self):
+        if self.regime != "axisymmetric":
+            raise ValueError("mechanical.finite_strain needs the axisymmetric regime")
+        if any(self.on.get(m, False) for m in ("damage", "cohesive", "contact")):
+            raise ValueError("mechanical.finite_strain is not combined with damage, cohesive or contact")
+        for name, mat in self.materials.items():
+            if mat.get("constitutive_mode", "lame") != "lame":
+                raise ValueError(f"mechanical.finite_strain: material '{name}' must use the lame route")
+
+    @staticmethod
+    def _log_strain_C(C):
+        """E = ½ ln C for an axisymmetric C (θ principal). The r–z block B is
+        2×2 SPD: ln B = ½ ln(det B) I + (g(q)/m)(B − m I), m = tr B / 2,
+        q = 1 − det B / m², g(q) = atanh(√q)/√q = Σ q^k/(2k+1). The series
+        (q < 1/4, 15 terms, error < 1e-10) keeps E and its AD derivative
+        finite at B ∝ I."""
+        a, c = C[0, 0], C[2, 2]
+        b = 0.5 * (C[0, 2] + C[2, 0])
+        m = 0.5 * (a + c)
+        det = a * c - b * b
+        q = 1.0 - det / m**2
+        g_series = 1.0 / 29.0
+        for k in range(13, -1, -1):
+            g_series = 1.0 / (2 * k + 1) + q * g_series
+        s = ufl.sqrt(ufl.max_value(q, 0.25))
+        g = ufl.conditional(ufl.lt(q, 0.25), g_series, 0.5 * ufl.ln((1.0 + s) / (1.0 - s)) / s)
+        c0, c1 = 0.25 * ufl.ln(det), 0.5 * g / m
+        E_rz = c1 * b
+        return ufl.as_tensor([[c0 + c1 * (a - m), 0.0, E_rz],
+                              [0.0, 0.5 * ufl.ln(C[1, 1]), 0.0],
+                              [E_rz, 0.0, c0 + c1 * (c - m)]])
+
+    def kin_strain(self, u):
+        """Strain measure of the constitutive laws: ε (small strain) or E = ½ ln C."""
+        if not self.finite_strain():
+            return self.epsilon(u)
+        # One expression per u, so FFCx shares it between residual terms
+        c = getattr(self, "_kin_strain_cache", None)
+        if c is None or c[0] is not u:
+            F = self.deformation_gradient(u)
+            self._kin_strain_cache = c = (u, self._log_strain_C(F.T * F))
+        return c[1]
+
+    def virtual_strain(self, u, v):
+        """δε = ε(v), or δE = ∂E/∂u · v with finite strain."""
+        if not self.finite_strain():
+            return self.epsilon(v)
+        return ufl.derivative(self.kin_strain(u), u, v)
+
+    def cauchy_stress(self, u, T):
+        """σ = J⁻¹ F S Fᵀ, S = 2 ∂(T : E)/∂C at fixed T (T conjugate to E = ½ ln C)."""
+        F = self.deformation_gradient(u)
+        C = ufl.variable(F.T * F)
+        S = 2.0 * ufl.diff(ufl.inner(T, self._log_strain_C(C)), C)
+        return F * S * F.T / ufl.det(F)
+
+    def follower_traction(self, p, u):
+        """Normal traction p n da on the deformed surface, per unit reference
+        area: p J F⁻ᵀ N (Nanson), as the (r, z) vector."""
+        N = ufl.FacetNormal(self.mesh)
+        F = self.deformation_gradient(u)
+        t = p * ufl.det(F) * ufl.inv(F).T * ufl.as_vector([N[0], 0.0, N[1]])
+        return ufl.as_vector([t[0], t[2]])
+
     def sigma_mech(self, u, material):
         """
         Mechanical Cauchy stress σ(u).
@@ -521,7 +600,7 @@ class MechanicalModel:
 
             # Default isotropic Lamé
             elif regime == "3d" or regime == "axisymmetric" or regime == "2d":
-                eps = self.epsilon(u)
+                eps = self.kin_strain(u)
                 dim = eps.ufl_shape[0]
                 sigma = (
                     material["lmbda"] * ufl.tr(eps) * ufl.Identity(dim) + 2.0 * material["G"] * eps
@@ -813,6 +892,7 @@ class MechanicalModel:
             self.mech_cfg["solver"] == "linear"
             and not creep_present
             and not nonlinear_constitutive
+            and not self.finite_strain()
         )
 
         # Creep predictor at the current iterate, before assembling. Its
@@ -836,6 +916,9 @@ class MechanicalModel:
 
         if rebuild:
             print("\n[INFO] Assembling mechanical problem...")
+            if self.finite_strain():
+                self._check_finite_strain()
+                print("  [INFO] finite strain: Hencky elasticity in logarithmic strain space")
             if self.mech_cfg["solver"] == "linear" and creep_present:
                 print("  [INFO] creep active → mechanical step promoted to the nonlinear (SNES) path")
 
@@ -877,6 +960,9 @@ class MechanicalModel:
                     n_vec = self._regime_normal()
 
                     bc["value"] = bc["const"] * n_vec
+                    # Gas pressure follows the deformed inner surface
+                    if self.finite_strain() and "gas" in bc and bc["id"] == bc["gas"].inner_id:
+                        bc["value"] = self.follower_traction(bc["const"], u_new)
 
             u_m, v_m = ufl.TrialFunction(self.V_m), ufl.TestFunction(self.V_m)
             a_m, L_m = 0, 0
@@ -909,11 +995,12 @@ class MechanicalModel:
                         L_m -= w * ufl.inner(self.sigma_th(T_current, material), self.epsilon(v_m)) * dx
                 else:
                     mode = material.get("constitutive_mode", "lame")
+                    eps_v = self.virtual_strain(u_new, v_m)
                     if self.creep_active(material):
                         # Condensed implicit creep stress (creep_model.py). The
                         # eigenstrain ε* is inside σ(u) — no separate eigenstress.
                         sigma = self.creep_stress(u_new, material, T_current, self.dt)
-                        F_m += w * ufl.inner(sigma, self.epsilon(v_m)) * dx
+                        F_m += w * ufl.inner(sigma, eps_v) * dx
                         F_m -= w * ufl.dot(body_force, v_m) * dx
                     elif mode == "hyperelastic":
                         F_m += self.hyperelastic_residual(u_new, v_m, material, dx, w)
@@ -922,10 +1009,10 @@ class MechanicalModel:
                             F_m += w * ufl.inner(self.sigma_th(T_current, material), self.epsilon(v_m)) * dx
                     else:
                         sigma = self.sigma_mech(u_new, material)
-                        F_m += w * ufl.inner(sigma, self.epsilon(v_m)) * dx - w * ufl.dot(body_force, v_m) * dx
+                        F_m += w * ufl.inner(sigma, eps_v) * dx - w * ufl.dot(body_force, v_m) * dx
                         # Eigenstress on the residual — mirrors the linear path.
                         if self.applies_eigenstress(material):
-                            F_m += w * ufl.inner(self.sigma_th(T_current, material), self.epsilon(v_m)) * dx
+                            F_m += w * ufl.inner(self.sigma_th(T_current, material), eps_v) * dx
 
             # Traction BCs
             for label in self.materials:

@@ -1,0 +1,11 @@
+geometry_type: cylinder
+Ri: 0.00975
+Ro: 0.01025
+Lz: 0.001
+
+labels:
+  inner: 1
+  outer: 2
+  bottom: 3
+  top: 4
+  tube: 10

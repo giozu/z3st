@@ -1,0 +1,13 @@
+name: norton-tube
+E: 1.0e+11      # Pa
+nu: 0.3
+k: 20.0
+cp: 300.0
+rho: 6500.0
+T_ref: 1000.0   # K
+T_initial: 1000.0
+
+creep: norton
+creep_A0: 2.22e-25  # Pa^-3 s^-1: initial hoop rate ~1e-3 1/s at p = 1 MPa
+creep_n: 3.0
+creep_Q: 0.0        # isothermal

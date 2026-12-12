@@ -1,0 +1,8 @@
+mechanical:
+  # Constant pressure on the deformed bore: RodPressure with a huge plenum.
+  # u_z = 0 at both ends: with Norton flow s_zz = 0, so sigma_zz = sigma_hoop/2,
+  # the closed-end state.
+  tube:
+    - { type: RodPressure, region: inner, p0: 1.0e+6, T0: 1000.0, V_plenum: 1.0e+3 }
+    - { type: Clamp_y, region: bottom }
+    - { type: Clamp_y, region: top }

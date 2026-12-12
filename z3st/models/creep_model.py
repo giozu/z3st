@@ -74,93 +74,47 @@ class CreepModel:
         return material.get("creep", None) is not None
 
     def _creep_params(self, material, T):
-        # 1. Sicurezza: se la simulazione è solo meccanica (senza campo termico),
-        # prende la temperatura iniziale dalla scheda del materiale.
+        """Norton prefactor A(T) (Pa^-n s^-1) and exponent n.
+
+        Without ``y`` on the card: A0·exp(−Q/RT) and n from the card.
+
+        With ``y`` (Zircaloy LOCA, OPERA-HPC D2.1 Tables 3–4; Pastore et al.
+        2021): ln A, Q and n are interpolated by the β fraction y, set to 0
+        below T_onset(H, dT/dt). If the equivalent creep rate of the previous
+        converged step is ≤ 3e-3 s⁻¹ the interpolation runs α → 50/50
+        (superplastic node at y = 0.5) → β, otherwise α → β directly.
+        """
         if T is None:
             T = float(material.get("T_initial", material.get("T_ref", 293.15)))
 
-        # 2. Caso standard (se NON c'è "ys" nel materiale):
-        # usa i vecchi parametri fissi del file YAML, così non rompiamo i vecchi test.
         if "y" not in material:
             A0 = float(material["creep_A0"])
             Q = float(material["creep_Q"])
             n = float(material["creep_n"])
             return A0 * ufl.exp(-Q / (R_GAS * T)), n
 
-        # # 3. Caso LOCA (se c'è "ys" nel materiale):
-        # # Prende la frazione di fase beta y_s (collegata in spine.py)
-        # y = material["y"]
-
-        # # Parametri fase ALPHA (Tabella 3 del report D2.1, pag. 18)
-        # # Nota: nel report A è in MPa^-n, io moltiplico per (10^-6)^n per portarlo in Pascal
-        # n_alpha = 5.89
-        # A_alpha = 19370.0 * (1e-6 ** n_alpha)
-        # Q_alpha = 3.21e5 + 25.0 * (T - 923.15)  # in J/mol
-
-        # # Parametri fase BETA (Tabella 3 del report D2.1, pag. 18)
-        # n_beta = 3.78
-        # A_beta = 7.9 * (1e-6 ** n_beta)
-        # Q_beta = 1.42e5  # in J/mol
-
-        # # Interpolazione lineare tra fase alpha (1 - y) e fase beta (y)
-        # ln_A = (1.0 - y) * np.log(A_alpha) + y * np.log(A_beta)
-        # Q = (1.0 - y) * Q_alpha + y * Q_beta
-        # n = (1.0 - y) * n_alpha + y * n_beta
-
-        # # Calcola il termine completo A(T, y) = A * exp(-Q / RT)
-        # A_T = ufl.exp(ln_A) * ufl.exp(-Q / (R_GAS * T))
-        # return A_T, n
         H = float(material.get("hydrogen_content", 0.0))
         dT_dt = float(material.get("heating_rate", 4.0))
-
-        # 1. Soglia di transizione alpha -> alpha+beta (Tabella 4, pag. 18 D2.1)
         if dT_dt < 0.1:
             T_onset_default = 1083.0 - 0.152 * H
         else:
             T_onset_default = (1113.0 - 0.156 * H) * (dT_dt ** 0.0118)
-        T_onset = float(material.get("T_onset_override", T_onset_default)) # Questo blocco permette di sovrascrivere la temperatura di transizione se si vuole forzare un valore specifico, altrimenti usa il valore calcolato in base al contenuto di idrogeno e al tasso di riscaldamento.
-
-        y_raw = material["y"]
+        T_onset = float(material.get("T_onset_override", T_onset_default))
         y = ufl.conditional(ufl.ge(T, T_onset), material["y"], 0.0)
 
-        # 2. Fase ALPHA (Tabella 3, pag. 18 D2.1)
-        n_alpha = 5.89
-        A_alpha = 19370.0 * (1e-6 ** n_alpha) # (MPa^-n -> Pa^-n)
-        Q_alpha = 3.21e5 + 25.0 * (T - 923.15) # (J/mol)
+        # (ln A [A in Pa^-n s^-1], Q [J/mol], n) per phase; A in the tables is in MPa^-n
+        alpha = (np.log(19370.0) - 5.89 * np.log(1e6), 3.21e5 + 25.0 * (T - 923.15), 5.89)
+        sp = (np.log(0.24) - 2.33 * np.log(1e6), 1.02e5, 2.33)
+        beta = (np.log(7.9) - 3.78 * np.log(1e6), 1.42e5, 3.78)
 
-        # 3. Fase BETA (Tabella 3, pag. 18 D2.1)
-        n_beta = 3.78
-        A_beta = 7.9 * (1e-6 ** n_beta) # (MPa^-n -> Pa^-n)
-        Q_beta = 1.42e5 # (J/mol)
+        def lerp(a, b, w):
+            return tuple((1.0 - w) * ai + w * bi for ai, bi in zip(a, b))
 
-        # Interpolazione lineare tra fase alpha e fase beta (ramo eps_dot > 0.003 s^-1)
-        ln_A_hi = (1.0 - y) * np.log(A_alpha) + y * np.log(A_beta)
-        Q_hi = (1.0 - y) * Q_alpha + y * Q_beta
-        n_hi = (1.0 - y) * n_alpha + y * n_beta
-        A_T_hi = ufl.exp(ln_A_hi) * ufl.exp(-Q_hi / (R_GAS * T))
-
-        # 4. Ramo superplastico (Tabella 3: eps_dot <= 0.003 s^-1 nella regione mista)
-        n_sp = 2.33
-        A_sp = 0.24 * (1e-6 ** n_sp)
-        Q_sp = 1.02e5
-        A_T_sp = A_sp * ufl.exp(-Q_sp / (R_GAS * T))
-
-        # Attiva il ramo superplastico sopra T_onset finché la velocità di creep resta <= 0.003 s^-1
-        rate_sp = A_T_sp * (30.0e6 ** n_sp)
-        use_sp = ufl.And(ufl.ge(T, T_onset), ufl.le(rate_sp, 0.003))
-
-        A_T = ufl.conditional(use_sp, A_T_sp, A_T_hi)
-        n = ufl.conditional(use_sp, n_sp, n_hi)
-        return A_T, n
-
-    def _creep_A(self, material, T):
-        """Norton prefactor A(T) = A0·exp(−Q/RT). T may be a UFL field or a
-        float (mechanical-only runs fall back to the card's T_initial)."""
-        A0 = float(material["creep_A0"])
-        Q = float(material["creep_Q"])
-        if T is None:
-            T = float(material.get("T_initial", material.get("T_ref", 293.15)))
-        return A0 * ufl.exp(-Q / (R_GAS * T))
+        fast = lerp(alpha, beta, y)
+        slow = lerp(lerp(alpha, sp, ufl.min_value(2.0 * y, 1.0)), beta, ufl.max_value(2.0 * y - 1.0, 0.0))
+        is_slow = ufl.le(self._creep_rate(material["__label__"]), 3.0e-3)
+        lnA, Q, n = (ufl.conditional(is_slow, s, f) for s, f in zip(slow, fast))
+        return ufl.exp(lnA - Q / (R_GAS * T)), n
 
     def _creep_irr_C(self, material):
         """Irradiation-creep compliance C = B·φ (Pa⁻¹ s⁻¹): the linear-in-stress
@@ -178,7 +132,7 @@ class CreepModel:
         eps_cr_n = self._creep_field(material["__label__"])
         eps_star = self.eigenstrain(T, material) if self.applies_eigenstress(material) \
             else 0.0 * ufl.Identity(3)
-        eps_el_tr = self.epsilon(u) - eps_star - eps_cr_n
+        eps_el_tr = self.kin_strain(u) - eps_star - eps_cr_n
         G = material["G"]
         s_tr = 2.0 * G * ufl.dev(eps_el_tr)
         # Regularised von Mises trial stress: the floor only matters at
@@ -193,11 +147,6 @@ class CreepModel:
         a no-op in value but supplies the exact IFT consistent tangent."""
         _, s_tr, sig_eq_tr = self._creep_trial(u, material, T)
         G = material["G"]
-        # Commento queste due righe perché ora A(T) e n dipendono dalla fase (alppha/beta) e dal contenuto di idrogeno, quindi vanno calcolati dinamicamente 
-        # n = float(material["creep_n"])
-        # Adt = dt * self._creep_A(material, T)
-
-        # Aggiungo queste due righe per ottenere A(T) e n in base alla fase (alpha/beta) e al contenuto di idrogeno
         A_T, n = self._creep_params(material, T)
         Adt = dt * A_T
 
@@ -231,7 +180,7 @@ class CreepModel:
         can be built consistently."""
         eps_star = self.eigenstrain(T, material) if self.applies_eigenstress(material) \
             else 0.0 * ufl.Identity(3)
-        eps_el = self.epsilon(u) - eps_star - self._creep_field(material["__label__"])
+        eps_el = self.kin_strain(u) - eps_star - self._creep_field(material["__label__"])
         lmbda, G = material["lmbda"], material["G"]
         sigma = lmbda * ufl.tr(eps_el) * ufl.Identity(3) + 2.0 * G * eps_el
         return sigma, eps_el
@@ -281,6 +230,17 @@ class CreepModel:
             V = self._creep_space(())
             self._dgamma0[name] = dolfinx.fem.Function(V, name=f"CreepDGamma0_{name}")
         return self._dgamma0[name]
+
+    def _creep_rate(self, name):
+        """Equivalent creep rate Δγ/Δt (1/s) of the last converged step of
+        material ``name``, on its quadrature points; selects the D2.1
+        superplastic branch."""
+        if not hasattr(self, "_creep_rate_fields"):
+            self._creep_rate_fields = {}
+        if name not in self._creep_rate_fields:
+            V = self._creep_space(())
+            self._creep_rate_fields[name] = dolfinx.fem.Function(V, name=f"CreepRate_{name}")
+        return self._creep_rate_fields[name]
 
     def _creep_exprs(self, name, material, u, T, dt):
         """Compiled Expressions for material ``name``, rebuilt only when u, T
@@ -417,6 +377,9 @@ class CreepModel:
             delta.interpolate(c["inc"], cells0=cells)
             eps_cr.x.array[:] += delta.x.array
             eps_cr.x.scatter_forward()
+            rate = self._creep_rate(name)
+            rate.x.array[dofs] = self._creep_predictor(name).x.array[dofs] / dt
+            rate.x.scatter_forward()
 
             # Equivalent accumulated creep strain (diagnostic)
             arr = eps_cr.x.array.reshape(-1, 9)[dofs]

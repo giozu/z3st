@@ -10,7 +10,8 @@ The models are:
 
 - **Heat conduction**, stationary or transient, with Dirichlet, Neumann and
   Robin conditions and gap heat transfer between paired surfaces.
-- **Mechanical equilibrium** with small strains and four constitutive routes:
+- **Mechanical equilibrium** with small strains (finite strain in
+  logarithmic strain space, axisymmetric, as an option) and four constitutive routes:
   isotropic linear elasticity (``lame``), Neo-Hookean hyperelasticity
   (``hyperelastic``), J2 plasticity with linear isotropic hardening
   (``plasticity``) and a user stress function (``custom``). Norton thermal
@@ -77,7 +78,8 @@ The temperature :math:`T` satisfies
 with the time derivative omitted when ``thermal.analysis: stationary``
 (default) and discretised by backward Euler when
 ``thermal.analysis: transient``. The card keys are ``rho`` (kg/m³), ``cp``
-(J/(kg·K)) and ``k`` (W/(m·K)).
+(J/(kg·K)) and ``k`` (W/(m·K)); ``k`` and ``cp`` may be dotted paths of
+functions of :math:`T`, evaluated at the staggered iterate.
 
 **Boundary conditions** (``thermal:`` block of ``boundary_conditions.yaml``):
 
@@ -540,6 +542,26 @@ hyperelastic. Otherwise the residual
 is solved by Newton's method in PETSc SNES with the Jacobian from
 ``ufl.derivative`` (see :ref:`coupled-scheme` for the solver options).
 ``mechanical.solver`` is a required key.
+
+**Finite strain** (``mechanical.finite_strain: true``, ``axisymmetric`` with
+the ``lame`` route, with or without creep; not with damage, cohesive or
+contact). Total Lagrangian in logarithmic strain space (Miehe, Apel &
+Lambrecht 2002): :math:`\boldsymbol\varepsilon` is replaced by
+:math:`\boldsymbol E = \tfrac12\ln\boldsymbol C`, the stress
+:math:`\boldsymbol T` conjugate to :math:`\boldsymbol E` follows the
+small-strain laws above unchanged (Hencky elasticity, additive
+:math:`\boldsymbol\varepsilon^*` and :math:`\boldsymbol\varepsilon_{cr}`,
+the same Norton radial return), the residual is
+:math:`\int w\,\boldsymbol T:\delta\boldsymbol E\,\mathrm{d}X` and the
+written stress is the Cauchy stress
+:math:`\boldsymbol\sigma = J^{-1}\boldsymbol F\boldsymbol S\boldsymbol F^\top`,
+:math:`\boldsymbol S = 2\boldsymbol T:\partial\boldsymbol E/\partial\boldsymbol C`.
+:math:`\theta` is a principal direction, so
+:math:`E_{\theta\theta} = \ln F_{\theta\theta}`; the :math:`r`–:math:`z`
+block of :math:`\boldsymbol C` has a closed-form logarithm. The
+``RodPressure`` pressure acts on the deformed inner surface
+(:math:`p\,J\boldsymbol F^{-\top}\boldsymbol N`); ``Neumann`` tractions stay
+on the reference surface. The written ``Strain`` is :math:`\boldsymbol E`.
 
 Constitutive routes
 ^^^^^^^^^^^^^^^^^^^

@@ -187,6 +187,10 @@ class Spine(
             else:
                 print(f"  → k not defined for {name}")
 
+            if isinstance(mat.get("cp"), str):
+                print(f"  → cp defined as symbolic function: {mat['cp']}")
+                mat["_cp_func"] = self.resolve_function(mat["cp"])
+
             sigma_c = mat.get("sigma_c")
             Gc = mat.get("Gc")
 
@@ -581,6 +585,9 @@ class Spine(
                 k_func = mat["_k_func"]
                 mat["k"] = self.call_material_function(k_func, self.T_iter, mat)
                 print("\nk expression for", name, "→", mat["k"])
+
+            if "_cp_func" in mat and self.T:
+                mat["cp"] = self.call_material_function(mat["_cp_func"], self.T_iter, mat)
 
             if "_y_func" in mat and self.T:
                 y_func = mat["_y_func"]
@@ -1070,7 +1077,7 @@ class Spine(
         self.energy_density = {}
         
         if self.on.get("mechanical", False):
-            self.strain = self.epsilon(self.u)
+            self.strain = self.kin_strain(self.u)
         else:
             self.strain = None
 
@@ -1114,4 +1121,8 @@ class Spine(
                 sigma_cr, eps_el_cr = self.creep_output_stress(self.u, mat, T_field)
                 self.stress[name] = sigma_cr
                 self.energy_density[name] = 0.5 * ufl.inner(sigma_cr, eps_el_cr)
+
+            # Finite strain: the laws give T, conjugate to E = ½ ln C; write Cauchy
+            if self.on.get("mechanical", False) and name in self.stress and self.finite_strain():
+                self.stress[name] = self.cauchy_stress(self.u, self.stress[name])
 

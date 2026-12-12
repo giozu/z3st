@@ -791,12 +791,12 @@ Mechanical conditions
      - :math:`\boldsymbol{\sigma}\mathbf{n} = t\,\mathbf{n}`.
    * - ``RodPressure``
      - ``p0`` (Pa), ``T0`` (K), ``r_fuel`` (m, default 0), ``V_plenum``
-       (m³, default 0)
+       (m³, default 0), ``T_plenum`` (K, default :math:`T_{gas}`)
      - Ideal-gas pressure on the inner clad surface, ``axisymmetric`` only.
-       The moles are set by ``p0`` at ``T0`` in the undeformed gas volume;
-       each step :math:`p = nRT_{gas}/V(\mathbf u)`, with :math:`V` the volume
-       inside the deformed region minus a rigid fuel column of radius
-       ``r_fuel``, plus ``V_plenum``, and :math:`T_{gas}` the mean
+       The moles are set by ``p0`` at ``T0`` in the undeformed geometry;
+       each step :math:`p = nR/(V(\mathbf u)/T_{gas} + V_{plenum}/T_{plenum})`,
+       with :math:`V` the volume inside the deformed region minus a rigid
+       fuel column of radius ``r_fuel`` and :math:`T_{gas}` the mean
        temperature on the region. :math:`p` uses the displacement at the start
        of the step.
 
@@ -1002,7 +1002,9 @@ Available cards
 Python modules in the same directory: ``ceramic.py``, ``oxide.py``,
 ``fuel_thermal.py`` (UO\ :sub:`2` ``k(T)``), ``magni_mox_thermal.py`` (MA-MOX
 ``k``), ``zircaloy_E.py`` (``E(T)``, a constant 99.3 GPa), ``chromium.py``
-(Cr ``E(T)`` and thermal strain), ``zircaloy.py`` (MATPRO ``E(T)``),
+(Cr ``E(T)``, thermal strain, ``k(T)``, ``cp(T)`` and fracture and burst
+correlations), ``zircaloy.py`` (MATPRO ``E(T)``, ``k(T)``, ``cp(T)``),
+``zircaloy_loca.py`` (β fraction and burst criteria),
 ``fuel_swelling.py`` and ``sciantix_swelling.py`` (eigenstrains),
 ``fuel_profiles.py`` (radial and axial power profiles).
 

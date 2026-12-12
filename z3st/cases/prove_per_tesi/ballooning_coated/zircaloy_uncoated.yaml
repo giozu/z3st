@@ -1,17 +1,18 @@
 name: Zircaloy-4 Cladding (LOCA high-T creep & beta-phase, OPERA-HPC D2.1)
-E: materials.zircaloy.E  # Pa, MATPRO alpha phase: 63.7 GPa (823 K) -> 44.6 GPa (1173 K)
-nu: 0.34                # -
-k: 18.0                 # W/(m*K)
-cp: 330.0               # J/(kg*K)
-rho: 6560.0             # kg/m^3
-alpha: 6.5e-6           # 1/K
-T_ref: 823.0            # K
-T_initial: 823.0        # K
+E: materials.zircaloy.E           # Pa, MATPRO alpha phase: 63.7 GPa (823 K) -> 44.6 GPa (1173 K)
+nu: 0.325                         # - (TRANSURANUS, in Aragon 2025)
+k: z3st.materials.zircaloy.k      # W/(m*K), MATPRO CTHCON
+cp: z3st.materials.zircaloy.cp    # J/(kg*K), MATPRO CCP (alpha -> beta peak)
+rho: 6550.0                       # kg/m^3
+alpha: 6.5e-6                     # 1/K
+T_ref: 823.0                      # K
+T_initial: 823.0                  # K
 
-# High-temperature LOCA creep model (OPERA-HPC D2.1, Eq. 10-11, Tables 3-4)
-# Questi valori
+# High-temperature LOCA creep (OPERA-HPC D2.1, Eqs. 10-11, Tables 3-4): with y on the
+# card the alpha / superplastic / beta parameters are built in creep_model.py and
+# creep_A0, creep_n, creep_Q below are not used.
 creep: norton
-creep_A0: 8.73e-32
+creep_A0: 8.85e-32    # Pa^-5.89 s^-1 [19370 * (1e-6)^5.89], alpha phase
 creep_n: 5.89
 creep_Q: 3.21e+5
 hydrogen_content: 0.0   # wppm

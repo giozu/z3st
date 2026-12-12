@@ -1,0 +1,34 @@
+mesh_path: mesh.msh
+geometry_path: geometry.yaml
+boundary_conditions_path: boundary_conditions.yaml
+
+materials:
+  tube: tube.yaml
+
+regime: axisymmetric
+
+solver_settings:
+  max_iters: 50
+  relax_u: 1.0
+  relax_adaptive: false
+
+models:
+  thermal: false
+  mechanical: true
+
+mechanical:
+  solver: nonlinear
+  linear_solver: direct_mumps
+  rtol: 1.0e-10
+  stag_tol: 1.0e-8
+  convergence: rel_norm
+  finite_strain: true
+
+# rupture time t* = 1/(2 n eps_dot_0) ~ 167 s; stop at ~0.9 t*. dt = 0.5 s, then 0.125 s
+time: [0.0, 100.0, 150.0]
+lhr:  [0.0, 0.0, 0.0]
+n_steps: [200, 400]
+
+output:
+  format: xdmf
+  filename: simulation.xdmf

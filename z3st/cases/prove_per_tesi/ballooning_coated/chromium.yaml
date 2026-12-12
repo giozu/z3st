@@ -1,15 +1,15 @@
 name: Chromium
-E: chromium.E     # Pa, E(T) = 264110 - 10 T - 0.025 T^2 MPa (Wagih 2018; OPERA-HPC D2.1 Tab. 5)
-nu: 0.22                    # - (Simmons & Wang 1971, in Aragon 2025)
-k: 76.0                     # W/(m*K)
-cp: 520.0                   # J/(kg*K)
-rho: 7190.0                 # kg/m^3
-eigenstrain: chromium.thermal_strain  # thermal strain from alpha(T), Holzwarth & Stamm 2002
-T_ref: 823.0                # K
-T_initial: 823.0            # K
+E: z3st.materials.chromium.E      # Pa, 264110 - 10 T - 0.025 T^2 MPa (Wagih 2018; OPERA-HPC D2.1 Tab. 5)
+nu: 0.22                          # - (Simmons & Wang 1971, in Aragon 2025)
+k: z3st.materials.chromium.k      # W/(m*K), Aragon 2025 Eq. 1
+cp: z3st.materials.chromium.cp    # J/(kg*K), Aragon 2025 Eq. 2
+rho: 7190.0                       # kg/m^3
+eigenstrain: z3st.materials.chromium.thermal_strain  # alpha(T), Holzwarth & Stamm 2002
+T_ref: 823.0                      # K
+T_initial: 823.0                  # K
 
-# Modello di creep termico TRANSURANUS (OPERA-HPC D2.1, Tabella 5, p. 20)
+# Thermal creep, TRANSURANUS (OPERA-HPC D2.1, Table 5, p. 20)
 creep: norton
-creep_A0: 3.2557e-41  # Pa^-6.2 s^-1 [5.16e-3 * (1e-6)^6.2]
+creep_A0: 3.2557e-40  # Pa^-6.2 s^-1 [5.16e-3 * (1e-6)^6.2]
 creep_n: 6.2          # -
 creep_Q: 3.0627e+5    # J/mol [306.27 kJ/mol]
