@@ -1,0 +1,27 @@
+{
+    "results": {
+        "axial_stretch": {
+            "numerical": 1.4547002303790744,
+            "reference": 1.4547002303790733,
+            "abs_error": 1.1102230246251565e-15,
+            "rel_error": 7.631971188564732e-16,
+            "status": "PASS"
+        },
+        "lateral_stretch": {
+            "numerical": 0.8425808789458478,
+            "reference": 0.8425808789458481,
+            "abs_error": 3.3306690738754696e-16,
+            "rel_error": 3.9529369311613925e-16,
+            "status": "PASS"
+        },
+        "cauchy_stress_xx": {
+            "numerical": 1408564.703602118,
+            "reference": 1408564.703602115,
+            "abs_error": 3.026798367500305e-09,
+            "rel_error": 2.148852913721244e-15,
+            "status": "PASS"
+        }
+    },
+    "tolerance": 0.001,
+    "summary": "PASS"
+}

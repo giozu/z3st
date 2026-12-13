@@ -256,13 +256,16 @@ A case directory holds ``input.yaml``, ``geometry.yaml``,
    ./non-regression_local.sh --list                     # print the discovered set, run nothing
    ./non-regression_local.sh                            # run the whole suite
    ./non-regression_local.sh verification/thermal/box_heated verification/fuel/creep   # run named cases
+   ./non-regression_local.sh verification/thermal       # run every case below a directory
 
 Named cases are paths relative to ``z3st/cases``. A named case that is excluded,
 lacks a gold or is misspelled is reported and skipped. A case fails when ``Allrun``
 exits non-zero, when ``output/non-regression.json`` is missing, or when its
 ``summary`` or ``regression`` verdict is not ``PASS``. The script writes
-``non-regression_summary.txt`` with the per-case verdicts and wall times, and exits
-non-zero if any case failed.
+``non-regression_summary.txt`` with the per-case verdicts and wall times, followed
+by the passed and failed cases per directory, and exits non-zero if any case
+failed. A run restricted to named paths writes
+``non-regression_summary_<path>.txt`` instead.
 
 **CI suite.** ``non-regression_github.sh`` runs the cases listed in
 ``cases_ci.txt`` (21 at the time of writing), in the ``dolfinx/dolfinx:v0.11.0``

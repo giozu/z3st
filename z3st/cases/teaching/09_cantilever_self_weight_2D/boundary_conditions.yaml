@@ -1,0 +1,9 @@
+mechanical:
+  beam:
+  # Built-in end: both components of the displacement are zero.
+  - type: Dirichlet
+    region: xmin
+    displacement: [0.0, 0.0]
+
+  # The other three sides are free. The load is the weight of the beam,
+  # switched on by mechanical.gravity in input.yaml.

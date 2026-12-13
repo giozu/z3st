@@ -144,8 +144,8 @@ three-dimensional gamma-heated sphere described in :doc:`verification`.
 ``verification/mechanics/`` holds the elastic cases: Lamé cylinders in plane
 strain and generalised plane strain (``lame_*``), the Mariotte thin shell,
 annular and full cylinders, spherical and elliptical cavities, imposed thermal
-gradients in 2D and 3D, and uniaxial tension (``uniaxial_tension`` and the
-Neo-Hookean ``uniaxial_tension_nonlinear``).
+gradients in 2D and 3D, and uniaxial tension (``uniaxial_tension``, and ``uniaxial_tension_nonlinear``,
+the same linear elastic bar solved with the SNES path).
 
 ``verification/mechanics/stress_strain_displacement`` and
 ``verification/mechanics/stress_strain_stress`` load a linear-elastic 2D
@@ -336,5 +336,21 @@ concentration factor within 0.6 % of 3, hoop stress on the hole edge and
 :math:`\sigma_{xx}` across the section within 1.8 %.
 
 All four carry a gold and are in the local suite.
+
+``teaching/04_heat_conduction_2D`` to ``teaching/08_transient_cooling_2D`` are
+thermal cases on a slab: a uniform heat source between two fixed temperatures,
+an imposed flux with convection on the opposite face, a conductivity given as
+a Python function of the temperature, two layers of different conductivity,
+and the transient cooling of a hot slab. ``teaching/09_cantilever_self_weight_2D``
+is a cantilever bent by gravity, compared with beam theory.
+``teaching/10_hyperelastic_bar_3D`` is a Neo-Hookean bar stretched by 45 %,
+compared with the closed form of uniaxial tension.
+``teaching/11_mesh_convergence_2D`` is the conduction through a thick cylinder
+in the axisymmetric regime, with a driver that measures the order of
+convergence on five meshes.
+
+Every teaching case carries a ``README.md`` that explains its files and its
+result and proposes exercises. The texts are reproduced in
+:doc:`tutorials/index`.
 The tags ``course-2627.0`` and ``course-2627.1`` mark the releases used in the
 course Nuclear Design and Technology at Politecnico di Milano, 2026-27.

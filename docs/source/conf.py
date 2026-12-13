@@ -157,6 +157,7 @@ myst_enable_extensions = [
     "html_image",  # for Markdown images
     "substitution",  # for variable substitution
     "replacements",
+    "dollarmath",  # $...$ and $$...$$, as GitHub renders them in a README
 ]
 myst_heading_anchors = 3  # automatic anchors up to H3
 

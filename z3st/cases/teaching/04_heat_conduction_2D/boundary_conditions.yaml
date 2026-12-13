@@ -1,0 +1,11 @@
+thermal:
+  slab:
+  - type: Dirichlet
+    region: xmin
+    temperature: 500.0   # (K)
+
+  - type: Dirichlet
+    region: xmax
+    temperature: 400.0   # (K)
+
+  # ymin and ymax carry no condition: zero flux, so T depends on x only.

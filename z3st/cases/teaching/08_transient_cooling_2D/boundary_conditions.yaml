@@ -1,0 +1,10 @@
+thermal:
+  slab:
+  # Both faces are brought to 300 K at t = 0 and held there.
+  - type: Dirichlet
+    region: xmin
+    temperature: 300.0   # (K)
+
+  - type: Dirichlet
+    region: xmax
+    temperature: 300.0   # (K)

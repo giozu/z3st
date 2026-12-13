@@ -1,0 +1,20 @@
+{
+    "results": {
+        "tip_deflection": {
+            "numerical": 5.389914027709567e-05,
+            "reference": 5.417474399999998e-05,
+            "abs_error": 2.756037229043103e-07,
+            "rel_error": 0.0050873101108573834,
+            "status": "PASS"
+        },
+        "sigma_xx_top_fibre": {
+            "numerical": 1903405.3121703062,
+            "reference": 1907063.9999999995,
+            "abs_error": 3658.6878296933137,
+            "rel_error": 0.0019184924206493933,
+            "status": "PASS"
+        }
+    },
+    "tolerance": 0.01,
+    "summary": "PASS"
+}

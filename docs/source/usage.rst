@@ -756,7 +756,9 @@ Thermal conditions
      - :math:`-k\nabla T\cdot\mathbf{n} = h_\mathrm{gap}(T - T_\mathrm{pair})`, with
        :math:`h_\mathrm{gap}` from ``models.gap_conductance``.
 
-A facet region without a condition is adiabatic. The thermal conditions of
+A facet region without a condition is adiabatic. A stationary problem needs at
+least one ``Dirichlet`` or convective ``Robin`` condition, otherwise the run
+stops with an error. The thermal conditions of
 ``regression/pwr_rod_2D``, with a gap pair between fuel and cladding and
 convection to the coolant:
 

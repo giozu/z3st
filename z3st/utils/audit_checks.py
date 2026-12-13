@@ -33,6 +33,7 @@ The checks
   ci            cases_ci.txt against the tree it names
   env           pyproject runtime deps are installed by z3st_env.yml
   version       every version declaration agrees with pyproject
+  patches       tutorial solution patches still apply to the tree
 
 Where a check is a heuristic that might misfire, it says so in its own output.
 
@@ -705,6 +706,29 @@ def check_version():
     ]
 
 
+def check_patches():
+    """Tutorial solution patches must still apply to the working tree.
+
+    docs/source/tutorials/solutions/*.patch are the solutions of the exercises in
+    the code tutorials. `git apply --check` fails once the code a patch edits has
+    changed. Skipped outside a git checkout.
+    """
+    patches = sorted((ROOT / "docs" / "source" / "tutorials" / "solutions").glob("*.patch"))
+    if not patches or not (ROOT / ".git").exists():
+        return []
+    findings = []
+    for patch in patches:
+        try:
+            run = subprocess.run(["git", "apply", "--check", str(patch)],
+                                 cwd=ROOT, capture_output=True, text=True)
+        except FileNotFoundError:
+            return []
+        if run.returncode:
+            reason = (run.stderr.strip().splitlines() or ["git apply --check failed"])[0]
+            findings.append(f"{patch.relative_to(ROOT)} no longer applies: {reason}")
+    return findings
+
+
 CHECKS = {
     "models": check_models,
     "assertions": check_assertions,
@@ -721,6 +745,7 @@ CHECKS = {
     "ci": check_ci,
     "env": check_env,
     "version": check_version,
+    "patches": check_patches,
 }
 
 

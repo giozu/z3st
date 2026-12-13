@@ -1,0 +1,6 @@
+name: insulation
+
+k: 2.0               # thermal conductivity (W/m/K)
+rho: 2500.0           # density (kg/m3)
+cp: 800.0             # specific heat capacity (J/kg/K)
+T_ref: 300.0          # initial temperature of the field (K)

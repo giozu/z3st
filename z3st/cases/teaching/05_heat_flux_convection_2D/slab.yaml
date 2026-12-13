@@ -1,0 +1,6 @@
+name: slab
+
+k: 50.0               # thermal conductivity (W/m/K)
+cp: 500.0             # specific heat capacity (J/kg/K)
+rho: 8000.0           # density (kg/m3)
+T_ref: 300.0          # initial temperature of the field (K)

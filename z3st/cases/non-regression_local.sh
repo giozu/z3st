@@ -14,9 +14,19 @@
 # Usage:
 #   ./non-regression_local.sh            run the discovered suite
 #   ./non-regression_local.sh --list     print the discovered case set and exit
-#   ./non-regression_local.sh CASE...    run only the named cases (paths
-#                                        relative to cases/, discovery rules
-#                                        and exclusions still apply)
+#   ./non-regression_local.sh PATH...    run only the cases named by PATH or
+#                                        below it (paths relative to cases/,
+#                                        discovery rules and exclusions still
+#                                        apply), e.g. verification/thermal or
+#                                        regression/pwr_rod_2D
+#   ./non-regression_local.sh --list PATH...   print that selection and exit
+#
+# The verdicts go to non-regression_summary.txt. A run restricted by PATH
+# writes non-regression_summary_<PATH>.txt instead (slashes replaced by
+# underscores, several paths joined by "+", or "selection" when that name
+# would be longer than 120 characters), so that it does not overwrite
+# the summary of the whole suite. The summary ends with the count of passed
+# and failed cases per directory.
 #
 # A case fails if Allrun exits non-zero, if output/non-regression.json is
 # missing afterwards, or if its "summary" or "regression" verdict is FAIL.
@@ -56,18 +66,34 @@ for c in "${DISCOVERED[@]}"; do
     if [[ -n "${EXCLUDED[$c]:-}" ]]; then SKIPPED+=("$c"); else CASES+=("$c"); fi
 done
 
-# optional positional filter
-if [[ $# -gt 0 && "$1" != "--list" ]]; then
+# arguments: --list and the optional paths
+LIST=""
+WANTED=()
+for arg in "$@"; do
+    if [[ "$arg" == "--list" ]]; then LIST=1; else WANTED+=("${arg%/}"); fi
+done
+
+# optional filter: a case is kept if it is one of the paths or lies below one
+if [[ ${#WANTED[@]} -gt 0 ]]; then
     FILTERED=()
-    for want in "$@"; do
+    for c in "${CASES[@]}"; do
+        for want in "${WANTED[@]}"; do
+            [[ "$c" == "$want" || "$c" == "$want"/* ]] && { FILTERED+=("$c"); break; }
+        done
+    done
+    for want in "${WANTED[@]}"; do
         hit=""
-        for c in "${CASES[@]}"; do [[ "$c" == "$want" ]] && { FILTERED+=("$c"); hit=1; }; done
-        [[ -z "$hit" ]] && echo "(!) '$want' is not in the discovered suite (no Allrun+gold, excluded, or misspelled)."
+        for c in "${FILTERED[@]}"; do [[ "$c" == "$want" || "$c" == "$want"/* ]] && { hit=1; break; }; done
+        [[ -z "$hit" ]] && echo "(!) '$want' matches no case of the discovered suite (no Allrun+gold, excluded, or misspelled)."
     done
     CASES=("${FILTERED[@]}")
+    name=$(IFS=+; echo "${WANTED[*]}")
+    # a file name holds 255 bytes: a long selection gets a fixed name
+    [[ ${#name} -gt 120 ]] && name="selection"
+    SUMMARY_FILE="${ROOT_DIR}/non-regression_summary_${name//\//_}.txt"
 fi
 
-if [[ "${1:-}" == "--list" ]]; then
+if [[ -n "$LIST" ]]; then
     echo "Discovered suite (${#CASES[@]} cases):"
     printf '  %s\n' "${CASES[@]}"
     if [[ ${#SKIPPED[@]} -gt 0 ]]; then
@@ -95,6 +121,15 @@ echo "" >> "$SUMMARY_FILE"
 
 global_status=0
 
+# Per-directory counts. The directory of a case is its first two path
+# components, or the first one for a case directly below it (regression/x).
+declare -A GROUP_OK GROUP_FAIL
+group_of() {
+    local IFS=/
+    read -r -a parts <<< "$1"
+    if [[ ${#parts[@]} -le 2 ]]; then echo "${parts[0]}"; else echo "${parts[0]}/${parts[1]}"; fi
+}
+
 for case_name in "${CASES[@]}"; do
     case_dir="${ROOT_DIR}/${case_name}"
 
@@ -102,7 +137,8 @@ for case_name in "${CASES[@]}"; do
     echo "Running case: $case_name"
     echo "--.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---"
 
-    cd "$case_dir" || { global_status=1; continue; }
+    group=$(group_of "$case_name")
+    cd "$case_dir" || { global_status=1; GROUP_FAIL[$group]=$(( ${GROUP_FAIL[$group]:-0} + 1 )); continue; }
 
     chmod +x Allrun Allclean 2>/dev/null
     [[ -x ./Allclean ]] && ./Allclean
@@ -130,6 +166,9 @@ for case_name in "${CASES[@]}"; do
     if [[ $exit_code -ne 0 || "$summary_status" != "PASS" || "$regression_status" != "PASS" ]]; then
         case_status="FAIL"
         global_status=1
+        GROUP_FAIL[$group]=$(( ${GROUP_FAIL[$group]:-0} + 1 ))
+    else
+        GROUP_OK[$group]=$(( ${GROUP_OK[$group]:-0} + 1 ))
     fi
 
     {
@@ -144,6 +183,13 @@ for case_name in "${CASES[@]}"; do
 
     cd "$ROOT_DIR" || exit 1
 done
+
+{
+    echo "Per directory (passed / failed):"
+    for group in $(printf '%s\n' "${!GROUP_OK[@]}" "${!GROUP_FAIL[@]}" | sort -u); do
+        printf "  %-28s %3d / %d\n" "$group" "${GROUP_OK[$group]:-0}" "${GROUP_FAIL[$group]:-0}"
+    done
+} | tee -a "$SUMMARY_FILE"
 
 echo ""
 echo "--.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---"

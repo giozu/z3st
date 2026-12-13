@@ -17,13 +17,13 @@ of materials. Built on FEniCSx, it supports transient simulations,
 complex geometries, and user-defined boundary conditions.
 
 **[INFO]** Environment
-  → python    : 3.12.13
+  → python    : 3.12.16
   → dolfinx   : 0.11.0
   → basix     : 0.11.0
   → ufl       : 2026.1.0
-  → petsc     : 3.25.2
-  → numpy     : 2.4.6
-  → scipy     : 1.18.0
+  → petsc     : 3.25.6
+  → numpy     : 2.5.5
+  → scipy     : 1.18.1
   → MPI ranks : 1
 **[INFO]** Loading mesh from mesh.msh
 Info    : Reading 'mesh.msh'...
@@ -278,5 +278,5 @@ Convergence check
 **[SUCCESS]** Staggered solver converged in 13 iterations.
 Computing symbolic result fields (strain, stress, ...)
 
-Simulation completed in 2.24 s
+Simulation completed in 0.59 s
 Total time steps solved: 1

@@ -33,7 +33,7 @@ git config core.hooksPath .githooks  # pre-commit hook: static checks, once per 
 Before opening the pull request:
 
 1. `python -m z3st.utils.audit_checks` passes (the pre-commit hook runs it).
-2. The cases your change touches pass: `cd z3st/cases && ./non-regression_local.sh CASE...`.
+2. The cases your change touches pass: `cd z3st/cases && ./non-regression_local.sh PATH...`, where `PATH` is a case or a directory of cases such as `verification/thermal`.
    GitHub Actions runs the cases of `cases_ci.txt` on every pull request.
 3. A new case follows the layout in `z3st/cases/README.md` and carries a gold
    (`output/non-regression_gold.json`) blessed after the result was reviewed.

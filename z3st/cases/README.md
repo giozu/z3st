@@ -10,7 +10,7 @@ Every case directory is self-contained and runs the same way. This file document
 | `regression/`   | No closed-form truth, only a blessed gold. | no | yes (gold only) |
 | `benchmarks/`   | Phenomenological demonstrators, often qualitative. | sometimes | case-by-case |
 | `studies/`      | Parameter sweeps and custom-driver work. Custom `run_*.py`/`plot_*.py`, not the `Allrun`+gold pattern. | n/a | no |
-| `teaching/`     | Minimal pedagogical starters (`01_1D`, `01_3D`, `02_tensile_bar_3D`, `03_plate_with_hole_2D`). | n/a | yes (gold only) |
+| `teaching/`     | Tutorial cases, `01_1D` to `11_mesh_convergence_2D`, each with a `README.md` that explains its files and proposes exercises. | n/a | yes (gold only) |
 | `sandbox/`      | Unprotected work in progress. Case names keep the `U_` prefix. | n/a | never (pruned) |
 
 `verification/` is further split by physics domain: `thermal/`, `mechanics/`,
@@ -57,5 +57,10 @@ Useful commands:
 ```
 ./non-regression_local.sh --list     # show the discovered suite + exclusions
 ./non-regression_local.sh            # run the whole discovered suite
-./non-regression_local.sh CASE...    # run only named cases (discovery still applies)
+./non-regression_local.sh PATH...    # run the cases at or below PATH, e.g. verification/thermal
+./non-regression_local.sh --list PATH...   # show that selection
 ```
+
+A run restricted by `PATH` writes `non-regression_summary_<PATH>.txt` and leaves
+`non-regression_summary.txt`, the summary of the whole suite, as it is. Every
+summary ends with the passed and failed cases per directory.

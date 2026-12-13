@@ -1,0 +1,14 @@
+name: two_layer_slab
+geometry_type: rect
+
+Lx: 0.100   # total thickness (m)
+Ly: 0.020   # height of the meshed strip (m)
+L1: 0.060   # thickness of the steel layer (m), read by non-regression.py
+
+labels:
+  ymin: 1
+  xmax: 2
+  ymax: 3
+  xmin: 4
+  steel: 10
+  insulation: 11

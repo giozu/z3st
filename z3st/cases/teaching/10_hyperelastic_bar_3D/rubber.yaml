@@ -1,0 +1,9 @@
+name: rubber
+
+# Compressible Neo-Hookean law. The Lame constants are computed from E and nu:
+#   mu = E / (2 (1 + nu)),   lambda = E nu / ((1 + nu)(1 - 2 nu))
+constitutive: hyperelastic
+
+E: 3.0e+6             # Young's modulus at small strain (Pa)
+nu: 0.45              # Poisson's ratio at small strain (-)
+rho: 1100.0           # density (kg/m3)

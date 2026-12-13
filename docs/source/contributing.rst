@@ -47,9 +47,17 @@ The checks inspect the tree without running a simulation: physics models that
 no gold-carrying case reaches, disabled verdicts, NaN in golds, undefined
 names, undeclared dependencies, method-name collisions between the parent
 classes of ``Spine``, case paths in the documentation that do not exist,
-broken paths in shell drivers, the CI case list, and version declarations that
-disagree with ``pyproject.toml``. A clean run does not show that the code
+broken paths in shell drivers, the CI case list, version declarations that
+disagree with ``pyproject.toml``, and tutorial solution patches that no longer
+apply. A clean run does not show that the code
 produces correct results.
+
+Adding a boundary condition
+---------------------------
+
+:doc:`tutorials/dev_boundary_condition` follows a thermal condition from
+``boundary_conditions.yaml`` to the weak form and lists what a new condition
+has to touch.
 
 Adding a case
 -------------

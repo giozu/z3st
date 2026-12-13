@@ -1,0 +1,11 @@
+name: slab
+
+k: 50.0               # thermal conductivity (W/m/K)
+cp: 500.0             # specific heat capacity (J/kg/K)
+rho: 8000.0           # density (kg/m3)
+T_ref: 400.0          # initial temperature of the field (K)
+
+# Volumetric heat source q(x) = gamma_heating * exp(-mu_gamma * x).
+# mu_gamma = 0 gives a uniform source.
+gamma_heating: 5.0e+6 # (W/m3)
+mu_gamma: 0.0         # (1/m)

@@ -20,12 +20,10 @@ in y and z completely free, so the FE recovers the *engineering* bar:
 The displacement field is linear in (x, y, z), so CG1 Lagrange elements
 recover it exactly (to machine precision). Mesh refinement changes nothing.
 
-Contrast with 01_1D (same physical problem, 1D mesh):
-    u_x_3D / u_x_1D = (lambda + 2G) / E
-                    = (1 - nu) / [(1 + nu)(1 - 2 nu)]
-                    ≈ 1.346 for steel (nu = 0.3)
-The 1D-mesh result underestimates the engineering elongation by ~26 %
-because it implicitly enforces a transverse-rigid sleeve around the bar.
+01_1D solves the same bar on a line mesh with ``regime: 1d``, which uses the
+uniaxial stiffness E, and gives the same u_x(L). A model that prevented the
+transverse contraction would use lambda + 2G instead and give
+    u_x = P L / (lambda + 2G),   E / (lambda + 2G) ≈ 0.743 for nu = 0.3
 """
 
 import os

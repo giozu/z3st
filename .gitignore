@@ -72,3 +72,6 @@ energies.txt
 *.bbl
 *.blg
 force_displacement.txt
+
+# Summaries of partial runs of non-regression_local.sh
+z3st/cases/non-regression_summary_*.txt

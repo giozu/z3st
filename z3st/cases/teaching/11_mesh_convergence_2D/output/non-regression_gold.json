@@ -1,0 +1,13 @@
+{
+    "results": {
+        "T_profile_rms": {
+            "numerical": 0.001288485552069061,
+            "reference": 0.0,
+            "abs_error": 0.001288485552069061,
+            "rel_error": 0.001288485552069061,
+            "status": "PASS"
+        }
+    },
+    "tolerance": 0.005,
+    "summary": "PASS"
+}

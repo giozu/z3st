@@ -1,0 +1,12 @@
+name: cantilever
+geometry_type: rect
+
+Lx: 1.000   # beam length (m)
+Ly: 0.100   # beam height (m)
+
+labels:
+  ymin: 1
+  xmax: 2
+  ymax: 3
+  xmin: 4
+  beam: 5

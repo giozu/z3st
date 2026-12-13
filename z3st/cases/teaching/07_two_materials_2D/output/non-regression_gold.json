@@ -1,0 +1,20 @@
+{
+    "results": {
+        "T_profile_L2": {
+            "numerical": 7.973521282593511e-15,
+            "reference": 0.0,
+            "abs_error": 7.973521282593511e-15,
+            "rel_error": 7.973521282593511e-15,
+            "status": "PASS"
+        },
+        "T_interface": {
+            "numerical": 488.6792452830133,
+            "reference": 488.6792452830189,
+            "abs_error": 5.5706550483591855e-12,
+            "rel_error": 1.1399409944518797e-14,
+            "status": "PASS"
+        }
+    },
+    "tolerance": 0.001,
+    "summary": "PASS"
+}

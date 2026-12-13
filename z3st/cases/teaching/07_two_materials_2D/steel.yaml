@@ -1,0 +1,6 @@
+name: steel
+
+k: 50.0               # thermal conductivity (W/m/K)
+rho: 8000.0           # density (kg/m3)
+cp: 500.0             # specific heat capacity (J/kg/K)
+T_ref: 300.0          # initial temperature of the field (K)

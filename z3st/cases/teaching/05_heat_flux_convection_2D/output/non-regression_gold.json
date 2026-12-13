@@ -1,0 +1,27 @@
+{
+    "results": {
+        "T_profile_L2": {
+            "numerical": 9.373641008676299e-14,
+            "reference": 0.0,
+            "abs_error": 9.373641008676299e-14,
+            "rel_error": 9.373641008676299e-14,
+            "status": "PASS"
+        },
+        "T_heated_face": {
+            "numerical": 550.0000000000528,
+            "reference": 550.0,
+            "abs_error": 5.275069270282984e-11,
+            "rel_error": 9.591035036878152e-14,
+            "status": "PASS"
+        },
+        "T_cooled_face": {
+            "numerical": 350.0000000000144,
+            "reference": 350.0,
+            "abs_error": 1.4381384971784428e-11,
+            "rel_error": 4.108967134795551e-14,
+            "status": "PASS"
+        }
+    },
+    "tolerance": 0.001,
+    "summary": "PASS"
+}

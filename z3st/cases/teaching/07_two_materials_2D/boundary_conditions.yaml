@@ -1,0 +1,13 @@
+thermal:
+  steel:
+  - type: Dirichlet
+    region: xmin
+    temperature: 500.0   # (K)
+
+  insulation:
+  - type: Dirichlet
+    region: xmax
+    temperature: 300.0   # (K)
+
+  # The interface between the layers has no condition: the two materials share
+  # its nodes, so temperature and heat flux are continuous across it.

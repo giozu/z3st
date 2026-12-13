@@ -1,0 +1,20 @@
+{
+    "results": {
+        "T_profile_L2": {
+            "numerical": 1.6618081256846375e-14,
+            "reference": 0.0,
+            "abs_error": 1.6618081256846375e-14,
+            "rel_error": 1.6618081256846375e-14,
+            "status": "PASS"
+        },
+        "T_max": {
+            "numerical": 580.0000000000126,
+            "reference": 580.0,
+            "abs_error": 1.261923898709938e-11,
+            "rel_error": 2.1757308598447205e-14,
+            "status": "PASS"
+        }
+    },
+    "tolerance": 0.001,
+    "summary": "PASS"
+}

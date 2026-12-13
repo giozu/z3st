@@ -93,6 +93,16 @@ Input errors
    ``geometry.yaml``. Check also that the tag is that of the Gmsh physical group
    (``$PhysicalNames`` in ``mesh.msh``).
 
+``[ERROR] The stationary thermal problem has no Dirichlet and no convective Robin condition: ...``
+   With flux conditions only, the stationary temperature is defined up to a
+   constant and the matrix is singular. Add a ``Dirichlet`` or a convective
+   ``Robin`` condition, or set ``thermal.analysis: transient``. A ``Robin``
+   condition with ``pair`` couples two regions of the domain and does not count.
+
+``ValueError: Material '<name>': the mechanical model needs 'E' and 'nu'.``
+   ``models.mechanical`` or ``models.cohesive`` is on and the card has no
+   elastic constants. A thermal-only run does not need them.
+
 ``[ERROR] Boundary condition 'Clamp_z' is not allowed in 2D mode.``
    In ``2d`` and ``axisymmetric`` the displacement has two components,
    :math:`(x, y)` or :math:`(r, z)`. Use ``Clamp_y`` for the second one.

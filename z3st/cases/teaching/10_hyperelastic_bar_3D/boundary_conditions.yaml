@@ -1,0 +1,14 @@
+mechanical:
+  rubber:
+  - type: Clamp_x
+    region: xmin
+
+  - type: Clamp_y
+    region: ymin
+
+  - type: Clamp_z
+    region: zmin
+
+  - type: Neumann
+    region: xmax
+    traction: 1.0e+6     # nominal traction (Pa) = 1 MPa, tensile

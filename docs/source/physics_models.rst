@@ -554,7 +554,7 @@ The route is the card key ``constitutive`` (default ``lame``):
   :math:`J = \det\boldsymbol F`. The first Piola-Kirchhoff stress is
   ``P = ufl.diff(psi, F)`` and the Cauchy stress
   :math:`J^{-1}\boldsymbol P\boldsymbol F^\top`. Verified by
-  ``cases/verification/mechanics/uniaxial_tension_nonlinear``.
+  ``cases/teaching/10_hyperelastic_bar_3D``.
 - ``plasticity``: J2, below. A ``lame`` card that has ``yield_strength`` is
   promoted to this route when ``models.plasticity`` is on.
 - ``custom``: ``stress_function`` names a Python function

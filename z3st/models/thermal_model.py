@@ -170,6 +170,21 @@ class ThermalModel:
                     print(f"  Available are: Dirichlet, Neumann, Robin.")
                     sys.exit(1)
 
+        # A stationary problem with flux conditions only fixes the temperature
+        # up to a constant: the matrix is singular. A gap Robin condition
+        # couples two surfaces of the domain and does not fix the constant.
+        if self.th_cfg.get("analysis", "stationary") != "transient":
+            fixes_level = any(self.dirichlet_thermal[label] for label in self.materials) or any(
+                "pair" not in bc for label in self.materials for bc in self.robin_thermal[label]
+            )
+            if not fixes_level:
+                print(
+                    "  [ERROR] The stationary thermal problem has no Dirichlet and no "
+                    "convective Robin condition: the temperature is defined up to a "
+                    "constant. Add one of the two, or set thermal.analysis: transient."
+                )
+                sys.exit(1)
+
     def heat_flux(self, T):
         """
         Compute the average heat flux (magnitude and per-component) per material.

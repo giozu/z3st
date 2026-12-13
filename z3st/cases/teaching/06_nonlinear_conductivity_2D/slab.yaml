@@ -1,0 +1,13 @@
+name: slab
+
+# Conductivity as a Python function: <module>.<function>, with the module in
+# the case directory. The solver calls conductivity.k(T, material=<this card>).
+k: conductivity.k
+
+# Parameters of the law k(T) = k0 (1 + beta T), read by conductivity.k.
+k0: 10.0              # (W/m/K)
+beta: -5.0e-4         # (1/K)
+
+cp: 300.0             # specific heat capacity (J/kg/K)
+rho: 10000.0          # density (kg/m3)
+T_ref: 400.0          # initial temperature of the field (K)

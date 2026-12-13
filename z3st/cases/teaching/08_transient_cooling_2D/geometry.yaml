@@ -1,0 +1,12 @@
+name: slab
+geometry_type: rect
+
+Lx: 0.100   # slab thickness (m)
+Ly: 0.020   # height of the meshed strip (m)
+
+labels:
+  ymin: 1
+  xmax: 2
+  ymax: 3
+  xmin: 4
+  slab: 5

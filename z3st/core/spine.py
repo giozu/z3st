@@ -380,6 +380,16 @@ class Spine(
                     f"Material '{name}': the thermal model needs 'T_initial' or 'T_ref'."
                 )
 
+            # A custom route computes the stress from its own constants.
+            if (
+                (self.on.get("mechanical", False) or self.on.get("cohesive", False))
+                and mat.get("constitutive_mode") != "custom"
+                and not ("E" in mat and "nu" in mat)
+            ):
+                raise ValueError(
+                    f"Material '{name}': the mechanical model needs 'E' and 'nu'."
+                )
+
             mat["__label__"] = name
             self.materials[name] = mat
             # Full per-key material dump only under --debug
@@ -451,7 +461,7 @@ class Spine(
             for name, mat in self.materials.items():
                 print(f"  → Setting initial temperature for material: '{name}'")
                 dofs = self.mgr.locate_domain_dofs(label=self.label_map[name], V=self.V_t)
-                T_init = mat.get("T_initial", mat["T_ref"])
+                T_init = mat["T_initial"] if "T_initial" in mat else mat["T_ref"]
                 self.T.x.array[dofs] = T_init
                 print(f"    Set {len(dofs)} DOFs to {T_init:.2f} K")
 
@@ -1081,8 +1091,10 @@ class Spine(
             
             # Same predicate and temperature as the momentum balance, so the
             # written stress includes swelling and material eigenstrains also
-            # when the thermal model is off.
-            if self.applies_eigenstress(mat):
+            # when the thermal model is off. Without a mechanical or cohesive
+            # model no stress is written and the card may omit E and nu.
+            has_stress = self.on.get("mechanical", False) or self.on.get("cohesive", False)
+            if has_stress and self.applies_eigenstress(mat):
                 T_eig = self.T if self.on.get("thermal", False) else None
                 self.stress_th[name] = self.sigma_th(T_eig, mat)
                       

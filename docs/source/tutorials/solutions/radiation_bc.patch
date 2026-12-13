@@ -1,0 +1,270 @@
+diff --git a/z3st/cases/verification/thermal/slab_radiation_2D/Allclean b/z3st/cases/verification/thermal/slab_radiation_2D/Allclean
+new file mode 100755
+index 0000000..66aef88
+--- /dev/null
++++ b/z3st/cases/verification/thermal/slab_radiation_2D/Allclean
+@@ -0,0 +1,2 @@
++#!/bin/bash
++. "$(python3 -c 'import z3st,os;print(os.path.dirname(z3st.__file__))')/utils/allclean.sh"
+diff --git a/z3st/cases/verification/thermal/slab_radiation_2D/Allrun b/z3st/cases/verification/thermal/slab_radiation_2D/Allrun
+new file mode 100755
+index 0000000..6df33ef
+--- /dev/null
++++ b/z3st/cases/verification/thermal/slab_radiation_2D/Allrun
+@@ -0,0 +1,3 @@
++#!/bin/bash
++DIM=2
++. "$(python3 -c 'import z3st,os;print(os.path.dirname(z3st.__file__))')/utils/allrun.sh"
+diff --git a/z3st/cases/verification/thermal/slab_radiation_2D/boundary_conditions.yaml b/z3st/cases/verification/thermal/slab_radiation_2D/boundary_conditions.yaml
+new file mode 100644
+index 0000000..baae190
+--- /dev/null
++++ b/z3st/cases/verification/thermal/slab_radiation_2D/boundary_conditions.yaml
+@@ -0,0 +1,11 @@
++thermal:
++  slab:
++  - type: Neumann
++    region: xmin
++    flux: -1.0e+5        # (W/m2), entering the slab
++
++  # Grey surface radiating to a black enclosure at T_ext.
++  - type: Radiation
++    region: xmax
++    emissivity: 0.8      # (-)
++    T_ext: 300.0         # (K)
+diff --git a/z3st/cases/verification/thermal/slab_radiation_2D/geometry.yaml b/z3st/cases/verification/thermal/slab_radiation_2D/geometry.yaml
+new file mode 100644
+index 0000000..a869982
+--- /dev/null
++++ b/z3st/cases/verification/thermal/slab_radiation_2D/geometry.yaml
+@@ -0,0 +1,12 @@
++name: slab
++geometry_type: rect
++
++Lx: 0.100   # slab thickness (m)
++Ly: 0.020   # height of the meshed strip (m)
++
++labels:
++  ymin: 1
++  xmax: 2
++  ymax: 3
++  xmin: 4
++  slab: 5
+diff --git a/z3st/cases/verification/thermal/slab_radiation_2D/input.yaml b/z3st/cases/verification/thermal/slab_radiation_2D/input.yaml
+new file mode 100644
+index 0000000..3b54a66
+--- /dev/null
++++ b/z3st/cases/verification/thermal/slab_radiation_2D/input.yaml
+@@ -0,0 +1,36 @@
++# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
++# Z3ST: An open-source FEniCSx framework for thermo-mechanical analysis
++# Author: Giovanni Zullo
++# Version: 0.4.1 (2026)
++# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
++
++mesh_path: mesh.msh
++geometry_path: geometry.yaml
++boundary_conditions_path: boundary_conditions.yaml
++
++materials:
++  slab: slab.yaml
++
++regime: 2d
++
++solver_settings:
++  max_iters: 50
++  relax_T: 1.0
++  relax_adaptive: false
++
++models:
++  thermal: true
++  mechanical: false
++
++thermal:
++  solver: linear
++  linear_solver: direct_mumps
++  rtol: 1.0e-10
++  stag_tol: 1.0e-8
++  convergence: rel_norm
++
++lhr:
++- 0.0
++time:
++- 0.0
++n_steps: 1
+diff --git a/z3st/cases/verification/thermal/slab_radiation_2D/mesh.geo b/z3st/cases/verification/thermal/slab_radiation_2D/mesh.geo
+new file mode 100644
+index 0000000..1eaaa3d
+--- /dev/null
++++ b/z3st/cases/verification/thermal/slab_radiation_2D/mesh.geo
+@@ -0,0 +1,38 @@
++// --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
++//
++//  Gmsh GEO for a strip Lx x Ly with a structured quadrilateral mesh
++//
++// --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
++
++SetFactory("Built-in");
++
++Lx = 0.100;
++Ly = 0.020;
++
++nx = 41;   // nodes along x
++ny = 9;    // nodes along y
++
++Point(1) = {0,  0,  0, 1.0};
++Point(2) = {Lx, 0,  0, 1.0};
++Point(3) = {Lx, Ly, 0, 1.0};
++Point(4) = {0,  Ly, 0, 1.0};
++
++Line(1) = {1, 2}; // ymin
++Line(2) = {2, 3}; // xmax
++Line(3) = {3, 4}; // ymax
++Line(4) = {4, 1}; // xmin
++
++Line Loop(1) = {1, 2, 3, 4};
++Plane Surface(1) = {1};
++
++Transfinite Curve {1, 3} = nx Using Progression 1;
++Transfinite Curve {2, 4} = ny Using Progression 1;
++Transfinite Surface {1};
++Recombine Surface {1};
++
++// The names are the keys of geometry.yaml::labels, the numbers its values.
++Physical Curve("ymin", 1) = {1};
++Physical Curve("xmax", 2) = {2};
++Physical Curve("ymax", 3) = {3};
++Physical Curve("xmin", 4) = {4};
++Physical Surface("slab", 5) = {1};
+diff --git a/z3st/cases/verification/thermal/slab_radiation_2D/non-regression.py b/z3st/cases/verification/thermal/slab_radiation_2D/non-regression.py
+new file mode 100644
+index 0000000..fd559b1
+--- /dev/null
++++ b/z3st/cases/verification/thermal/slab_radiation_2D/non-regression.py
+@@ -0,0 +1,53 @@
++#!/usr/bin/env python3
++# SPDX-License-Identifier: Apache-2.0
++# --.. ..- .-.. .-.. --- Z3ST non-regression script --.. ..- .-.. .-.. ---
++"""
++Z3ST case: verification/thermal/slab_radiation_2D  --  steady conduction in a
++slab with an imposed heat flux on one face and radiation on the other.
++
++    -k T'(0) = q,   -k T'(L) = eps sigma (T(L)^4 - T_ext^4)
++
++The flux is q everywhere, so the radiating face is at
++
++    T_s = (T_ext^4 + q / (eps sigma))^(1/4)
++
++and T(x) = T_s + q (L - x)/k.
++"""
++
++import numpy as np
++
++from z3st.utils.non_regression import case_paths, error_metric, finish, line, load_case, load_yaml, metric
++
++SIGMA = 5.670374419e-8  # W/m2/K4
++
++CASE_DIR, VTU_FILE, OUT_JSON = case_paths(__file__)
++geom, inp, mat = load_case(CASE_DIR)
++bcs = {b["type"]: b for b in load_yaml(CASE_DIR, "boundary_conditions.yaml")["thermal"]["slab"]}
++
++L, Ly = float(geom["Lx"]), float(geom["Ly"])
++k = float(mat["k"])
++q = -float(bcs["Neumann"]["flux"])
++eps, T_ext = float(bcs["Radiation"]["emissivity"]), float(bcs["Radiation"]["T_ext"])
++TOLERANCE = 1e-3
++
++T_s = (T_ext**4 + q / (eps * SIGMA)) ** 0.25
++
++
++def analytic_T(x):
++    return T_s + q * (L - x) / k
++
++
++x, T = line(VTU_FILE, "Temperature", y=Ly / 2, z=0.0, tol=1e-6)
++rel_L2 = np.sqrt(np.mean((T - analytic_T(x)) ** 2)) / np.mean(analytic_T(x))
++
++print(f"\nflux in: q = {q:.1e} W/m2;  radiation out: emissivity = {eps:.2f}, T_ext = {T_ext:.0f} K")
++print(f"radiating face  T(L) = {T[-1]:.2f} K   (analytic {T_s:.2f})")
++print(f"heated face     T(0) = {T[0]:.2f} K   (analytic {analytic_T(0.0):.2f})")
++print(f"relative L2 error on the profile: {rel_L2:.2e}")
++
++errors = {
++    "T_profile_L2": error_metric(rel_L2),
++    "T_radiating_face": metric(T[-1], T_s),
++}
++
++finish(errors, TOLERANCE, OUT_JSON, CASE_DIR)
+diff --git a/z3st/cases/verification/thermal/slab_radiation_2D/slab.yaml b/z3st/cases/verification/thermal/slab_radiation_2D/slab.yaml
+new file mode 100644
+index 0000000..a9add3f
+--- /dev/null
++++ b/z3st/cases/verification/thermal/slab_radiation_2D/slab.yaml
+@@ -0,0 +1,6 @@
++name: slab
++
++k: 50.0               # thermal conductivity (W/m/K)
++cp: 500.0             # specific heat capacity (J/kg/K)
++rho: 8000.0           # density (kg/m3)
++T_ref: 300.0          # initial temperature of the field (K)
+diff --git a/z3st/models/thermal_model.py b/z3st/models/thermal_model.py
+--- a/z3st/models/thermal_model.py
++++ b/z3st/models/thermal_model.py
+@@ -16,6 +16,8 @@
+ 
+ from z3st.core.solver import as_bool
+ 
++STEFAN_BOLTZMANN = 5.670374419e-8  # W/(m²·K⁴)
++
+ 
+ class ThermalModel:
+     def __init__(self):
+@@ -165,9 +167,28 @@
+                         print(f"  [ERROR] Robin BC on '{label}' requires either 'pair' (gap) or 'h_conv'+'T_ext' (convective).")
+                         sys.exit(1)
+ 
++                elif bc_type == "Radiation":
++                    # Grey surface facing a black enclosure at T_ext:
++                    # q = emissivity * sigma * (T^4 - T_ext^4), leaving the body.
++                    emissivity = bc_info.get("emissivity")
++                    T_ext = bc_info.get("T_ext")
++                    if emissivity is None or T_ext is None:
++                        print(f"  [ERROR] Radiation BC on '{label}' requires 'emissivity' and 'T_ext'.")
++                        sys.exit(1)
++                    if not 0.0 < float(emissivity) <= 1.0:
++                        print(f"  [ERROR] Radiation BC on '{label}': emissivity {emissivity} is outside (0, 1].")
++                        sys.exit(1)
++                    # Stored with the Robin conditions: it is assembled as one.
++                    self.robin_thermal[label].append({
++                        "id": region_id,
++                        "emissivity": float(emissivity),
++                        "T_ext": float(T_ext),
++                    })
++                    print(f"  [INFO] Radiation thermal BC on '{label}' → emissivity={emissivity}, T_ext={T_ext} K at region '{region_name}'")
++
+                 else:
+                     print(f"  [ERROR] Unknown thermal BC type '{bc_type}' for '{label}'.")
+-                    print(f"  Available are: Dirichlet, Neumann, Robin.")
++                    print(f"  Available are: Dirichlet, Neumann, Robin, Radiation.")
+                     sys.exit(1)
+ 
+         # A stationary problem with flux conditions only fixes the temperature
+@@ -378,6 +399,18 @@
+                         print(f"  Robin (gap) BC on region {region_id}, paired with '{pair_region}'"
+                               + ("" if ratio is None else f", h scaled by |Γ_ref|/|Γ| = {ratio:.6f}"))
+ 
++                    elif "emissivity" in bc_info:
++                        # Radiation: q(T) = eps sigma (T^4 - T_ext^4), linearised
++                        # about the current staggered iterate T_new:
++                        #   q(T) ~ eps sigma (4 T_new^3 T - 3 T_new^4 - T_ext^4)
++                        # The form h (T - T_ext) with h = q(T_new)/(T_new - T_ext)
++                        # oscillates when the condition balances an imposed flux.
++                        eps_sigma = bc_info["emissivity"] * STEFAN_BOLTZMANN
++                        T_ext = bc_info["T_ext"]
++                        a_t += w * 4.0 * eps_sigma * T_new**3 * u_t * v_t * ds_robin
++                        L_t += w * eps_sigma * (3.0 * T_new**4 + T_ext**4) * v_t * ds_robin
++                        print(f"  Radiation BC on region {region_id}: emissivity={bc_info['emissivity']:.2f}, T_ext={T_ext:.1f} K")
++
+                     else:
+                         # Convective mode: fixed h_conv and T_ext
+                         h_conv = bc_info["h_conv"]

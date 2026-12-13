@@ -1,0 +1,13 @@
+name: thick_cylinder
+geometry_type: cyl
+
+Ri: 0.010   # inner radius (m)
+Ro: 0.050   # outer radius (m)
+Lz: 0.010   # height of the meshed slice (m)
+
+labels:
+  inner_radius: 1
+  outer_radius: 2
+  bottom: 3
+  top: 4
+  wall: 10

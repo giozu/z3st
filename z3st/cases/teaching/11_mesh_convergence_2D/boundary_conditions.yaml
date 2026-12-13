@@ -1,0 +1,11 @@
+thermal:
+  wall:
+  - type: Dirichlet
+    region: inner_radius
+    temperature: 600.0   # (K)
+
+  - type: Dirichlet
+    region: outer_radius
+    temperature: 400.0   # (K)
+
+  # bottom and top carry no condition: zero flux, so T depends on r only.

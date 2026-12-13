@@ -7,7 +7,9 @@ physics is reimplemented in Python.
 
 ## 1. Build SCIANTIX as a shared library
 
-This is the only supported recipe. Run it from the SCIANTIX repository root:
+This is the only supported recipe. Run it from the root of a SCIANTIX source tree
+at tag `2.2.1`, the version the binding and the golds of `regression/fg_test_2D`
+and `regression/fg_test_fuel` were checked against:
 
 ```bash
 cd <sciantix>
@@ -15,6 +17,16 @@ mkdir -p build
 g++ -O2 -std=c++17 -DCOUPLING_TU -fPIC -shared $(find include -type d | sed 's/^/-I/') \
     $(find src -name '*.C') -o build/libsciantix_tu.so
 export SCIANTIX_LIB=$PWD/build/libsciantix_tu.so   # add this line to ~/.bashrc
+```
+
+SCIANTIX 2.5 does not build this way. Under `COUPLING_TU` its
+`src/coupling/OCUtilsCoupling.C` refers to symbols of the OpenCalphad interface
+(`c_cnam`, `c_tqini`, ...) that the host code is expected to supply, so the
+library links but `ctypes` refuses to load it (`undefined symbol: c_cnam`).
+To build 2.2.1 without changing the checkout:
+
+```bash
+git -C <sciantix> archive 2.2.1 | tar -x -C <empty directory>
 ```
 
 ### `Allmake.sh` and CMake do not produce this library

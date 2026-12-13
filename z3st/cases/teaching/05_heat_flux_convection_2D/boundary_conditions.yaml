@@ -1,0 +1,15 @@
+thermal:
+  slab:
+  # Imposed heat flux. The value is the flux along the outward normal:
+  # negative means heat entering the slab.
+  - type: Neumann
+    region: xmin
+    flux: -1.0e+5        # (W/m2)
+
+  # Convection to a fluid at T_ext: -k dT/dn = h_conv (T - T_ext).
+  - type: Robin
+    region: xmax
+    h_conv: 2000.0       # heat transfer coefficient (W/m2/K)
+    T_ext: 300.0         # bulk temperature of the fluid (K)
+
+  # ymin and ymax carry no condition: zero flux, so T depends on x only.

@@ -1,0 +1,20 @@
+{
+    "results": {
+        "T_profile_L2": {
+            "numerical": 0.0011273523105718025,
+            "reference": 0.0,
+            "abs_error": 0.0011273523105718025,
+            "rel_error": 0.0011273523105718025,
+            "status": "PASS"
+        },
+        "T_midplane": {
+            "numerical": 482.64569811166876,
+            "reference": 482.04114516572633,
+            "abs_error": 0.6045529459424301,
+            "rel_error": 0.0012541521652359865,
+            "status": "PASS"
+        }
+    },
+    "tolerance": 0.01,
+    "summary": "PASS"
+}
