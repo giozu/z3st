@@ -204,7 +204,7 @@ z3st/                                # repository root
     │   ├── steel.yaml, austenitic_steel.yaml, ..., vessel_steel.yaml
     │   ├── uo2.yaml, zircaloy.yaml
     │   ├── ceramic.yaml, oxide.yaml, plastic.yaml, lead.yaml, h2o.yaml
-    │   └── ceramic.py, oxide.py, fuel_*.py, zircaloy_E.py  # k(T), Gc(x), swelling, E(T) callables
+    │   └── ceramic.py, oxide.py, fuel_*.py, zircaloy.py  # k(T), Gc(x), swelling, E(T) callables
     ├── utils/                       # post-processing + helpers
     │   ├── writer.py                # unified VTU / XDMF OutputWriter
     │   ├── logger.py                # framework-wide logger

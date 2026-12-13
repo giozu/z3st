@@ -9,7 +9,7 @@ Jacobians of the weak forms
 ---------------------------
 
 Material properties given as Python functions (``k: materials.fuel_thermal.k``,
-``E: materials.zircaloy_E.E``, ``Gc: materials.oxide.Gc``) return UFL
+``E: materials.zircaloy.E``, ``Gc: materials.oxide.Gc``) return UFL
 expressions that enter the weak forms. Non-linear residuals are solved by
 Newton's method in PETSc SNES through ``dolfinx.fem.petsc.NonlinearProblem``,
 which forms the Jacobian by UFL symbolic differentiation of the residual. This

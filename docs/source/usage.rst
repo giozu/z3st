@@ -985,7 +985,7 @@ Available cards
    * - ``oxide.yaml``
      - Oxide in micrometre-based units, ``k`` and ``Gc`` from ``oxide.py``.
    * - ``zircaloy.yaml``
-     - Zircaloy-4 cladding, constant properties.
+     - Zircaloy-4 cladding, ``E``, ``k``, ``cp`` from ``zircaloy.py`` (MATPRO).
    * - ``steel.yaml``
      - Generic steel.
    * - ``austenitic_steel.yaml``, ``martensitic_steel.yaml``, ``high_carbon_steel.yaml``
@@ -1001,10 +1001,10 @@ Available cards
 
 Python modules in the same directory: ``ceramic.py``, ``oxide.py``,
 ``fuel_thermal.py`` (UO\ :sub:`2` ``k(T)``), ``magni_mox_thermal.py`` (MA-MOX
-``k``), ``zircaloy_E.py`` (``E(T)``, a constant 99.3 GPa), ``chromium.py``
+``k``), ``chromium.py``
 (Cr ``E(T)``, thermal strain, ``k(T)``, ``cp(T)`` and fracture and burst
-correlations), ``zircaloy.py`` (MATPRO ``E(T)``, ``k(T)``, ``cp(T)``),
-``zircaloy_loca.py`` (β fraction and burst criteria),
+correlations), ``zircaloy.py`` (MATPRO ``E(T)``, ``k(T)``, ``cp(T)``;
+LOCA β fraction and burst criteria),
 ``fuel_swelling.py`` and ``sciantix_swelling.py`` (eigenstrains),
 ``fuel_profiles.py`` (radial and axial power profiles).
 

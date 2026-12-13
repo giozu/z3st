@@ -1106,6 +1106,24 @@ class MechanicalModel:
                     petsc_options=petsc_opts_mech,
                     petsc_options_prefix="elasticity_",
                 )
+                if creep_present:
+                    # Refresh the creep predictor to the exact root before
+                    # every residual evaluation: the residual is then the
+                    # exact return-mapping residual of u alone and the
+                    # Jacobian (assembled at the last residual point) its
+                    # IFT tangent, so SNES is a full Newton on (u, Δγ)
+                    # instead of a fixed point with the staggered loop,
+                    # which stalls when creep is stiff.
+                    snes = problem_m.solver
+                    b_vec, (assemble_F, _, F_kargs) = snes.getFunction()
+
+                    def _residual(snes_, x, b, _T=T_current, **kw):
+                        dolfinx.fem.petsc.assign(x, kw["u"])
+                        kw["u"].x.scatter_forward()
+                        self.update_creep_predictor(kw["u"], _T)
+                        assemble_F(snes_, x, b, **kw)
+
+                    snes.setFunction(_residual, b_vec, kargs=F_kargs)
 
             self._mech_cache = {
                 "step": self.current_step,

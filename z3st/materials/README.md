@@ -44,7 +44,7 @@ conductivity model (`type: neural_network`, `gpr` or `magni`).
 | `martensitic_steel.yaml` | martensitic stainless steel (AISI 410/420, 12Cr class) |
 | `T91.yaml` | T91 steel, constant properties |
 | `15_15Ti.yaml` | 15-15Ti steel; the linear k(T) note in the card cites "Homework 2024-2025, NDT" and is not used by the code |
-| `zircaloy.yaml` | Zircaloy-4, E = 99.3 GPa, k = 17 W/m K |
+| `zircaloy.yaml` | Zircaloy-4, E(T), k(T), cp(T) from `zircaloy.py` (MATPRO), ν = 0.325 |
 | `uo2.yaml` | UO₂ for the quenched-pellet case: E = 205 GPa, k = 5 W/m K, σc = 1 GPa, initial temperature 1023.15 K |
 | `mox_magni.yaml` | MA-MOX with the conductivity of Magni et al. (`magni_mox_thermal.k`) and its composition parameters |
 | `ceramic.yaml` | fissile ceramic with `k: materials.ceramic.k` |
@@ -60,10 +60,8 @@ conductivity model (`type: neural_network`, `gpr` or `magni`).
 | `oxide.py` | `k(T)` (constant, micron units), `Gc(mesh)` and `Gc_numpy(y)`, a tanh transition from a grain-boundary to a bulk toughness |
 | `fuel_thermal.py` | `k(T)`, UO₂ modified NFI correlation (Ohira and Itagaki 1997, as adopted in FRAPCON-3) at zero burnup, 95 % TD; burnup degradation not included |
 | `magni_mox_thermal.py` | `k(T, ...)` and numpy versions, MA-MOX conductivity of Magni et al. (INSPYRE coefficients) |
-| `zircaloy_E.py` | `E(T)`, a constant 99.3 GPa written as a UFL expression |
 | `chromium.py` | pure Cr: `E(T)`, 264110 − 10 T − 0.025 T² MPa (Wagih et al. 2018; OPERA-HPC D2.1 Table 5); `thermal_strain`, an eigenstrain from α(T) of Holzwarth & Stamm (2002); `k(T)`, `cp(T)` (Aragon et al. 2025); numpy `yield_stress`, `fracture_stress`, `fracture_strain` (Ma et al. 2021) and `burst_true_hoop_stress` of Cr-coated Zry-4 (Aragon et al. 2025) |
-| `zircaloy.py` | `E(T)`, MATPRO alpha-phase line 1.088e11 − 5.475e7 T Pa; `k(T)`, MATPRO CTHCON; `cp(T)`, MATPRO CCP table with the α → β peak |
-| `zircaloy_loca.py` | `y_beta`, equilibrium β fraction (OPERA-HPC D2.1 Eq. 11); `OVERSTRAIN` = 0.336 and numpy `erbacher_burst_stress(T, y)` (Pastore et al. 2021) |
+| `zircaloy.py` | `E(T)`, MATPRO alpha-phase line 1.088e11 − 5.475e7 T Pa; `k(T)`, MATPRO CTHCON; `cp(T)`, MATPRO CCP table with the α → β peak; LOCA: `y_beta`, equilibrium β fraction (OPERA-HPC D2.1 Eq. 11); `OVERSTRAIN` = 0.336 and numpy `erbacher_burst_stress(T, y)` (Pastore et al. 2021) |
 | `fuel_swelling.py` | `solid_gas_densification`, solid and gaseous swelling with early-life densification as an eigenstrain driven by burnup |
 | `sciantix_swelling.py` | eigenstrains from the SCIANTIX gaseous-swelling field, alone or with solid swelling and densification |
 | `fuel_profiles.py` | radial and axial power form factors: `rim_peaking`, `chopped_cosine`, `tabulated_axial`, `olander_plutonium_redistribution` |

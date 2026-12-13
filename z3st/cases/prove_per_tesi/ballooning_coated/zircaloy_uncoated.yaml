@@ -18,4 +18,4 @@ creep_Q: 3.21e+5
 hydrogen_content: 0.0   # wppm
 heating_rate: 4.0       # K/s
 
-y: z3st.materials.zircaloy_loca.y_beta
+y: z3st.materials.zircaloy.y_beta

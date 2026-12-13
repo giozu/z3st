@@ -32,12 +32,12 @@ exact consistent tangent without symbolic nesting (a fully unrolled symbolic
 Newton makes the AD Jacobian grow combinatorially in FFCx):
 
 * a quadrature-space *predictor* field Δγ₀ holds the exact root at every
-  integration point, computed by a
-  vectorised numpy Newton after every mechanical solve (cheap, warm-started);
+  integration point, computed by a vectorised numpy Newton before every
+  residual evaluation of the mechanical SNES (cheap, warm-started);
 * the UFL expression carries one symbolic Newton step from the predictor,
   ``Δγ(u) = Δγ₀ − g(Δγ₀, u)/g'(Δγ₀, u)``.
 
-At staggered convergence the predictor equals the root, the correction
+The predictor is then the root at every Newton iterate, the correction
 vanishes, and ``ufl.derivative`` of the one-step formula yields exactly the
 implicit-function-theorem consistent tangent −(∂g/∂u)/g' through a small
 expression tree. The global problem stays on the displacement space alone.
@@ -283,8 +283,9 @@ class CreepModel:
     def update_creep_predictor(self, u, T):
         """Refresh the predictor Δγ₀ to the exact root of the radial-return
         equation at the current displacement iterate — a vectorised, warm-
-        started numpy Newton per cell. Called before every mechanical solve;
-        the staggered loop drives (u, Δγ₀) to joint consistency, and the
+        started numpy Newton per cell. Called before every mechanical solve
+        and before every SNES residual evaluation (mechanical_model), so the
+        mechanical Newton is a full Newton on (u, Δγ); the
         returned max relative predictor change feeds the staggered convergence
         test, which ``|Δu|`` alone does not cover."""
         dt = getattr(self, "dt", 0.0)

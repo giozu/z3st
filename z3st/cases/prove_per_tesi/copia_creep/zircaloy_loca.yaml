@@ -16,5 +16,5 @@ creep_A0: 1.0       # Valore dummy richiesto dal parser (ignorato quando è pres
 creep_n: 1.0        # Valore dummy richiesto dal parser
 creep_Q: 1.0        # Valore dummy richiesto dal parser
 
-y: "z3st.materials.zircaloy_loca.y_beta"
+y: "z3st.materials.zircaloy.y_beta"
 hydrogen_content: 500.0   # (wppm) 0.0 per la curva verde di Fig. 8, oppure 500.0 per la curva blu
