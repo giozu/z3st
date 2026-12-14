@@ -1,0 +1,11 @@
+name: hex_beam_slenderness
+geometry_type: hex_beam
+
+# Section of IAEA VP1 (U_hex_beam/VP1/geometry.yaml); sweep.py replaces H by (L/D) * D
+D: 0.153464101  # outer circumscribed diameter (m)
+t: 0.003        # wall thickness (m)
+H: 4.000        # height (m), replaced by sweep.py
+orientation: vertical # flat | vertical; corners on +-y
+wall: real            # real | midline
+
+nz: 80  # elements along the height

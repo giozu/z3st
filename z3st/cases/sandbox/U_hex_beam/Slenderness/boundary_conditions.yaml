@@ -1,0 +1,22 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Slenderness sweep: clamped at z = 0, pinned at z = L, T uniform along z
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+
+# The VP1 section at the core top over the whole height (as the 3D z_uniform case):
+# 500 degC at the cold corner (+y), 550 degC at the hot corner (-y), linear in y,
+# 0.075 m = mid-wall corner radius. No z dependence: dk/dz = 0, no thermal shear.
+thermal:
+  steel:
+  - type: expression
+    region: all
+    temperature: "673.15 + 125.0 - 25.0 * y / 0.075"   # (K)
+
+mechanical:
+  steel:
+  - type: Dirichlet
+    region: bottom
+    displacement: [0.0, 0.0, 0.0]    # (u_x, u_y, u_z)
+    rotation: [0.0, 0.0]             # (u_x', u_y')
+  - type: Dirichlet
+    region: top
+    displacement: [0.0, 0.0, null]   # pin: u_x = u_y = 0, u_z and rotations free

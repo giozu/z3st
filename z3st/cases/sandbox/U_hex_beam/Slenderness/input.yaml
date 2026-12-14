@@ -1,0 +1,12 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Slenderness sweep L/D: clamped - pinned VP1 hexagonal beam, beam_EB and beam_ET
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+
+geometry_path: geometry.yaml
+boundary_conditions_path: boundary_conditions.yaml
+
+materials:  # the VP1 constant card (E, nu, alpha, T_ref)
+  steel: ../../U_hex_shell/bowing/corner-corner/IAEA/VP1/15_15Ti_const.yaml
+
+section:
+  n_gauss: 4  # Gauss points along the flat and through the wall (per trapezoid)
