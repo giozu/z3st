@@ -94,28 +94,60 @@ def _hydrostatic(sig):
 # ---------------------------------------------------------------------------
 
 class _Projection:
-    """L2 projection onto a space, with the mass matrix assembled and
-    factorised once. ``solve()`` assembles the right-hand side from the
-    current state of the fields in the expression and returns the result."""
+    """L2 projection of an expression onto the space ``V``.
 
-    def __init__(self, a, L, V):
+    The mass matrix is assembled once on the scalar space ``Vs`` that has the
+    dof layout of ``V``, and each component of ``V`` is solved with it by
+    conjugate gradients with a Jacobi preconditioner. Nothing is factorised:
+    a direct solver on the tensor space runs out of memory on 3D meshes.
+
+    ``cells`` restricts the projection to those cells (one material). The
+    small multiple of the full mass matrix keeps the other rows non-singular;
+    their values are not used.
+
+    ``solve()`` assembles the right-hand side from the current state of the
+    fields in the expression and returns the result.
+    """
+
+    def __init__(self, ufl_expr, V, Vs, cells=None, metadata=None):
+        msh = V.mesh
+        if not np.array_equal(V.dofmap.list, Vs.dofmap.list):
+            raise RuntimeError("Projection: the scalar space does not have the dof layout of the target space.")
+        dx = ufl.Measure("dx", domain=msh, metadata=metadata or {})
+        p, q = ufl.TrialFunction(Vs), ufl.TestFunction(Vs)
+        v = ufl.TestFunction(V)
+        if cells is None:
+            a = p * q * dx
+            L = ufl.inner(ufl_expr, v) * dx
+        else:
+            c = np.unique(np.asarray(cells, dtype=np.int32))
+            mt = dolfinx.mesh.meshtags(msh, msh.topology.dim, c, np.ones_like(c))
+            dx_m = ufl.Measure("dx", domain=msh, subdomain_data=mt, subdomain_id=1, metadata=metadata or {})
+            a = p * q * dx_m + 1e-10 * p * q * dx
+            L = ufl.inner(ufl_expr, v) * dx_m
         self._L = dolfinx.fem.form(L)
         self._A = dolfinx.fem.petsc.assemble_matrix(dolfinx.fem.form(a))
         self._A.assemble()
-        self._ksp = PETSc.KSP().create(V.mesh.comm)
+        self._ksp = PETSc.KSP().create(msh.comm)
         self._ksp.setOperators(self._A)
-        self._ksp.setType("preonly")
-        pc = self._ksp.getPC()
-        pc.setType("lu")
-        # MUMPS: plain PETSc LU is serial-only and errors on distributed
-        # (mpiaij) matrices.
-        pc.setFactorSolverType("mumps")
+        self._ksp.setType("cg")
+        self._ksp.getPC().setType("jacobi")
+        self._ksp.setTolerances(rtol=1e-12, atol=0.0, max_it=1000)
+        self._bs = V.dofmap.index_map_bs
+        self._n = V.dofmap.index_map.size_local
+        self._rhs = dolfinx.fem.Function(Vs)
+        self._sol = dolfinx.fem.Function(Vs)
         self.u = dolfinx.fem.Function(V)
 
     def solve(self):
         b = dolfinx.fem.petsc.assemble_vector(self._L)
         b.ghostUpdate(addv=PETSc.InsertMode.ADD, mode=PETSc.ScatterMode.REVERSE)
-        self._ksp.solve(b, self.u.x.petsc_vec)
+        rhs = b.array_r.reshape(self._n, self._bs)
+        out = self.u.x.array[: self._n * self._bs].reshape(self._n, self._bs)
+        for k in range(self._bs):
+            self._rhs.x.array[: self._n] = rhs[:, k]
+            self._ksp.solve(self._rhs.x.petsc_vec, self._sol.x.petsc_vec)
+            out[:, k] = self._sol.x.array[: self._n]
         b.destroy()
         self.u.x.scatter_forward()
         return self.u
@@ -400,7 +432,7 @@ class OutputWriter:
             ValueError: Mismatch of tabulation points and element points.
 
         For those we fall back to projection: one linear solve per write() call,
-        with the mass matrix assembled and factorised once (:class:`_Projection`).
+        with the mass matrix assembled once (:class:`_Projection`).
         ``project=True`` asks for the projection directly.
         With ``cells`` the projection integrates over those cells only, so a
         material law is never evaluated on (and blended across the interface
@@ -415,22 +447,9 @@ class OutputWriter:
                     f"[OutputWriter] interpolation not available for field on "
                     f"{V.ufl_element()} ({type(e).__name__}); falling back to L2 projection."
                 )
-        u_tr = ufl.TrialFunction(V)
-        v = ufl.TestFunction(V)
-        md = self._metadata or {}
-        dx = ufl.Measure("dx", domain=self.mesh, metadata=md)
-        if cells is None:
-            a = ufl.inner(u_tr, v) * dx
-            L = ufl.inner(ufl_expr, v) * dx
-        else:
-            tdim = self.mesh.topology.dim
-            c = np.unique(np.asarray(cells, dtype=np.int32))
-            mt = dolfinx.mesh.meshtags(self.mesh, tdim, c, np.ones_like(c))
-            dx_m = ufl.Measure("dx", domain=self.mesh, subdomain_data=mt,
-                               subdomain_id=1, metadata=md)
-            a = ufl.inner(u_tr, v) * dx_m + 1e-10 * ufl.inner(u_tr, v) * dx
-            L = ufl.inner(ufl_expr, v) * dx_m
-        return _Projection(a, L, V)
+        on_points = V in (self.V_tensor_points, self.V_scalar_points)
+        Vs = self.V_scalar_points if on_points else self.V_scalar_cells
+        return _Projection(ufl_expr, V, Vs, cells, self._metadata)
 
     def _u_for_output(self, u):
         """Return displacement as a CG1 vertex field for VTU/XDMF.

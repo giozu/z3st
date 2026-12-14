@@ -170,7 +170,10 @@ if S is not None and S.ndim == 2 and S.shape[1] >= 9:
                title="Von Mises equivalent stress (99th-pct clip)",
                cbar_label="sigma_vm (MPa)", cmap="viridis", vmin=0.0, vmax=vm_hi)
     print("[INFO] stress_vm_field.png saved")
-    metrics["sigma_vm_max_MPa"] = tracked(np.nanmax(vm))
+    # The tracked maximum is taken at the cell centres: the nodal field depends
+    # on output.nodal_fields.
+    S_cells = np.asarray(m.cell_data["Stress (cells)"])
+    metrics["sigma_vm_max_MPa"] = tracked(np.nanmax(von_mises(S_cells) / 1e6))
 
     syy = S[:, 4] / 1e6
     syy_abs = max(float(np.nanpercentile(np.abs(syy), 99.0)), 1.0)

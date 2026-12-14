@@ -8,8 +8,8 @@
             "status": "PASS"
         },
         "sigma_vm_max_MPa": {
-            "numerical": 5189.808450976411,
-            "reference": 5189.808450976411,
+            "numerical": 4716.067502313391,
+            "reference": 4716.067502313391,
             "abs_error": 0.0,
             "rel_error": 0.0,
             "status": "PASS"
