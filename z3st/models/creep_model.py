@@ -100,7 +100,11 @@ class CreepModel:
         else:
             T_onset_default = (1113.0 - 0.156 * H) * (dT_dt ** 0.0118)
         T_onset = float(material.get("T_onset_override", T_onset_default))
-        y = ufl.conditional(ufl.ge(T, T_onset), material["y"], 0.0)
+        # y = ufl.conditional(ufl.ge(T, T_onset), material["y"], 0.0)
+        if material.get("phase_kinetics", False):
+            y = self._beta_field(material["__label__"])
+        else:
+            y = ufl.conditional(ufl.ge(T, T_onset), material["y"], 0.0)
 
         # (ln A [A in Pa^-n s^-1], Q [J/mol], n) per phase; A in the tables is in MPa^-n
         alpha = (np.log(19370.0) - 5.89 * np.log(1e6), 3.21e5 + 25.0 * (T - 923.15), 5.89)
@@ -242,6 +246,14 @@ class CreepModel:
             self._creep_rate_fields[name] = dolfinx.fem.Function(V, name=f"CreepRate_{name}")
         return self._creep_rate_fields[name]
 
+    def _beta_field(self, name):
+        if not hasattr(self, "_beta_fields"):
+            self._beta_fields = {}
+        if name not in self._beta_fields:
+            V = self._creep_space(())
+            self._beta_fields[name] = dolfinx.fem.Function(V, name=f"BetaFraction_{name}")
+        return self._beta_fields[name]
+
     def _creep_exprs(self, name, material, u, T, dt):
         """Compiled Expressions for material ``name``, rebuilt only when u, T
         (by identity) or dt change: JIT lookups per staggered iteration
@@ -262,6 +274,8 @@ class CreepModel:
             "u": u, "T": T, "dt": dt, "y": material.get("y"),
             "tmp": dolfinx.fem.Function(V),
             "sig": dolfinx.fem.Expression(sig_eq_tr, pts),
+            "Tq": dolfinx.fem.Expression(ufl.as_ufl(T), pts),
+            "ys": dolfinx.fem.Expression(ufl.as_ufl(material["y"]), pts) if "y" in material else None,
             # With creep_A0 == 0 or creep_Q == 0, A(T) folds to a meshless UFL
             # constant and dolfinx cannot derive the Expression's communicator.
             "A": None if const_A else dolfinx.fem.Expression(ufl.as_ufl(A_T_ufl), pts),
@@ -381,6 +395,18 @@ class CreepModel:
             rate = self._creep_rate(name)
             rate.x.array[dofs] = self._creep_predictor(name).x.array[dofs] / dt
             rate.x.scatter_forward()
+            if "y" in material and material.get("phase_kinetics", False):
+                beta=self._beta_field(name); tmp=c["tmp"]
+                tmp.interpolate(c["Tq"], cells0=cells)
+                Tq=tmp.x.array[dofs].copy()
+                tmp.interpolate(c["ys"], cells0=cells)
+                ys=tmp.x.array[dofs].copy()
+                H = float(material.get("hydrogen_content", 0.0))
+                q = abs(float(material.get("heating_rate",4.0)))
+                Ton = float(material.get("T_onset_override", 1083.0-0.152*H if q<0.1 else (1113.0 - 0.156 * H) * q ** 0.0118))
+                kk = np.where(Tq>=Ton,(60457.0 + 18129.0 * q) * np.exp(-16650.0/np.maximum(Tq,1.0)),0.0)
+                beta.x.array[dofs] = ys + (beta.x.array[dofs]-ys) * np.exp(-kk * dt)
+                beta.x.scatter_forward()
 
             # Equivalent accumulated creep strain (diagnostic)
             arr = eps_cr.x.array.reshape(-1, 9)[dofs]
