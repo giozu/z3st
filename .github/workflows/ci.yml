@@ -34,6 +34,9 @@ jobs:
         chmod +x ./z3st/cases/non-regression_github.sh
         ./z3st/cases/non-regression_github.sh
 
+    - name: Run tutorial notebooks
+      run: python3 ./docs/check_notebooks.py
+
     - name: Upload test summary
       if: always()
       uses: actions/upload-artifact@v7

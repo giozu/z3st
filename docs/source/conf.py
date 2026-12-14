@@ -43,7 +43,7 @@ extensions = [
     "sphinx.ext.ifconfig",
     # Type hints and doc improvements
     "sphinx_autodoc_typehints",
-    "myst_parser",  # enables Markdown support
+    "myst_nb",  # Markdown support (it loads myst_parser) and the notebooks of tutorials/fenicsx
     "sphinxcontrib.mermaid",  # renders the ```mermaid blocks in architecture.md
 ]
 
@@ -149,6 +149,10 @@ html_math_renderer = "mathjax"
 # ============================================================================
 # MARKDOWN (MyST) CONFIGURATION
 # ============================================================================
+
+# The notebooks are shown with the outputs stored in them: the documentation
+# build has no dolfinx to run them.
+nb_execution_mode = "off"
 
 myst_enable_extensions = [
     "colon_fence",  # for ::: fenced blocks

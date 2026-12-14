@@ -1,14 +1,51 @@
 # Tutorials
 
-The tutorials are in two tracks. The first is for running Z3ST: each tutorial
-is a case in `z3st/cases/teaching/` with a text that explains its files and its
-result. The second is for changing Z3ST: each tutorial follows one feature
-through the code and ends with an exercise.
+The tutorials are in three tracks. The first is for learning the DOLFINx calls
+that Z3ST is built on: each tutorial is a short notebook. The second is for
+running Z3ST: each tutorial is a case in `z3st/cases/teaching/` with a text that
+explains its files and its result. The third is for changing Z3ST: each
+tutorial follows one feature through the code and ends with an exercise.
 
-The sequence of the first track follows the FEniCSx tutorial of J. S. Dokken
+The sequence of the second track follows the FEniCSx tutorial of J. S. Dokken
 (<https://jsdokken.com/dolfinx-tutorial/>), which teaches the same problems
 written directly in DOLFINx. Reading its chapter next to the Z3ST case shows
 what Z3ST does behind the YAML files.
+
+## FEniCSx basics
+
+Notebooks in `docs/source/tutorials/fenicsx/`, to open in JupyterLab from the
+`z3st` environment. Each one computes a few numbers with `dolfinx.fem` and
+compares them with exact values. They are stored with their outputs, which the documentation shows without
+running them. After a change, run them again in place with
+
+```
+jupyter nbconvert --to notebook --execute --inplace docs/source/tutorials/fenicsx/*.ipynb
+```
+
+`python3 docs/check_notebooks.py` runs them in a temporary directory and
+reports the ones that fail, the final check of each notebook included. The
+continuous integration runs it at every push.
+
+| Notebook | Content |
+|---|---|
+| [An integral](fenicsx/01_integral.ipynb) | A 1D and a 2D mesh, `ufl.dx` and `ufl.ds`, `fem.assemble_scalar`, quadrature degree |
+| [Functions on a mesh](fenicsx/02_functions.ipynb) | Function spaces, interpolation, the interpolation error and its order |
+| [Integrals on a part of the mesh](fenicsx/03_subdomains.ipynb) | `meshtags`, `dx(tag)` and `ds(tag)`: materials and boundary regions, and the labels of `geometry.yaml` |
+| [Derivatives and fluxes](fenicsx/04_derivatives.ipynb) | `ufl.grad`, the flux through a side, the gradient as a field, the value at a point |
+| [The first problem](fenicsx/05_poisson.ipynb) | The slab of `teaching/04_heat_conduction_2D` solved by hand: weak form, Dirichlet conditions, `LinearProblem` |
+| [Strain and stress](fenicsx/06_stress.ipynb) | Where the stress is read: element centres, nodes by interpolation and by projection; degree 1 against degree 2 |
+
+```{toctree}
+:hidden:
+:caption: FEniCSx basics
+
+fenicsx/01_integral
+fenicsx/02_functions
+fenicsx/03_subdomains
+fenicsx/04_derivatives
+fenicsx/05_poisson
+fenicsx/06_stress
+```
 
 ## Using Z3ST
 

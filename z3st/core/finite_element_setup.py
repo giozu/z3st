@@ -24,6 +24,15 @@ class FiniteElementSetup:
         mech_config = self.input_file.get("mechanical", {})
         mech_degree = mech_config.get("order", 1)
         print(f"Mechanical element order: {mech_degree}")
+        if int(mech_degree) == 1 and self.on.get("thermal", False) and self.on.get("mechanical", False):
+            print(
+                "  [WARNING] thermal and mechanical models with mechanical.order: 1. The "
+                "temperature is of degree 1, so the thermal strain is linear in a cell and "
+                "the mechanical strain of a degree-1 displacement cannot follow it. The "
+                "stress carries an error of first order in the cell size, largest at the "
+                "nodes. Use mechanical.order: 2, or read 'Stress (cells)' on quadrilaterals "
+                "or hexahedra (cases/studies/element_order)."
+            )
 
         # --. Temperature --..
         self.V_t = dolfinx.fem.functionspace(self.mesh, ("Lagrange", 1))

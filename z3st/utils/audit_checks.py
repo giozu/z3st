@@ -34,6 +34,7 @@ The checks
   env           pyproject runtime deps are installed by z3st_env.yml
   version       every version declaration agrees with pyproject
   patches       tutorial solution patches still apply to the tree
+  notebooks     tutorial notebooks are stored executed and without an error
 
 Where a check is a heuristic that might misfire, it says so in its own output.
 
@@ -729,6 +730,35 @@ def check_patches():
     return findings
 
 
+def check_notebooks():
+    """Tutorial notebooks must be stored executed and without an error.
+
+    The documentation build shows docs/source/tutorials/fenicsx/*.ipynb with the
+    outputs stored in them and does not run them. A code cell with no execution
+    count has no output on the page, and an error output is shown as it is.
+    The notebooks are not run here: docs/check_notebooks.py does that.
+    """
+    findings = []
+    for path in sorted((ROOT / "docs" / "source" / "tutorials" / "fenicsx").glob("*.ipynb")):
+        rel = path.relative_to(ROOT)
+        try:
+            cells = json.loads(path.read_text())["cells"]
+        except (ValueError, KeyError) as error:
+            findings.append(f"{rel}: not a readable notebook ({error})")
+            continue
+        code = [c for c in cells if c.get("cell_type") == "code" and "".join(c.get("source", "")).strip()]
+        not_run = sum(1 for c in code if c.get("execution_count") is None)
+        if not_run:
+            findings.append(f"{rel}: {not_run} of {len(code)} code cells stored without being "
+                            "run — the page shows them with no output")
+        for c in code:
+            for output in c.get("outputs", []):
+                if output.get("output_type") == "error":
+                    findings.append(f"{rel}: a cell is stored with the error "
+                                    f"{output.get('ename', '?')}: {output.get('evalue', '')}")
+    return findings
+
+
 CHECKS = {
     "models": check_models,
     "assertions": check_assertions,
@@ -746,6 +776,7 @@ CHECKS = {
     "env": check_env,
     "version": check_version,
     "patches": check_patches,
+    "notebooks": check_notebooks,
 }
 
 

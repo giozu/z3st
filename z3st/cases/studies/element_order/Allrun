@@ -1,0 +1,7 @@
+#!/bin/bash
+cd "${0%/*}" || exit 1
+set -e
+
+python3 stress_convergence.py
+python3 thermal_consistency.py
+python3 cylinder.py

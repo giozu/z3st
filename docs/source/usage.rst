@@ -239,6 +239,14 @@ Top level
    * - ``output.filename``
      - ``fields``
      - Base name in ``output/``. The extension is set from the format.
+   * - ``output.nodal_fields``
+     - ``auto``
+     - How the ``(points)`` fields of strain, stress and strain energy density
+       are computed. ``interpolation`` evaluates the field at each node in one
+       of the cells that share it. ``projection`` is an :math:`L_2` projection
+       onto continuous linear functions, one per material. ``auto`` uses the
+       projection with ``mechanical.order: 1`` and the interpolation with
+       order 2. See :doc:`element_order`.
    * - ``time_adaptivity``
      - off
      - See `Time adaptivity`_.
@@ -386,7 +394,10 @@ A block is read only when its model is switched on in ``models``.
        with the rigid-body modes as near-nullspace) or ``direct_mumps``.
    * - ``order``
      - 1
-     - Lagrange degree of the displacement.
+     - Lagrange degree of the displacement. The temperature is always of
+       degree 1. With the thermal model on, order 1 prints a warning: the stress
+       then carries an error of first order in the cell size, see
+       :doc:`element_order`.
    * - ``gravity``
      - 0.0
      - :math:`g` in m/s². Body force :math:`-\rho g` along :math:`y` in 2D and

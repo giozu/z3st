@@ -48,6 +48,7 @@ post = [
 docs = [   # keep in step with docs/requirements.txt, which the Pages workflow uses
     "sphinx",
     "myst-parser",
+    "myst-nb",
     "sphinx-autodoc-typehints",
     "sphinx-book-theme",
     "sphinx-rtd-theme",
@@ -57,6 +58,8 @@ docs = [   # keep in step with docs/requirements.txt, which the Pages workflow u
 # Optional developer tools
 dev = [
     "pyflakes",   # utils/audit_checks.py: its 'names' check, and it says to install this
+    "nbconvert",  # docs/check_notebooks.py runs the tutorial notebooks
+    "ipykernel",
     "pytest",
     "pytest-cov",
     "black",

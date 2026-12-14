@@ -316,6 +316,13 @@ Mesh convergence
 ``studies/mesh_sensitivity_2D`` runs a thermo-elastic slab on four meshes and
 writes ``convergence_data.txt``. The results are in :doc:`verification`.
 
+``studies/element_order`` compares displacement elements of degree 1 and 2 on
+triangles and quadrilaterals, and the stress read at the cell centres, by
+interpolation at the nodes and by projection to the nodes: two dolfinx scripts
+with known solutions and one driver that reruns
+``verification/mechanics/thermal_gradient_2D``. The results are in
+:doc:`element_order`.
+
 Teaching cases
 --------------
 

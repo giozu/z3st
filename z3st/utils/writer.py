@@ -26,10 +26,12 @@ Naming conventions:
 import os
 
 import dolfinx
+import dolfinx.fem.petsc
 import numpy as np
 import pyvista
 import ufl
 from dolfinx.io import XDMFFile
+from petsc4py import PETSc
 
 
 # ---------------------------------------------------------------------------
@@ -90,6 +92,34 @@ def _hydrostatic(sig):
 # ---------------------------------------------------------------------------
 # Writer
 # ---------------------------------------------------------------------------
+
+class _Projection:
+    """L2 projection onto a space, with the mass matrix assembled and
+    factorised once. ``solve()`` assembles the right-hand side from the
+    current state of the fields in the expression and returns the result."""
+
+    def __init__(self, a, L, V):
+        self._L = dolfinx.fem.form(L)
+        self._A = dolfinx.fem.petsc.assemble_matrix(dolfinx.fem.form(a))
+        self._A.assemble()
+        self._ksp = PETSc.KSP().create(V.mesh.comm)
+        self._ksp.setOperators(self._A)
+        self._ksp.setType("preonly")
+        pc = self._ksp.getPC()
+        pc.setType("lu")
+        # MUMPS: plain PETSc LU is serial-only and errors on distributed
+        # (mpiaij) matrices.
+        pc.setFactorSolverType("mumps")
+        self.u = dolfinx.fem.Function(V)
+
+    def solve(self):
+        b = dolfinx.fem.petsc.assemble_vector(self._L)
+        b.ghostUpdate(addv=PETSc.InsertMode.ADD, mode=PETSc.ScatterMode.REVERSE)
+        self._ksp.solve(b, self.u.x.petsc_vec)
+        b.destroy()
+        self.u.x.scatter_forward()
+        return self.u
+
 
 class OutputWriter:
     """Unified VTU / XDMF writer with one-shot setup.
@@ -176,7 +206,7 @@ class OutputWriter:
         self._strain_fn_cells = None
         self._strain_fn_points = None
         self._strain_expr_cells = None
-        self._strain_expr_points = None
+        self._strain_points_sources = []
         # Merged output: single domain-wide fields (one Stress, one HeatFlux, ...)
         # instead of one per material. Each material fills only its own cells;
         # point values can differ at material interfaces (last writer wins).
@@ -200,12 +230,26 @@ class OutputWriter:
 
         on = problem.on
 
+        # Nodal fields of a degree-1 displacement are L2-projected. Its strain
+        # is discontinuous at the nodes, and interpolation takes there the value
+        # of one adjacent cell: an error of first order in the cell size, and a
+        # spurious thermal stress when the temperature is also of degree 1.
+        # With degree 2 interpolation is the more accurate of the two
+        # (cases/studies/element_order).
+        # output.nodal_fields overrides the choice.
+        mech_order = int(problem.input_file.get("mechanical", {}).get("order", 1))
+        mode = (problem.input_file.get("output") or {}).get("nodal_fields", "auto")
+        if mode not in ("auto", "interpolation", "projection"):
+            raise ValueError(
+                f"output.nodal_fields: '{mode}' is not one of auto, interpolation, projection."
+            )
+        self._project_points = mode == "projection" or (mode == "auto" and mech_order == 1)
+
         # Strain (global, mechanical only)
         if on.get("mechanical", False) and problem.strain is not None:
             self._strain_fn_cells = dolfinx.fem.Function(self.V_tensor_cells, name="Strain")
             self._strain_fn_points = dolfinx.fem.Function(self.V_tensor_points, name="Strain")
             self._strain_expr_cells = self._make_interp_or_proj(problem.strain, self.V_tensor_cells)
-            self._strain_expr_points = self._make_interp_or_proj(problem.strain, self.V_tensor_points)
 
         # Per-material expressions feed the single merged fields. Allocate each
         # merged field once (if any material contributes), then collect every
@@ -229,6 +273,18 @@ class OutputWriter:
             return cell_tags.find(label)
 
         mats = problem.materials
+        # Nodal strain. A projection is done one material at a time, as for the
+        # stress: the strain jumps at an interface between two materials.
+        if self._strain_fn_points is not None:
+            regions = [None]
+            if self._project_points and len(mats) > 1:
+                regions = [_mat_cells(name) for name in mats]
+            self._strain_points_sources = [
+                (self._make_interp_or_proj(problem.strain, self.V_tensor_points, cells,
+                                           project=self._project_points), cells)
+                for cells in regions
+            ]
+
         mech = on.get("mechanical", False)
         therm = on.get("thermal", False) and getattr(problem, "T", None) is not None
 
@@ -252,13 +308,15 @@ class OutputWriter:
             if mech and name in problem.stress:
                 self._stress_sources.append((
                     self._make_interp_or_proj(problem.stress[name], self.V_tensor_cells, cells),
-                    self._make_interp_or_proj(problem.stress[name], self.V_tensor_points, cells),
+                    self._make_interp_or_proj(problem.stress[name], self.V_tensor_points, cells,
+                                              project=self._project_points),
                     cells,
                 ))
                 if name in problem.energy_density:
                     self._psi_sources.append((
                         self._make_interp_or_proj(problem.energy_density[name], self.V_scalar_cells, cells),
-                        self._make_interp_or_proj(problem.energy_density[name], self.V_scalar_points, cells),
+                        self._make_interp_or_proj(problem.energy_density[name], self.V_scalar_points, cells,
+                                                  project=self._project_points),
                         cells,
                     ))
             if therm:
@@ -330,9 +388,9 @@ class OutputWriter:
 
     # ---------- field-update helpers ----------
 
-    def _make_interp_or_proj(self, ufl_expr, V, cells=None):
+    def _make_interp_or_proj(self, ufl_expr, V, cells=None, project=False):
         """Build either a ``dolfinx.fem.Expression`` (for interpolation) or a
-        cached ``LinearProblem`` (for L2 projection), depending on whether the
+        cached :class:`_Projection` (for L2 projection), depending on whether the
         UFL expression can be directly interpolated into ``V``.
 
         Quadrature-sourced expressions (e.g. plasticity in ``custom`` mode,
@@ -342,42 +400,37 @@ class OutputWriter:
             ValueError: Mismatch of tabulation points and element points.
 
         For those we fall back to projection: one linear solve per write() call,
-        with the ``LinearProblem`` matrix assembled once and re-used per step.
+        with the mass matrix assembled and factorised once (:class:`_Projection`).
+        ``project=True`` asks for the projection directly.
         With ``cells`` the projection integrates over those cells only, so a
         material law is never evaluated on (and blended across the interface
         with) another material's cells; the 1e-10 mass elsewhere keeps the
         system regular without biasing the material's dofs.
         """
-        try:
-            return dolfinx.fem.Expression(ufl_expr, V.element.interpolation_points)
-        except Exception as e:
-            print(
-                f"[OutputWriter] interpolation not available for field on "
-                f"{V.ufl_element()} ({type(e).__name__}); falling back to L2 projection."
-            )
-            u_tr = ufl.TrialFunction(V)
-            v = ufl.TestFunction(V)
-            md = self._metadata or {}
-            dx = ufl.Measure("dx", domain=self.mesh, metadata=md)
-            if cells is None:
-                a = ufl.inner(u_tr, v) * dx
-                L = ufl.inner(ufl_expr, v) * dx
-            else:
-                tdim = self.mesh.topology.dim
-                c = np.unique(np.asarray(cells, dtype=np.int32))
-                mt = dolfinx.mesh.meshtags(self.mesh, tdim, c, np.ones_like(c))
-                dx_m = ufl.Measure("dx", domain=self.mesh, subdomain_data=mt,
-                                   subdomain_id=1, metadata=md)
-                a = ufl.inner(u_tr, v) * dx_m + 1e-10 * ufl.inner(u_tr, v) * dx
-                L = ufl.inner(ufl_expr, v) * dx_m
-            return dolfinx.fem.petsc.LinearProblem(
-                a, L,
-                # MUMPS: plain PETSc LU is serial-only and errors on
-                # distributed (mpiaij) matrices.
-                petsc_options={"ksp_type": "preonly", "pc_type": "lu",
-                               "pc_factor_mat_solver_type": "mumps"},
-                petsc_options_prefix=f"z3st_proj_{id(ufl_expr):x}_",
-            )
+        if not project:
+            try:
+                return dolfinx.fem.Expression(ufl_expr, V.element.interpolation_points)
+            except Exception as e:
+                print(
+                    f"[OutputWriter] interpolation not available for field on "
+                    f"{V.ufl_element()} ({type(e).__name__}); falling back to L2 projection."
+                )
+        u_tr = ufl.TrialFunction(V)
+        v = ufl.TestFunction(V)
+        md = self._metadata or {}
+        dx = ufl.Measure("dx", domain=self.mesh, metadata=md)
+        if cells is None:
+            a = ufl.inner(u_tr, v) * dx
+            L = ufl.inner(ufl_expr, v) * dx
+        else:
+            tdim = self.mesh.topology.dim
+            c = np.unique(np.asarray(cells, dtype=np.int32))
+            mt = dolfinx.mesh.meshtags(self.mesh, tdim, c, np.ones_like(c))
+            dx_m = ufl.Measure("dx", domain=self.mesh, subdomain_data=mt,
+                               subdomain_id=1, metadata=md)
+            a = ufl.inner(u_tr, v) * dx_m + 1e-10 * ufl.inner(u_tr, v) * dx
+            L = ufl.inner(ufl_expr, v) * dx_m
+        return _Projection(a, L, V)
 
     def _u_for_output(self, u):
         """Return displacement as a CG1 vertex field for VTU/XDMF.
@@ -402,7 +455,7 @@ class OutputWriter:
     @staticmethod
     def _refresh_into(target_fn, source, cells=None):
         """Update ``target_fn`` from a pre-prepared source (Expression or cached
-        projection LinearProblem). When ``cells`` is given (the local cell
+        projection). When ``cells`` is given (the local cell
         indices of a material's subdomain), the interpolation fills only those
         cells of the shared field, leaving the rest for the other materials."""
         if isinstance(source, dolfinx.fem.Expression):
@@ -411,7 +464,7 @@ class OutputWriter:
             else:
                 target_fn.interpolate(source, cells0=cells)
         else:
-            # LinearProblem path (quadrature-sourced, e.g. custom plasticity).
+            # Projection path (degree-1 nodal fields, quadrature-sourced laws).
             # The projection solves on the whole mesh; the copy is restricted to
             # the material's own cells.
             result = source.solve()
@@ -433,7 +486,8 @@ class OutputWriter:
         """Refresh every interpolated/projected Function from its source."""
         if self._strain_expr_cells is not None:
             self._refresh_into(self._strain_fn_cells, self._strain_expr_cells)
-            self._refresh_into(self._strain_fn_points, self._strain_expr_points)
+            for source, cells in self._strain_points_sources:
+                self._refresh_into(self._strain_fn_points, source, cells)
 
         for src_c, src_p, cells in self._stress_sources:
             self._refresh_into(self._stress_fn_cells, src_c, cells)

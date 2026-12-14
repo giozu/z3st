@@ -134,6 +134,7 @@ Documentation contents
    linear_solvers
    examples
    verification
+   element_order
 
 .. toctree::
    :maxdepth: 2

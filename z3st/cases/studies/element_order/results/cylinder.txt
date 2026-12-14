@@ -1,0 +1,38 @@
+Z3ST, verification/mechanics/thermal_gradient_2D on modified meshes and settings.
+cells, points: relative RMS error of the hoop stress in 'Stress (cells)' and
+'Stress (points)' near mid-height. radial, hoop: 'Stress (points)' at the inner
+surface (MPa); exact values 0 and -161.96.
+
+shape order cells   nodal fields      cells     points    radial      hoop
+ quad     1     4  interpolation   9.53e-03   2.48e-01    -87.11   -196.34
+ quad     1     4     projection   9.53e-03   1.08e-01    -53.95   -181.70
+ quad     1     8  interpolation   2.34e-03   1.43e-01    -45.40   -180.67
+ quad     1     8     projection   2.34e-03   4.69e-02    -27.30   -172.79
+ quad     1    16  interpolation   5.83e-04   7.73e-02    -23.19   -171.71
+ quad     1    16     projection   5.83e-04   1.84e-02    -13.67   -167.60
+ quad     1    32  interpolation   1.46e-04   4.04e-02    -11.72   -166.93
+ quad     1    32     projection   1.46e-04   6.85e-03     -6.84   -164.83
+ quad     2     4  interpolation   1.31e-03   3.30e-03     -2.21   -162.29
+ quad     2     4     projection   1.31e-03   1.32e-02     -1.37   -160.04
+ quad     2     8  interpolation   3.21e-04   8.96e-04     -0.61   -162.07
+ quad     2     8     projection   3.21e-04   3.63e-03     -0.37   -161.45
+ quad     2    16  interpolation   7.98e-05   2.32e-04     -0.16   -161.99
+ quad     2    16     projection   7.98e-05   9.53e-04     -0.09   -161.83
+ quad     2    32  interpolation   2.00e-05   5.87e-05     -0.04   -161.96
+ quad     2    32     projection   2.00e-05   2.44e-04     -0.02   -161.92
+  tri     1     4  interpolation   1.15e-01   2.48e-01    -87.11   -196.34
+  tri     1     4     projection   1.15e-01   1.08e-01    -53.94   -181.70
+  tri     1     8  interpolation   5.67e-02   1.43e-01    -45.40   -180.67
+  tri     1     8     projection   5.67e-02   4.69e-02    -27.30   -172.79
+  tri     1    16  interpolation   2.82e-02   7.73e-02    -23.19   -171.71
+  tri     1    16     projection   2.82e-02   1.84e-02    -13.67   -167.60
+  tri     1    32  interpolation   1.41e-02   4.04e-02    -11.72   -166.93
+  tri     1    32     projection   1.41e-02   6.85e-03     -6.84   -164.83
+  tri     2     4  interpolation   1.42e-03   3.36e-03     -2.50   -162.32
+  tri     2     4     projection   1.42e-03   1.32e-02     -1.37   -160.04
+  tri     2     8  interpolation   3.49e-04   9.41e-04     -0.71   -162.09
+  tri     2     8     projection   3.49e-04   3.63e-03     -0.37   -161.45
+  tri     2    16  interpolation   8.70e-05   2.47e-04     -0.19   -162.00
+  tri     2    16     projection   8.70e-05   9.53e-04     -0.09   -161.83
+  tri     2    32  interpolation   2.18e-05   6.28e-05     -0.05   -161.97
+  tri     2    32     projection   2.18e-05   2.44e-04     -0.02   -161.92
