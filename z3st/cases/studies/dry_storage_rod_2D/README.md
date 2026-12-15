@@ -18,6 +18,8 @@ Fuel lattice swelling from alpha damage; clad elastic or with out-of-pile creep.
 
 irradiation/Allrun                      # irradiation stage, both fuels (needs SCIANTIX_LIB)
 ./Allrun ref best irradiated computed   # storage from the computed state at discharge
+irradiation/Allrun feria                # irradiation with the power history of Feria et al. 2020
+./Allrun ref best irradiated computed_feria
 ```
 
 Six runs each (UO2 and MOX; 0, 20 and 100 % of the
@@ -212,6 +214,39 @@ What these numbers say and do not say:
   first year. The creep strain passes 1 % in every case.
 - The fission gas release is not compared with the results of the FUMEX-II
   exercise: enrichment and grain size differ from the specification.
+
+## Check against measured rod pressures (10/12/2026)
+
+`make_inputs.py` prints the rod pressure at 25 °C at the start of storage next to the
+end-of-life rod internal pressures measured on 17x17 PWR rods at 50-58 MWd/kgU,
+3.1-4.2 MPa (Machiels et al., Nucl. Eng. Des. 324 (2017) 250, as plotted in Feria et
+al., Ann. Nucl. Energy 140 (2020) 107148, Fig. 3). Feria et al. compute the same
+rod design (Zircaloy-4, 2.5 MPa fill, 50 MWd/kgU) with FRAPCON-xt: fission gas release
+1.7 %, free volume loss 6.6 cm3, maximum hoop stress in drying 56 MPa.
+
+| start | UO2 | MOX |
+|---|---|---|
+| placeholder | 3.49 MPa | 3.49 MPa |
+| computed (FUMEX-II history) | 7.96 MPa | 7.06 MPa |
+| computed_feria (history of Feria et al., Fig. 10: 19.5, 18.5, 9 kW/m) | 8.12 MPa | 6.99 MPa |
+
+`irradiation/Allrun feria` runs the irradiation stage with the power history that
+Feria et al. find to maximise the hoop stress, to the same discharge burnup. The peak
+fuel temperature drops from 1336 to 1110 K, but the state at discharge barely
+moves: fission gas release 5.65 % (UO2) and 6.95 % (MOX), gap closed at 29 and 27
+MWd/kgHM, cold free volume 7.4 and 8.3 cm3. The power history does not explain the
+gap to the data. What does:
+- The free volume. The computed start loses 10 cm3 of 17.5 (the gap closes and the
+  longer fuel stack takes 2.9 cm3 of plenum), against 6.6 cm3 in Feria et al. With
+  the same gas, a free volume of about 12.6 cm3 would give 4 MPa. Missing: clad
+  irradiation growth, crack and relocation volume, fuel swelling into the dishes.
+- The fission gas release, 5.7 % against 1.7 %: about 20 % more gas. It does not
+  change between the two histories, although the peak temperature does by 226 K,
+  and starts at the same burnup (0.5 % at 30.6 MWd/kgHM); to be looked at in the
+  SCIANTIX coupling.
+
+Until these are in, the computed start is a bounding state (about twice the measured
+pressure) and the placeholder start is the one consistent with the data.
 
 ## Limits
 

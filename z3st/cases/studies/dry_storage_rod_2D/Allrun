@@ -1,10 +1,11 @@
 #!/bin/bash
 # Runs the six cases (two fuels, three release fractions of the decay helium) and
 # keeps one history per case in results/.
-#   ./Allrun [ref|low] [best|upper|none] [none|asreceived|irradiated] [placeholder|computed]
+#   ./Allrun [ref|low] [best|upper|none] [none|asreceived|irradiated] [placeholder|computed|computed_feria]
 # helium source (default ref), fuel lattice swelling correlation (default best), clad
 # creep parameter set (default none; a creep matrix takes some minutes) and start of
-# storage (default placeholder; computed needs irradiation/Allrun first).
+# storage (default placeholder; computed needs irradiation/Allrun first, computed_feria
+# irradiation/Allrun feria).
 cd "${0%/*}" || exit 1
 set -e
 

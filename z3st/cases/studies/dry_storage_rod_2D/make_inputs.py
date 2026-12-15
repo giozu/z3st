@@ -6,7 +6,7 @@ Inputs for studies/dry_storage_rod_2D: a spent fuel rod over 100 years of dry st
 
     python3 make_inputs.py <uo2|mox> <release fraction> [ref|low] [best|upper|none]
                            [none|asreceived|irradiated] [end time in years]
-                           [placeholder|computed] [years in the pool]
+                           [placeholder|computed|computed_feria] [years in the pool]
 
 Writes input.yaml, boundary_conditions.yaml, fuel.yaml, clad.yaml, geometry.yaml and
 mesh_args.txt (the radii for gmsh). Every assumption of the case is in this file and in
@@ -24,7 +24,8 @@ What is imposed
   ENIGMA dry storage example (Rossiter, Nucl. Eng. Technol. 43 (2011) 489, p. 496:
   PWR UO2 at 47 MWd/kgU). Storage starts at discharge.
   "computed": the state left by the irradiation stage (irradiation/, file
-  discharge_<fuel>.yaml). n0 is the helium fill plus the fission gas released; the
+  discharge_<fuel>.yaml; "computed_feria" reads discharge_<fuel>_feria.yaml, the
+  irradiation with the power history of Feria et al. 2020). n0 is the helium fill plus the fission gas released; the
   pellet radius grows by a third of the fuel swelling and the clad radii by the clad
   creep hoop strain, so the gap is the one of the irradiated rod; the plenum loses
   the volume taken by the longer fuel stack. Storage starts after some years in the
@@ -128,7 +129,8 @@ def main():
     creep = sys.argv[5] if len(sys.argv) > 5 else "none"
     t_end = float(sys.argv[6]) if len(sys.argv) > 6 else 100.0     # shorter runs for tests
     start = sys.argv[7] if len(sys.argv) > 7 else "placeholder"
-    pool = (float(sys.argv[8]) if len(sys.argv) > 8 else POOL_YEARS) if start == "computed" else 0.0
+    computed = start.startswith("computed")
+    pool = (float(sys.argv[8]) if len(sys.argv) > 8 else POOL_YEARS) if computed else 0.0
 
     points_y, n_steps = (T_POINTS_Y, N_STEPS) if creep == "none" else (T_POINTS_Y_CREEP, N_STEPS_CREEP)
     keep = sum(1 for y in points_y if y <= t_end + 1e-12)
@@ -141,8 +143,9 @@ def main():
     m_fuel = M_FUEL                                                               # g of oxide
     r_fuel, r_clad_in, r_clad_out = rod.R_FUEL, rod.R_CLAD_IN, rod.R_CLAD_OUT
     stack, v_plenum = ROD_LENGTH, rod.V_PLENUM_FAB
-    if start == "computed":
-        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), f"discharge_{fuel}.yaml")
+    if computed:
+        suffix = start[len("computed"):]
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), f"discharge_{fuel}{suffix}.yaml")
         with open(path) as f:
             discharge = yaml.safe_load(f)
         growth = discharge["fuel_swelling_volume"] / 3.0
@@ -160,7 +163,7 @@ def main():
     v_free_cold = v_plenum + v_gap_cold
     assert v_plenum > 0.0
 
-    if start == "computed":
+    if computed:
         n0 = discharge["helium_fill_mol"] + discharge["fission_gas_released_mol"]
     else:
         # n0 from the thin-wall hoop stress at the peak temperature, on the cold free volume
@@ -204,7 +207,7 @@ def main():
         "n_steps": n_steps,
         "output": {"format": "xdmf"},
     }
-    if start == "computed":
+    if computed:
         # The gap of the irradiated rod is a few microns: fuel swelling and thermal
         # expansion can close it, so pellet-clad contact is on.
         inp["models"]["contact"] = {"surface_a": "lateral_1", "surface_b": "inner_2",
@@ -280,8 +283,14 @@ def main():
         f.write(f"-setnumber r_1_o {r_fuel:.7e} -setnumber r_2_i {r_clad_in:.7e} "
                 f"-setnumber r_2_o {r_clad_out:.7e}\n")
 
+    # Check against post-irradiation data: rod internal pressure at 25 °C of 17x17 PWR
+    # rods at 50-58 MWd/kgU, 3.1-4.2 MPa (Machiels et al. 2017, in Feria et al., Ann.
+    # Nucl. Energy 140 (2020) 107148, Fig. 3).
+    p_cold = n0 * R_GAS * 298.15 / v_free_cold
+    print(f"{fuel}: rod pressure at 25 °C at the start {p_cold / 1e6:.2f} MPa "
+          f"(17x17 PWR rods at 50-58 MWd/kgU, measured: 3.1-4.2 MPa)")
     print(f"{fuel}, f = {release:g}, {source}: {len(times)} steps to {years[-1]:.0f} y; "
-          f"start {start}" + (f" after {pool:g} y in the pool" if start == "computed" else "") + "; "
+          f"start {start}" + (f" after {pool:g} y in the pool" if computed else "") + "; "
           f"fuel {m_fuel:.0f} g, gap {1e6 * (r_clad_in - r_fuel):.1f} um = {v_gap_cold*1e6:.2f} cm3 "
           f"+ plenum {v_plenum*1e6:.2f} cm3; "
           f"n0 = {n0:.4e} mol, decay helium in the gas at the end = {n_he[-1]:.4e} mol; "

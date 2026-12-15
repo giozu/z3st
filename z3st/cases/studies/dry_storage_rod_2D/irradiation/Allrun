@@ -1,7 +1,8 @@
 #!/bin/bash
 # Irradiation stage: runs the rod slice to the discharge burnup for both fuels and
 # leaves the discharge state in ../discharge_<fuel>.yaml for the storage stage.
-#   ./Allrun [uo2|mox ...]     (default: both; about a quarter of an hour each)
+#   ./Allrun [fumex|feria] [uo2|mox ...]   (default: fumex, both fuels; about a quarter
+#   of an hour each). The feria history writes ../discharge_<fuel>_feria.yaml.
 # Needs SCIANTIX_LIB, see z3st/coupling/sciantix/README.md.
 cd "${0%/*}" || exit 1
 set -e
@@ -14,11 +15,16 @@ export OMP_NUM_THREADS=1
 mkdir -p output
 gmsh mesh.geo -2 > log_mesh.md
 
+HISTORY=fumex
+case "${1:-}" in fumex|feria) HISTORY="$1"; shift ;; esac
+SUFFIX=""
+[ "$HISTORY" = "fumex" ] || SUFFIX="_${HISTORY}"
+
 for fuel in "${@:-uo2 mox}"; do
     for one in $fuel; do
-        python3 make_inputs.py "$one"
+        python3 make_inputs.py "$one" "$HISTORY"
         Z3ST_PLAIN_LOG=1 python3 -m z3st > log_z3st.md
-        cp output/history.csv "../results/irradiation_${one}.csv"
-        cp output/discharge.yaml "../discharge_${one}.yaml"
+        cp output/history.csv "../results/irradiation_${one}${SUFFIX}.csv"
+        cp output/discharge.yaml "../discharge_${one}${SUFFIX}.yaml"
     done
 done

@@ -1,0 +1,12 @@
+# State at the end of the irradiation stage (rod totals; strains are volume averages).
+burnup_MWdkgHM: 40.04010929607408
+time_days: 1019.0888888888888
+fission_gas_produced_mol: 0.07902864487437032
+fission_gas_released_mol: 0.005494790021979237
+fission_gas_release_fraction: 0.06952909328907456
+helium_fill_mol: 0.017997085115831875
+fuel_swelling_volume: 0.03412750514962916
+fuel_gas_swelling_volume: 0.008399428642377308
+clad_creep_hoop_strain: -0.006363139436465204
+pressure_at_power_Pa: 11264375.12198715
+fuel_temperature_max_K: 895.9257772847767

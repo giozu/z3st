@@ -6,7 +6,7 @@ Irradiation stage of studies/dry_storage_rod_2D: the rod slice through its power
 history up to the discharge burnup, with fission gas behaviour from SCIANTIX. It gives
 the state at discharge that the storage stage starts from.
 
-    python3 make_inputs.py <uo2|mox>
+    python3 make_inputs.py <uo2|mox> [fumex|feria]
 
 Writes input.yaml, boundary_conditions.yaml, fuel.yaml, clad.yaml and the two SCIANTIX
 input files. Every assumption of the stage is in this file and in ../rod.py.
@@ -17,7 +17,8 @@ What is assumed
 - One slice stands for the whole rod: no axial power profile, rod-average power.
 - Power: one constant level per cycle, the cycle-average rating that follows from the
   cycle length and burnup of the table (26.8 kW/m for 469 days, then 24.5 kW/m), after
-  a 20-day ramp. The shape within a cycle (Fig. 4 of the report) and the outage
+  a 20-day ramp. With "feria" the history is instead that of Feria et al. (2020), see
+  ../rod.py: 19.5, 18.5 and 9 kW/m, to the same discharge burnup. The shape within a cycle (Fig. 4 of the report) and the outage
   between cycles are not modelled. All the power is taken as heat in the fuel (the
   report gives 97.5 %).
 - Discharge at the end of cycle 2 for UO2 (50.7 MWd/kgU). MOX follows the same
@@ -97,13 +98,13 @@ INITIAL_MOX = """{pu}         # Initial_composition_Pu (initial Pu238 Pu239 Pu24
 """
 
 
-def history(target):
+def history(target, cycles):
     """Time points (days), linear heat rates (W/m) and steps per interval up to the
     target burnup (MWd/kgHM), and the mean rating (W/gHM)."""
     per_day = 1.0 / (rod.HM_PER_M * 1.0e6)               # MWd/kgHM per day at 1 W/m
     days, lhrs, n_steps = [0.0], [0.0], []
     burnup, previous, level = 0.0, 0.0, 0.0
-    for i, (efpd, end_of_cycle) in enumerate(rod.CYCLES):
+    for i, (efpd, end_of_cycle) in enumerate(cycles):
         new = (end_of_cycle - previous) * 1.0e6 / efpd * rod.HM_PER_M           # W/m
         ramp = 20.0 if i == 0 else 1.0
         days.append(days[-1] + ramp)
@@ -129,7 +130,8 @@ def history(target):
 
 def main():
     fuel = sys.argv[1]
-    days, lhrs, n_steps, rating = history(rod.BURNUP[fuel])
+    name = sys.argv[2] if len(sys.argv) > 2 else "fumex"
+    days, lhrs, n_steps, rating = history(rod.BURNUP[fuel], rod.HISTORIES[name])
     times = [d * DAY for d in days]
 
     solver = {"solver": "linear", "linear_solver": "direct_mumps", "convergence": "rel_norm"}
@@ -203,7 +205,7 @@ def main():
         "creep": "norton", "creep_A0": 2.82e-24, "creep_n": 3.0, "creep_Q": 1.2e5,
         "creep_irr_B": 2.0e-36, "fast_flux": float(f"{rod.FAST_FLUX_PER_RATING * rating:.4e}"),
     }
-    head = f"# Written by make_inputs.py: fuel = {fuel}. Do not edit by hand.\n"
+    head = f"# Written by make_inputs.py: fuel = {fuel}, history = {name}. Do not edit by hand.\n"
     for name, data in (("input.yaml", inp), ("boundary_conditions.yaml", bcs), ("fuel.yaml", fuel_card),
                        ("clad.yaml", clad_card)):
         with open(name, "w") as f:
@@ -216,7 +218,8 @@ def main():
         if fuel == "mox":
             f.write(INITIAL_MOX.format(pu=PU_VECTOR, q=PU_FRACTION))
 
-    print(f"{fuel}: {' then '.join(f'{x / 1e3:.1f}' for x in sorted(set(lhrs[1:]), reverse=True))} kW/m, "
+    levels = [x for i, x in enumerate(lhrs[1:]) if i == 0 or x != lhrs[i]]
+    print(f"{fuel} ({name}): {' then '.join(f'{x / 1e3:.1f}' for x in levels)} kW/m, "
           f"{days[-1]:.0f} days to {rod.BURNUP[fuel]:g} MWd/kgHM; "
           f"helium fill {rod.N_FILL:.4e} mol ({rod.P_FILL / 1e6:g} MPa in {rod.V_FREE_FAB * 1e6:g} cm3)")
 
