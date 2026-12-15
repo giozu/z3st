@@ -79,9 +79,11 @@ class CreepModel:
         Without ``y`` on the card: A0·exp(−Q/RT) and n from the card.
 
         With ``y`` (Zircaloy LOCA, OPERA-HPC D2.1 Tables 3–4; Pastore et al.
-        2021): ln A, Q and n are interpolated by the β fraction y, set to 0
-        below T_onset(H, dT/dt). If the equivalent creep rate of the previous
-        converged step is ≤ 3e-3 s⁻¹ the interpolation runs α → 50/50
+        2021): ln A, Q and n are interpolated by the β fraction y: the
+        equilibrium y_s above T_onset(H, dT/dt) and 0 below, or with
+        ``phase_kinetics: true`` the kinetic y of the previous converged step
+        (see ``update_creep_state``). If the equivalent creep rate of the
+        previous converged step is ≤ 3e-3 s⁻¹ the interpolation runs α → 50/50
         (superplastic node at y = 0.5) → β, otherwise α → β directly.
         """
         if T is None:
@@ -93,18 +95,10 @@ class CreepModel:
             n = float(material["creep_n"])
             return A0 * ufl.exp(-Q / (R_GAS * T)), n
 
-        H = float(material.get("hydrogen_content", 0.0))
-        dT_dt = float(material.get("heating_rate", 4.0))
-        if dT_dt < 0.1:
-            T_onset_default = 1083.0 - 0.152 * H
-        else:
-            T_onset_default = (1113.0 - 0.156 * H) * (dT_dt ** 0.0118)
-        T_onset = float(material.get("T_onset_override", T_onset_default))
-        # y = ufl.conditional(ufl.ge(T, T_onset), material["y"], 0.0)
         if material.get("phase_kinetics", False):
             y = self._beta_field(material["__label__"])
         else:
-            y = ufl.conditional(ufl.ge(T, T_onset), material["y"], 0.0)
+            y = ufl.conditional(ufl.ge(T, self._T_onset(material)), material["y"], 0.0)
 
         # (ln A [A in Pa^-n s^-1], Q [J/mol], n) per phase; A in the tables is in MPa^-n
         alpha = (np.log(19370.0) - 5.89 * np.log(1e6), 3.21e5 + 25.0 * (T - 923.15), 5.89)
@@ -246,7 +240,16 @@ class CreepModel:
             self._creep_rate_fields[name] = dolfinx.fem.Function(V, name=f"CreepRate_{name}")
         return self._creep_rate_fields[name]
 
+    @staticmethod
+    def _T_onset(material):
+        """α → α+β onset temperature (K), Pastore et al. 2021 Eq. 6."""
+        H = float(material.get("hydrogen_content", 0.0))
+        q = float(material.get("heating_rate", 4.0))
+        T_on = 1083.0 - 0.152 * H if q < 0.1 else (1113.0 - 0.156 * H) * q ** 0.0118
+        return float(material.get("T_onset_override", T_on))
+
     def _beta_field(self, name):
+        """β fraction y per cell, state of the phase-kinetics ODE (``phase_kinetics: true``)."""
         if not hasattr(self, "_beta_fields"):
             self._beta_fields = {}
         if name not in self._beta_fields:
@@ -270,12 +273,14 @@ class CreepModel:
         A_T_ufl, n_ufl = self._creep_params(material, T)
         const_A = "y" not in material and (
             float(material["creep_A0"]) == 0.0 or float(material["creep_Q"]) == 0.0)
+        kin = "y" in material and material.get("phase_kinetics", False)
         c = {
             "u": u, "T": T, "dt": dt, "y": material.get("y"),
             "tmp": dolfinx.fem.Function(V),
             "sig": dolfinx.fem.Expression(sig_eq_tr, pts),
-            "Tq": dolfinx.fem.Expression(ufl.as_ufl(T), pts),
-            "ys": dolfinx.fem.Expression(ufl.as_ufl(material["y"]), pts) if "y" in material else None,
+            # Only with phase kinetics: T may be None or a float (no thermal model).
+            "Tq": dolfinx.fem.Expression(ufl.as_ufl(T), pts) if kin else None,
+            "ys": dolfinx.fem.Expression(ufl.as_ufl(material["y"]), pts) if kin else None,
             # With creep_A0 == 0 or creep_Q == 0, A(T) folds to a meshless UFL
             # constant and dolfinx cannot derive the Expression's communicator.
             "A": None if const_A else dolfinx.fem.Expression(ufl.as_ufl(A_T_ufl), pts),
@@ -395,17 +400,19 @@ class CreepModel:
             rate = self._creep_rate(name)
             rate.x.array[dofs] = self._creep_predictor(name).x.array[dofs] / dt
             rate.x.scatter_forward()
-            if "y" in material and material.get("phase_kinetics", False):
-                beta=self._beta_field(name); tmp=c["tmp"]
+            if c["Tq"] is not None:
+                # β-phase kinetics dy/dt = k(T)(y_s − y) (Pastore et al. 2021
+                # Eqs. 2–4, Massih 2009), exact over the step at constant T;
+                # k = 0 below T_onset. Cooling (β → α, k_m) not modelled.
+                beta, tmp = self._beta_field(name), c["tmp"]
                 tmp.interpolate(c["Tq"], cells0=cells)
-                Tq=tmp.x.array[dofs].copy()
+                Tq = tmp.x.array[dofs].copy()
                 tmp.interpolate(c["ys"], cells0=cells)
-                ys=tmp.x.array[dofs].copy()
-                H = float(material.get("hydrogen_content", 0.0))
-                q = abs(float(material.get("heating_rate",4.0)))
-                Ton = float(material.get("T_onset_override", 1083.0-0.152*H if q<0.1 else (1113.0 - 0.156 * H) * q ** 0.0118))
-                kk = np.where(Tq>=Ton,(60457.0 + 18129.0 * q) * np.exp(-16650.0/np.maximum(Tq,1.0)),0.0)
-                beta.x.array[dofs] = ys + (beta.x.array[dofs]-ys) * np.exp(-kk * dt)
+                ys = tmp.x.array[dofs].copy()
+                q = abs(float(material.get("heating_rate", 4.0)))
+                k = np.where(Tq >= self._T_onset(material),
+                             (60457.0 + 18129.0 * q) * np.exp(-16650.0 / Tq), 0.0)
+                beta.x.array[dofs] = ys + (beta.x.array[dofs] - ys) * np.exp(-k * dt)
                 beta.x.scatter_forward()
 
             # Equivalent accumulated creep strain (diagnostic)
