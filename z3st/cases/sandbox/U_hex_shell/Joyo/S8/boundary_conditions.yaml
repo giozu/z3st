@@ -1,0 +1,51 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Z3ST 3D: Joyo free bowing S8 (Ohgama et al. 2025)
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+
+# The temperature string of U_hex_beam/Joyo/boundary_conditions_S8.yaml, imposed on the 12 faces (nt = 1: all the nodes). Regions: face1..face6 (outer),
+# face1_in..face6_in (inner), bottom, top. The wall below z = 1.13 m is at T_ref (dT = 0): it stays straight, so the bottom face
+# clamped is the pivot at the plate (z = 0.53 m) plus the held bottom of the beam, with no reaction.
+thermal:
+  steel:
+  - type: Dirichlet
+    region: face1
+    temperature: "293.15 + np.interp(z - 0.53, [0.6, 0.8, 1.04, 1.34, 1.84, 2.31], [0.0, 15.0, 20.0, 15.0, 17.5, 2.5]) * (0.5 - x / 0.07687)"   # (K)
+  - type: Dirichlet
+    region: face1_in
+    temperature: "293.15 + np.interp(z - 0.53, [0.6, 0.8, 1.04, 1.34, 1.84, 2.31], [0.0, 15.0, 20.0, 15.0, 17.5, 2.5]) * (0.5 - x / 0.07687)"   # (K)
+  - type: Dirichlet
+    region: face2
+    temperature: "293.15 + np.interp(z - 0.53, [0.6, 0.8, 1.04, 1.34, 1.84, 2.31], [0.0, 15.0, 20.0, 15.0, 17.5, 2.5]) * (0.5 - x / 0.07687)"   # (K)
+  - type: Dirichlet
+    region: face2_in
+    temperature: "293.15 + np.interp(z - 0.53, [0.6, 0.8, 1.04, 1.34, 1.84, 2.31], [0.0, 15.0, 20.0, 15.0, 17.5, 2.5]) * (0.5 - x / 0.07687)"   # (K)
+  - type: Dirichlet
+    region: face3
+    temperature: "293.15 + np.interp(z - 0.53, [0.6, 0.8, 1.04, 1.34, 1.84, 2.31], [0.0, 15.0, 20.0, 15.0, 17.5, 2.5]) * (0.5 - x / 0.07687)"   # (K)
+  - type: Dirichlet
+    region: face3_in
+    temperature: "293.15 + np.interp(z - 0.53, [0.6, 0.8, 1.04, 1.34, 1.84, 2.31], [0.0, 15.0, 20.0, 15.0, 17.5, 2.5]) * (0.5 - x / 0.07687)"   # (K)
+  - type: Dirichlet
+    region: face4
+    temperature: "293.15 + np.interp(z - 0.53, [0.6, 0.8, 1.04, 1.34, 1.84, 2.31], [0.0, 15.0, 20.0, 15.0, 17.5, 2.5]) * (0.5 - x / 0.07687)"   # (K)
+  - type: Dirichlet
+    region: face4_in
+    temperature: "293.15 + np.interp(z - 0.53, [0.6, 0.8, 1.04, 1.34, 1.84, 2.31], [0.0, 15.0, 20.0, 15.0, 17.5, 2.5]) * (0.5 - x / 0.07687)"   # (K)
+  - type: Dirichlet
+    region: face5
+    temperature: "293.15 + np.interp(z - 0.53, [0.6, 0.8, 1.04, 1.34, 1.84, 2.31], [0.0, 15.0, 20.0, 15.0, 17.5, 2.5]) * (0.5 - x / 0.07687)"   # (K)
+  - type: Dirichlet
+    region: face5_in
+    temperature: "293.15 + np.interp(z - 0.53, [0.6, 0.8, 1.04, 1.34, 1.84, 2.31], [0.0, 15.0, 20.0, 15.0, 17.5, 2.5]) * (0.5 - x / 0.07687)"   # (K)
+  - type: Dirichlet
+    region: face6
+    temperature: "293.15 + np.interp(z - 0.53, [0.6, 0.8, 1.04, 1.34, 1.84, 2.31], [0.0, 15.0, 20.0, 15.0, 17.5, 2.5]) * (0.5 - x / 0.07687)"   # (K)
+  - type: Dirichlet
+    region: face6_in
+    temperature: "293.15 + np.interp(z - 0.53, [0.6, 0.8, 1.04, 1.34, 1.84, 2.31], [0.0, 15.0, 20.0, 15.0, 17.5, 2.5]) * (0.5 - x / 0.07687)"   # (K)
+
+mechanical:
+  steel:
+  - type: Dirichlet
+    region: bottom
+    displacement: [0.0, 0.0, 0.0]   # (u_x, u_y, u_z) clamped

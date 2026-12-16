@@ -1,0 +1,34 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Z3ST 3D hexagonal duct of Joyo, free bowing S8-S10 (Ohgama et al. 2025)
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+
+# The mesh is the real wall (annulus of thickness t); the beam case U_hex_beam/Joyo (wall: midline) is the thin-wall
+# idealisation. D, t, H, orientation and nz are those of U_hex_beam/Joyo/geometry.yaml: keep the two files equal.
+name: hex_shell_3d_Joyo
+
+D: 0.090432     # outer circumscribed diameter (m): 2 * 0.03916 / cos(30 deg), outer apothem 0.03916
+t: 0.00145      # wall thickness (m)
+H: 2.970        # height (m)
+orientation: vertical # corners on +-y, flats facing +-x: the heater is on the flat at -x, the duct bows towards +x
+nz: 297         # elements along the height, h = 0.01 m
+Lz: 2.970       # height (m), read by the z3st mesh manager
+
+nf: 8           # elements along each flat (the default of mesh.geo)
+nt: 1           # elements through the thickness: every node on an inner or outer face, T imposed exactly
+
+labels:         # as U_hex_shell VP1
+  steel: 1
+  bottom: 10
+  top: 11
+  face1: 21
+  face2: 22
+  face3: 23
+  face4: 24
+  face5: 25
+  face6: 26
+  face1_in: 31
+  face2_in: 32
+  face3_in: 33
+  face4_in: 34
+  face5_in: 35
+  face6_in: 36

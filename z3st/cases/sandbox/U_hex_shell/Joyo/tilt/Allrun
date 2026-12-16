@@ -1,0 +1,13 @@
+#!/bin/bash
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Joyo 3D S10 with the bottom free to tilt (Clamp_x + Clamp_y): solve on the mesh of ../ (run ../Allrun first),
+# then compare_bottom_bc.py against the clamped run of ../.
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+set -e
+cd "${0%/*}" || exit 1
+post() {   # post-processing step: its script is not in git, skipped when absent
+    if [ -f "$1" ]; then python3 "$@"; else echo "SKIP $1: post-processing script not present"; fi
+}
+python3 -m z3st > log_z3st.md
+python3 -m z3st.utils.plot_convergence log_z3st.md
+post compare_bottom_bc.py

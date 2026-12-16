@@ -1,0 +1,15 @@
+#!/bin/bash
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Joyo single duct, free bowing S8-S10 (Ohgama et al. 2025), Z3ST 3D: mesh, the case of input.yaml
+# (boundary_conditions_path: S10 by default), then the subcases S8, S9 and S10 on the same mesh.
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# tilt/ (bottom free to tilt) is run apart: cd tilt && ./Allrun. The beam runs of the same duct are in U_hex_beam/Joyo.
+set -e
+cd "${0%/*}" || exit 1
+
+gmsh $(python3 -m z3st.utils.geo_args) mesh.geo -3 > log_mesh.md
+python3 -m z3st > log_z3st.md
+python3 -m z3st.utils.plot_convergence log_z3st.md
+for s in S8 S9 S10; do
+    ./$s/Allrun
+done

@@ -1,0 +1,19 @@
+name: SUS316 (Joyo duct, room temperature), 3D
+
+# The card of U_hex_beam/Joyo/SUS316_RT.yaml with the eigenstrain hook of sus316_hook.py (the module of the card has none yet); same numbers.
+
+# Mechanical properties
+E: 2.0e+11        # Young modulus (Pa)
+nu: 0.3           # Poisson ratio (-)
+eigenstrain: sus316_hook.eigenstrain   # eps* = (eta(T) - eta(T_ref)) / (1 + eta(T_ref)) I, no 'alpha'
+expansion_law: IWGFR
+swelling_law: none
+T_ref: 293.15     # Stress-free temperature (K): 20 degC
+T_initial: 293.15 # (K)
+
+# Thermal properties (T is imposed on every face: no effect)
+k: 14.6           # (W/m.K)
+cp: 450.0         # (J/kg.K)
+
+# Physical properties
+rho: 8030         # Density (kg/m3)

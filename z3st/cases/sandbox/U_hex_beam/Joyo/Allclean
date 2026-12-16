@@ -1,0 +1,6 @@
+#!/bin/bash
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Joyo beam: remove what Allrun writes; data/ and the digitised profiles stay.
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+cd "${0%/*}" || exit 1
+rm -f log_*.md mesh.msh output/*.npz

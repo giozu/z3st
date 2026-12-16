@@ -1,0 +1,10 @@
+#!/bin/bash
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Joyo single duct, free bowing (Ohgama et al. 2025): beam_ET and beam_EB on the case of input.yaml
+# (boundary_conditions_path selects S8, S9 or S10).
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# The 3D runs of the same duct are in U_hex_shell/Joyo.
+set -e
+cd "${0%/*}" || exit 1
+../Allrun ET .
+../Allrun EB .

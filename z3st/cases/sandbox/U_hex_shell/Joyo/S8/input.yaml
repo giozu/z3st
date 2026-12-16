@@ -1,0 +1,48 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Z3ST 3D: Joyo single duct, free bowing S8 (Ohgama et al. 2025)
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+
+mesh_path: ../mesh.msh
+geometry_path: ../geometry.yaml
+boundary_conditions_path: boundary_conditions.yaml   # S8, as U_hex_beam/Joyo/boundary_conditions_S8.yaml
+
+materials:
+  steel: ../SUS316_RT_3d.yaml
+
+regime: 3d
+
+solver_settings:
+  max_iters: 100
+  relax_T: 1.0
+  relax_u: 1.0
+  relax_adaptive: false
+
+models:
+  thermal: true # T(x, z) imposed as Dirichlet on the faces (boundary_conditions)
+  mechanical: true
+
+thermal:
+  solver: linear
+  linear_solver: direct_mumps
+  rtol: 1.0e-6
+  stag_tol: 1.0e-6
+  convergence: rel_norm
+
+mechanical:
+  solver: linear
+  linear_solver: direct_mumps
+  remove_rigid_nullspace: false # bottom clamped
+  order: 2 # Q2 (27-node hexahedron) displacement; T stays Q1
+  rtol: 1.0e-6
+  stag_tol: 1.0e-6
+  convergence: rel_norm
+
+lhr:
+- 0.0
+time:
+- 0.0
+n_steps: 1
+
+output:
+  format: xdmf
+  filename: joyo_fields_3d_S8 # output/joyo_fields_3d_S8.xdmf + .h5

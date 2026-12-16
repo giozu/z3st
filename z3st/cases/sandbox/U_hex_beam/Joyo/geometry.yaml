@@ -1,4 +1,4 @@
-name: hex_beam_Joyo
+name: hex_beam_Joyo   # D, t, H, orientation and nz are also in U_hex_shell/Joyo/geometry.yaml (3D): keep the two files equal
 geometry_type: hex_beam
 
 # Joyo single duct (Ohgama et al. 2025, Table 1 and Fig. 1): SUS316, 2970 mm long, 78.32 mm outer width

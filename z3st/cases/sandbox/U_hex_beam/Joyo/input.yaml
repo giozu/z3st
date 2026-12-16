@@ -5,7 +5,7 @@
 geometry_path: geometry.yaml
 boundary_conditions_path: boundary_conditions_S10.yaml   # S8 | S9 | S10: one file per case
 
-materials:  # constant SUS316 card (E, nu, alpha, T_ref)
+materials: 
   steel: SUS316_RT.yaml
 
 models:
