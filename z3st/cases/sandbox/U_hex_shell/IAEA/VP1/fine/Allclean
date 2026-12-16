@@ -1,0 +1,9 @@
+#!/bin/bash
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Remove the fields, figures and verdict Allrun writes here; golds, summaries (*.json) and inputs stay.
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+cd "${0%/*}" || exit 1
+rm -f log_*.md convergence.png
+[ -f mesh.geo ] && rm -f mesh.msh
+[ -d output/ ] && rm -f output/*.h5 output/*.xdmf output/*.vtu output/*.png output/non-regression.json
+exit 0

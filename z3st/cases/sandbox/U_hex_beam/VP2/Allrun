@@ -1,0 +1,13 @@
+#!/bin/bash
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# IAEA VP2 as a Timoshenko beam (beam_ET): constant card, then the T-dependent Sobolev card of
+# U_hex_shell/IAEA/VP1/1515Ti_Tdependent on the same VP2 temperature.
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Mesh: the 1D mesh.geo of ../VP1 (same H, nz and stations).
+set -e
+cd "${0%/*}" || exit 1
+
+gmsh $(python3 -m z3st.utils.geo_args) ../VP1/mesh.geo -1 -o mesh.msh > log_mesh.md
+python3 ../beam/beam_ET.py . --tag const > log_beam_ET.md
+python3 ../beam/beam_ET.py . --tag Sobolev \
+    --card ../../U_hex_shell/IAEA/VP1/1515Ti_Tdependent/1515Ti_Tdep_local.yaml >> log_beam_ET.md

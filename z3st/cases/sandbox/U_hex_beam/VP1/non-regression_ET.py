@@ -15,8 +15,11 @@ result that does not use the weak form:
     4. tip force F on a constant card at T = T_ref: w = F H^3 / (3 EI) + F H / GA
     5. axial pull u_z(H) = F H / EA; tip force in y; tip moments in x and y
     6. a rotation prescribed at an interior station is reproduced
+    7. gold: u_z, w_y (m), theta_y (rad) of both cards at core top, LRP and top (18 values) against
+       output/non-regression_ET_gold.json, a copy of non-regression_ET.json made by hand from an accepted run.
+       It catches a change of the code, not an error of the physics (relative tolerance 1e-8)
 
-Run from VP1 (Allrun_ET); needs output/fields.npz
+Run from VP1 (Allrun); needs output/fields.npz
 (beam1d). Writes output/non-regression_ET.json.
 """
 
@@ -27,12 +30,14 @@ import sys
 import numpy as np
 import yaml
 
-import beam_ET as be
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "beam"))   # beam_common, beam_EB, beam_ET
+import beam_ET as be  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SOBOLEV = os.path.join(HERE, "..", "..", "U_hex_shell", "bowing", "corner-corner", "IAEA", "VP1",
+SOBOLEV = os.path.join(HERE, "..", "..", "U_hex_shell", "IAEA", "VP1",
                        "1515Ti_Tdependent")
 RES = {}
+GOLD = os.path.join(HERE, "output", "non-regression_ET_gold.json")   # blessed copy of output/non-regression_ET.json
 
 
 def check(name, err, tol, unit=""):
@@ -52,16 +57,47 @@ def case_with(card=None, **bcs):
     return c
 
 
+def against_gold(tol=1e-8):
+    """Compare the 'numerical' entries of RES with those of output/non-regression_ET_gold.json.
+
+    For each key of the gold, the relative difference |now - gold| / |gold| (-) goes through check().
+    No gold file: print a [INFO] line and return True (as z3st: skipped, not failed).
+    A key of the gold that is missing from RES counts as a failure.
+    Returns True if every entry is within tol.
+    """
+    if not os.path.exists(GOLD):
+        print("[INFO] No GOLD file found: regression check skipped")
+        return True
+    with open(GOLD) as fh:
+        gold = json.load(fh)
+    ok = True
+    for key, entry in gold.items():
+        if "numerical" not in entry:   # an entry of a check (error, tolerance, status), not a frozen value
+            continue
+        if key not in RES:
+            print(f"[FAIL] {key}: in the GOLD, missing from this run")
+            ok = False
+            continue
+        rel = abs(RES[key]["numerical"] - entry["numerical"]) / abs(entry["numerical"])
+        ok &= check(f"gold, {key}", rel, tol)
+    return ok
+
+
 def main():
     ok = True
 
     # 1. constant card against beam1d, at the mesh nodes (m); not w_y: beam_ET has the thermal shear, beam1d none
-    o = be.solve(case_with())
+    c = case_with()
+    o = be.solve(c)
     d = np.load(os.path.join(HERE, "output", "fields.npz"))
     zn = o["z"]
     for key, ref, tol in (("u_z_s", "uz_s", 1e-12), ("theta_y_s", "duy_s", 1e-10)):
         ok &= check(f"constant card vs beam1d, {key}", np.abs(np.interp(zn, o["z_s"], o[key])
                     - np.interp(zn, d["z_s"], d[ref])).max(), tol, "m")
+    for name in ("core_top", "LRP", "top"):   # values frozen in the gold (against_gold): u_z, w_y (m), theta_y (rad)
+        i = int(np.argmin(np.abs(o["z_s"] - c.stations[name])))
+        for key in ("u_z", "w_y", "theta_y"):
+            RES[f"constant card, {key} at {name}"] = {"numerical": float(o[f"{key}_s"][i])}
 
     # 2. E(T) card: free bow from D^-1 r*
     card = os.path.join(SOBOLEV, "1515Ti_Tdep_local.yaml")
@@ -78,6 +114,10 @@ def main():
     uz, th = cum(e[:, 0]), cum(e[:, 2])
     for key, ref, tol in (("u_z_s", uz, 1e-8), ("theta_y_s", th, 1e-7)):   # not w_y (same reason as in 1)
         ok &= check(f"E(T) free bow vs D^-1 r*, {key}", np.abs(np.interp(z, o["z_s"], o[key]) - ref).max(), tol, "m")
+    for name in ("core_top", "LRP", "top"):   # values frozen in the gold (against_gold)
+        i = int(np.argmin(np.abs(o["z_s"] - c.stations[name])))
+        for key in ("u_z", "w_y", "theta_y"):
+            RES[f"E(T) card, {key} at {name}"] = {"numerical": float(o[f"{key}_s"][i])}
 
     # 4. tip force in x, axial pull, constant card at T = T_ref (no thermal load): Timoshenko deflection
     iso = {"thermal": {"steel": [{"type": "expression", "region": "all", "temperature": "673.15 + 0.0 * x"}]}}
@@ -112,6 +152,9 @@ def main():
     o = be.solve(c)
     i = int(np.argmin(np.abs(o["z_s"] - 3.0)))
     ok &= check("rotation at LRP", abs(o["theta_y_s"][i] - 1.0e-3), 1e-12, "rad")
+
+    # 7. frozen values of 1 and 2 against the gold
+    ok &= against_gold()
 
     with open(os.path.join(HERE, "output", "non-regression_ET.json"), "w") as fh:
         json.dump(RES, fh, indent=2)

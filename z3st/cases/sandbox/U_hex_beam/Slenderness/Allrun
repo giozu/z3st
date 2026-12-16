@@ -1,0 +1,7 @@
+#!/bin/bash
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Clamped-pinned VP1 beam, sweep over L/D: beam_EB and beam_ET against the closed forms.
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+set -e
+cd "${0%/*}" || exit 1
+python3 sweep.py > log_sweep.md

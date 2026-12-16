@@ -1,8 +1,0 @@
-#!/bin/bash
-# IAEA VP2 with mechanical.order: 2: mesh, BCs and card of ../ (run ../Allrun first); corner_frame.py
-# evaluates the hyperstatic ring moment at the corners, closed form against Q1 (../) and Q2.
-set -e
-cd "${0%/*}" || exit 1
-python3 -m z3st > log_z3st.md
-python3 corner_frame.py
-python3 -m z3st.utils.plot_convergence log_z3st.md

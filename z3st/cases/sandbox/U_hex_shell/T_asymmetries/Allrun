@@ -1,0 +1,12 @@
+#!/bin/bash
+# Hexagonal shell, Dirichlet T on the nord and sud flats (boundary_conditions.yaml); the mesh takes D, H, t,
+# orientation and nf/nt/nz from geometry.yaml (geo_args).
+set -e
+cd "${0%/*}" || exit 1
+post() {   # post-processing step: its script is not in git, skipped when absent
+    if [ -f "$1" ]; then python3 "$@"; else echo "SKIP $1: post-processing script not present"; fi
+}
+gmsh $(python3 -m z3st.utils.geo_args) mesh.geo -3 > log_mesh.md
+python3 -m z3st > log_z3st.md
+post plots.py
+python3 -m z3st.utils.plot_convergence log_z3st.md

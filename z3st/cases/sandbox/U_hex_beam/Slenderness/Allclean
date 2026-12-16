@@ -1,0 +1,6 @@
+#!/bin/bash
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Slenderness sweep: remove what Allrun writes.
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+cd "${0%/*}" || exit 1
+rm -f log_*.md output/sweep*.png   # output/sweep*.csv are tracked (the numbers of the sweep)

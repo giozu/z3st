@@ -26,7 +26,7 @@ import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VP1 = os.path.dirname(HERE)
-sys.path.insert(0, VP1)
+sys.path.insert(0, os.path.join(os.path.dirname(VP1), "beam"))   # beam_EB, beam_ET
 sys.path.insert(0, HERE)
 import beam_EB as EB                 # noqa: E402
 import beam_ET as ET                 # noqa: E402

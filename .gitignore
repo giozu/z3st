@@ -72,29 +72,34 @@ energies.txt
 *.blg
 force_displacement.txt
 
-# --. U_hex_shell / U_hex_beam: notes, notebooks and comparison scripts --..
-# Not needed to run a case or write its output (Allrun, non-regression.py and the
-# case inputs stay tracked); the comparison scripts are called only by Allpost.
+# --. sandbox maps and agent notes --..
+**/CLAUDE.md
+**/STRUCTURE.md
+
+# --. U_hex_shell / U_hex_beam: notes, notebooks and post-processing --..
+# Local only. Tracked: the case inputs, Allrun/Allclean, mesh.geo, the cards and
+# T functions, non-regression*.py with its golds, and the beam codes. An Allrun step
+# whose post-processing script is absent prints SKIP and goes on.
 z3st/cases/sandbox/U_hex_shell/**/*.md
 z3st/cases/sandbox/U_hex_beam/**/*.md
+z3st/cases/sandbox/U_hex_shell/**/*.txt
+z3st/cases/sandbox/U_hex_beam/**/*.txt
 z3st/cases/sandbox/U_hex_shell/**/*.ipynb
 z3st/cases/sandbox/U_hex_beam/**/*.ipynb
+z3st/cases/sandbox/U_hex_shell/notes/
+z3st/cases/sandbox/U_hex_beam/notes/
+z3st/cases/sandbox/U_hex_shell/post-utils/*
+# hex_compute.py stays tracked: beamFEM imports it, and beamFEM is the section hook of U_hex_beam/z3st_beam
+!z3st/cases/sandbox/U_hex_shell/post-utils/hex_compute.py
+z3st/cases/sandbox/U_hex_shell/results/
+z3st/cases/sandbox/U_hex_shell/Allpost
+z3st/cases/sandbox/U_hex_beam/review/
 z3st/cases/sandbox/U_hex_shell/**/compare_*.py
+z3st/cases/sandbox/U_hex_shell/**/plots.py
+z3st/cases/sandbox/U_hex_shell/**/*_benchmark.py
+z3st/cases/sandbox/U_hex_shell/IAEA/iwgfr*.py
+z3st/cases/sandbox/U_hex_shell/IAEA/VP2/order2/corner_frame.py
+z3st/cases/sandbox/U_hex_shell/IAEA/*/mesh_study/mesh_study.py
 z3st/cases/sandbox/U_hex_shell/**/fine_check.*
-
-# --. U_hex_shell: superseded by post-utils/ and beamFEM/, kept locally only --..
-z3st/cases/sandbox/U_hex_shell/bowing/corner-corner/IAEA/VP1/cylinder/
-z3st/cases/sandbox/U_hex_shell/bowing/corner-corner/IAEA/VP1/VP1_notes.txt
-z3st/cases/sandbox/U_hex_shell/bowing/corner-corner/IAEA/VP2/VP2_notes.txt
-z3st/cases/sandbox/U_hex_shell/bowing/corner-corner/IAEA/along_y.py
-z3st/cases/sandbox/U_hex_shell/bowing/corner-corner/IAEA/beam_timoshenko_fx.py
-z3st/cases/sandbox/U_hex_shell/bowing/corner-corner/IAEA/beam_timoshenko_fx_NOTES_figures/
-z3st/cases/sandbox/U_hex_shell/bowing/corner-corner/IAEA/corners.py
-z3st/cases/sandbox/U_hex_shell/bowing/corner-corner/IAEA/iwgfr.py
-z3st/cases/sandbox/U_hex_shell/bowing/corner-corner/IAEA/iwgfr_table.py
-z3st/cases/sandbox/U_hex_shell/gui_fields.py
-z3st/cases/sandbox/U_hex_shell/hex_post.py
-z3st/cases/sandbox/U_hex_shell/peaks_catalogue.py
-z3st/cases/sandbox/U_hex_shell/results_components.py
-z3st/cases/sandbox/U_hex_shell/results_organize.py
-z3st/cases/sandbox/U_hex_shell/results/IAEA_VP1_vs_benchmark_summary.json
+z3st/cases/sandbox/U_hex_beam/VP1/vp1_vs_z3st.py
+z3st/cases/sandbox/U_hex_shell/beamFEM/beam_timoshenko_fx_NOTES_figures/

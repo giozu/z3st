@@ -9,7 +9,7 @@ geometry_path: geometry.yaml
 boundary_conditions_path: boundary_conditions.yaml
 
 materials:   # the card of the Z3ST 3D run, as ../../VP1 (beam_EB, beam_ET --card)
-  steel: ../../../U_hex_shell/bowing/corner-corner/IAEA/VP1/1515Ti_Tdependent/1515Ti_Tdep_local.yaml
+  steel: ../../../U_hex_shell/IAEA/VP1/1515Ti_Tdependent/1515Ti_Tdep_local.yaml
 
 regime: beam
 

@@ -1,9 +1,0 @@
-#!/bin/bash
-# beam_ET: IAEA VP2, Timoshenko beam with E(T) and alpha(T) hooks. Constant card
-# (input.yaml), then the T-dependent Sobolev card of VP1/1515Ti_Tdependent on the same VP2 temperature.
-set -e
-cd "${0%/*}" || exit 1
-
-python3 ../VP1/beam_ET.py . --tag const > log_beam_ET.md
-python3 ../VP1/beam_ET.py . --tag Sobolev \
-    --card ../../U_hex_shell/bowing/corner-corner/IAEA/VP1/1515Ti_Tdependent/1515Ti_Tdep_local.yaml >> log_beam_ET.md

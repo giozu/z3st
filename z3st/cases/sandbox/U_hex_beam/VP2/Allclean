@@ -1,0 +1,6 @@
+#!/bin/bash
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# IAEA VP2 beam: remove what Allrun writes.
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+cd "${0%/*}" || exit 1
+rm -f log_*.md mesh.msh output/*.npz

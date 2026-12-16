@@ -6,7 +6,7 @@ geometry_path: geometry.yaml
 boundary_conditions_path: boundary_conditions.yaml
 
 materials:  # the card of the Z3ST run (E, alpha, T_ref)
-  steel: ../../U_hex_shell/bowing/corner-corner/IAEA/VP1/15_15Ti_const.yaml
+  steel: ../../U_hex_shell/IAEA/VP1/15_15Ti_const.yaml
 
 models:
   bending: true   # u_x, u_y (two Hermite planes)
@@ -19,4 +19,7 @@ element:
   n_gauss: 3  # Gauss points for f_e (kappa* linear in z: 2 are exact)
 
 # Z3ST 3D run of the same case, read by vp1_vs_z3st.py (fields, IWGFR/75 tables)
-case_3d: ../../U_hex_shell/bowing/corner-corner/IAEA/VP1
+case_3d: ../../U_hex_shell/IAEA/VP1
+fields_3d:   # displacement fields of the Z3ST runs, relative to case_3d
+  Q2: order2/output/vp1_const_Q2_fields_3d.xdmf   # the reference for the bow (reproduces pure bending)
+  Q1: output/vp1_const_fields_3d.xdmf             # same mesh, trilinear: too stiff in bending

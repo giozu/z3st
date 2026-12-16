@@ -1,16 +1,17 @@
 #!/bin/bash
-# U_hex_beam: one case, one model.      ./Allrun MODEL CASE
-#   MODEL  ET (Timoshenko beam), EB (Euler-Bernoulli beam), 3D (z3st continuum, in CASE/3d)
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# U_hex_beam: one beam model on one case.      ./Allrun MODEL CASE
+#   MODEL  ET (Timoshenko beam) | EB (Euler-Bernoulli beam)
 #   CASE   folder of the case, e.g. Joyo
-# The codes are not copied into the cases: they are called by path (CODE) with the case folder as argument.
-# The mesh as in the other Allrun: gmsh $(python3 -m z3st.utils.geo_args) mesh.geo -1 (beams) or -3 (3D).
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# The codes are in beam/ and take the case folder as argument. The 3D runs of the same ducts are in U_hex_shell.
 set -e
 HERE=$(cd "${0%/*}" && pwd)    # folder of this script, from any current directory
-CODE="$HERE/VP1"               # beam_ET.py and beam_EB.py (TBD: $HERE, after the move)
+CODE="$HERE/beam"              # beam_ET.py, beam_EB.py, beam_common.py
 MODEL=$1
 CASE=$2
 
-USAGE="usage: ./Allrun ET|EB|3D CASE   (CASE: folder of the case, e.g. Joyo)"
+USAGE="usage: ./Allrun ET|EB CASE   (CASE: folder of the case, e.g. Joyo)"
 if [ $# -ne 2 ] || [ ! -d "$CASE" ]; then
     echo "$USAGE" >&2
     exit 1
@@ -21,11 +22,6 @@ case "$MODEL" in
         cd "$CASE"
         gmsh $(python3 -m z3st.utils.geo_args) mesh.geo -1 -o mesh.msh > log_mesh.md
         python3 "$CODE/beam_$MODEL.py" . > "log_beam_$MODEL.md"
-        ;;
-    3D)
-        cd "$CASE/3d"
-        gmsh $(python3 -m z3st.utils.geo_args ../geometry.yaml) mesh.geo -3 > log_mesh.md
-        python3 -m z3st > log_z3st.md
         ;;
     *)
         echo "$USAGE" >&2

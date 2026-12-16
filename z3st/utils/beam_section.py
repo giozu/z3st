@@ -14,7 +14,7 @@ axis z. With E = E(T(x, y, z)) (Pa) and eps* the free strain (-)::
     N* = int E eps* dA (N),  Ma* = -int E eps* a dA (N m)
     GA = k_s int E / (2 (1 + nu)) dA (N)
 
-Ported from cases/sandbox/U_hex_beam/VP1/beam_common.py (HexSection,
+Ported from cases/sandbox/U_hex_beam/beam/beam_common.py (HexSection,
 section_sums) and beam_ET.py (thermal_shear_c).
 """
 

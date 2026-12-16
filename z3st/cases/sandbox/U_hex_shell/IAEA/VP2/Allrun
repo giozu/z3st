@@ -1,0 +1,14 @@
+#!/bin/bash
+# IAEA VP2 (IWGFR/75 example 2): mesh_VP2.geo (VP1 mesh with the T kinks |y| = Rm/2 on element faces; geometry.yaml via geo_args), T from vp2_temperature.py;
+# benchmark comparison, figures (post.yaml adds corners and along_y) and tables against the codes.
+set -e
+cd "${0%/*}" || exit 1
+post() {   # post-processing step: its script is not in git, skipped when absent
+    if [ -f "$1" ]; then python3 "$@"; else echo "SKIP $1: post-processing script not present"; fi
+}
+gmsh $(python3 -m z3st.utils.geo_args) ../mesh/mesh_VP2.geo -3 -o mesh.msh > log_mesh.md
+python3 -m z3st > log_z3st.md
+post vp2_benchmark.py
+post ../../post-utils/hex_post.py .
+post ../iwgfr_benchmark.py VP2
+python3 -m z3st.utils.plot_convergence log_z3st.md

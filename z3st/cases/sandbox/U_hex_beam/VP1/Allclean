@@ -1,3 +1,6 @@
 #!/bin/bash
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# IAEA VP1 beam: remove what Allrun writes; the golds stay.
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
 cd "${0%/*}" || exit 1
-rm -f log_beam1d.md log_mesh.md mesh.msh output/*.npz output/non-regression.json output/*.png
+rm -f log_*.md mesh.msh output/*.npz output/non-regression.json output/*.png   # output/non-regression_ET.json is tracked

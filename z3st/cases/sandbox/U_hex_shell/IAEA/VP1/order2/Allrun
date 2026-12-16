@@ -1,0 +1,12 @@
+#!/bin/bash
+# IAEA VP1 with mechanical.order: 2: mesh, BCs and card of ../ (run ../Allrun first); compare_order.py
+# compares Q1 (../), Q2 and Ansys with the closed forms.
+set -e
+cd "${0%/*}" || exit 1
+post() {   # post-processing step: its script is not in git, skipped when absent
+    if [ -f "$1" ]; then python3 "$@"; else echo "SKIP $1: post-processing script not present"; fi
+}
+export PYTHONPATH="$PWD/..:$PYTHONPATH"   # vp1_temperature.py of VP1/
+python3 -m z3st > log_z3st.md
+post compare_order.py
+python3 -m z3st.utils.plot_convergence log_z3st.md

@@ -1,0 +1,126 @@
+{
+  "constant card vs beam1d, u_z_s": {
+    "error": 3.4122010772463796e-15,
+    "tolerance": 1e-12,
+    "status": "PASS"
+  },
+  "constant card vs beam1d, theta_y_s": {
+    "error": 5.283749132667381e-12,
+    "tolerance": 1e-10,
+    "status": "PASS"
+  },
+  "constant card, u_z at core_top": {
+    "numerical": 0.0011250000000025886
+  },
+  "constant card, w_y at core_top": {
+    "numerical": 0.0009861624962992186
+  },
+  "constant card, theta_y at core_top": {
+    "numerical": 0.0029999999972499893
+  },
+  "constant card, u_z at LRP": {
+    "numerical": 0.0022500000000030104
+  },
+  "constant card, w_y at LRP": {
+    "numerical": 0.0032361624948715317
+  },
+  "constant card, theta_y at LRP": {
+    "numerical": 0.005999999997069677
+  },
+  "constant card, u_z at top": {
+    "numerical": 0.004500000000003312
+  },
+  "constant card, w_y at top": {
+    "numerical": 0.012236162491869991
+  },
+  "constant card, theta_y at top": {
+    "numerical": 0.011999999996974976
+  },
+  "E(T) free bow vs D^-1 r*, u_z_s": {
+    "error": 7.730255055212257e-09,
+    "tolerance": 1e-08,
+    "status": "PASS"
+  },
+  "E(T) free bow vs D^-1 r*, theta_y_s": {
+    "error": 2.1647160075750904e-08,
+    "tolerance": 1e-07,
+    "status": "PASS"
+  },
+  "E(T) card, u_z at core_top": {
+    "numerical": 0.0011924351275135025
+  },
+  "E(T) card, w_y at core_top": {
+    "numerical": 0.0010511986932633802
+  },
+  "E(T) card, theta_y at core_top": {
+    "numerical": 0.0032185814290633602
+  },
+  "E(T) card, u_z at LRP": {
+    "numerical": 0.0023924001800976185
+  },
+  "E(T) card, w_y at LRP": {
+    "numerical": 0.0034752630290426855
+  },
+  "E(T) card, theta_y at LRP": {
+    "numerical": 0.006477675914072906
+  },
+  "E(T) card, u_z at top": {
+    "numerical": 0.004792330285265499
+  },
+  "E(T) card, w_y at top": {
+    "numerical": 0.01321203342819462
+  },
+  "E(T) card, theta_y at top": {
+    "numerical": 0.012995864884261955
+  },
+  "tip force, w_x(H) vs F H^3/(3EI) + F H/GA": {
+    "error": 3.874695009287166e-11,
+    "tolerance": 1e-08,
+    "status": "PASS"
+  },
+  "axial pull, u_z(H) vs F H/EA": {
+    "error": 1.7442102449860553e-17,
+    "tolerance": 1e-12,
+    "status": "PASS"
+  },
+  "tip force, w_y(H) vs F H^3/(3EI) + F H/GA": {
+    "error": 4.537475256638501e-11,
+    "tolerance": 1e-08,
+    "status": "PASS"
+  },
+  "tip moment m_x, theta_x(H) vs m H/EI": {
+    "error": 4.610436164786957e-12,
+    "tolerance": 1e-10,
+    "status": "PASS"
+  },
+  "tip moment m_x, w_x(H) vs m H^2/(2EI)": {
+    "error": 1.3342158974860574e-11,
+    "tolerance": 1e-10,
+    "status": "PASS"
+  },
+  "tip moment m_x, M_x = m": {
+    "error": 1.516309112048475e-09,
+    "tolerance": 1e-08,
+    "status": "PASS"
+  },
+  "tip moment m_y, theta_y(H) vs m H/EI": {
+    "error": 5.450725808209267e-12,
+    "tolerance": 1e-10,
+    "status": "PASS"
+  },
+  "tip moment m_y, w_y(H) vs m H^2/(2EI)": {
+    "error": 1.5701712499649467e-11,
+    "tolerance": 1e-10,
+    "status": "PASS"
+  },
+  "tip moment m_y, M_y = m": {
+    "error": 1.7672722378847539e-09,
+    "tolerance": 1e-08,
+    "status": "PASS"
+  },
+  "rotation at LRP": {
+    "error": 0.0,
+    "tolerance": 1e-12,
+    "status": "PASS"
+  }
+}

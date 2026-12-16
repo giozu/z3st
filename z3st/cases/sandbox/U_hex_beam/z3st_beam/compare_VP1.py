@@ -6,12 +6,12 @@
 # --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
 """
 regime: beam (native card, section of geometry.yaml) against the script of the
-same theory on IAEA VP1 (euler: VP1/beam_EB.py, timoshenko: VP1/beam_ET.py),
+same theory on IAEA VP1 (euler: beam/beam_EB.py, timoshenko: beam/beam_ET.py),
 same card, wall, T and mesh, and both against statics. One card and one theory
 per folder.
 
 Free cantilever under the thermal resultants only: N = Q = M = 0. With the
-sums of VP1/beam_common.py (y-z plane, the x-z one checked to vanish)::
+sums of beam/beam_common.py (y-z plane, the x-z one checked to vanish)::
 
     u_z' = (Kyy N* + Sy My*) / det,  theta_y' = (Sy N* + EA My*) / det,  det = EA Kyy - Sy^2
     w_y' = theta_y + gamma*_y   (gamma*_y = 0 unless beam.thermal_shear),  all zero at z = 0
@@ -28,7 +28,7 @@ import numpy as np
 import yaml
 
 U_HEX_BEAM = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-sys.path.insert(0, os.path.join(U_HEX_BEAM, "VP1"))
+sys.path.insert(0, os.path.join(U_HEX_BEAM, "beam"))
 import beam_common  # noqa: E402
 import beam_EB  # noqa: E402
 import beam_ET  # noqa: E402

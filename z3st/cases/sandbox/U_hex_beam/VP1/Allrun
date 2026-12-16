@@ -1,11 +1,28 @@
 #!/bin/bash
-# beam1d: IAEA VP1, Euler-Bernoulli beam (axial and bending). Solve, check
-# against the closed forms, then compare with the Z3ST 3D run and IWGFR/75.
-# Run ../../U_hex_shell/bowing/corner-corner/IAEA/VP1 first (mesh.msh, fields).
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# IAEA VP1 as a beam: beam1d (Euler-Bernoulli, numpy), then beam_ET (Timoshenko, dolfinx) with the
+# constant card and the T-dependent Sobolev card, the checks of both, then the comparison with Z3ST 3D.
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# The last step needs the 3D runs U_hex_shell/IAEA/VP1 (Q1) and U_hex_shell/IAEA/VP1/order2 (Q2); without them it is skipped.
 set -e
 cd "${0%/*}" || exit 1
-export PYTHONPATH="$(cd .. && pwd)${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH="$(cd .. && pwd)${PYTHONPATH:+:$PYTHONPATH}"   # beam1d
+SHELL_VP1=../../U_hex_shell/IAEA/VP1
+
+gmsh $(python3 -m z3st.utils.geo_args) mesh.geo -1 -o mesh.msh > log_mesh.md
 
 python3 -m beam1d > log_beam1d.md
 python3 non-regression.py
-python3 vp1_vs_z3st.py
+
+python3 ../beam/beam_ET.py . --tag const > log_beam_ET.md
+python3 ../beam/beam_ET.py . --tag Sobolev \
+    --card $SHELL_VP1/1515Ti_Tdependent/1515Ti_Tdep_local.yaml >> log_beam_ET.md
+python3 non-regression_ET.py
+
+if [ ! -f vp1_vs_z3st.py ]; then
+    echo "SKIP vp1_vs_z3st.py: post-processing script not present"
+elif [ -f $SHELL_VP1/output/vp1_const_fields_3d.xdmf ] && [ -f $SHELL_VP1/order2/output/vp1_const_Q2_fields_3d.xdmf ]; then
+    python3 vp1_vs_z3st.py
+else
+    echo "SKIP vp1_vs_z3st.py: run $SHELL_VP1 and $SHELL_VP1/order2 first"
+fi

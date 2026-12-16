@@ -4,7 +4,7 @@
 # Version: 0.1 (2026)
 # --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
 """
-Copy of ../beam_ET.py (rest of the code unchanged) for element_study.py: the degree of w_a (DEG_W) and of
+Copy of ../../beam/beam_ET.py (rest of the code unchanged) for element_study.py: the degree of w_a (DEG_W) and of
 u_z, theta_a (DEG_TH) are module constants; DEG_W = DEG_TH = 2 is the P2 beam_ET.
 
 One coupled beam in dolfinx for a card with E(T) and alpha(T), self-contained:
@@ -47,7 +47,7 @@ Card (the card of input.yaml, or --card):
 Boundary conditions as beam1d (Dirichlet displacement and rotation at any
 station, Neumann force and moment, Body gravity). Not implemented: Contact.
 
-Run (Allrun_ET), CASE_DIR the folder of the case files, default the folder of this file:
+Run (called by element_study.py), CASE_DIR the folder of the case files, default the folder of this file:
     python beam_ET.py [CASE_DIR] [--card CARD.yaml] [--tag NAME]
 Writes CASE_DIR/output/fields_ET[_NAME].npz.
 

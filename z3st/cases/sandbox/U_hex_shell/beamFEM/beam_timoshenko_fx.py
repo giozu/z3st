@@ -66,7 +66,7 @@ import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 U_HEX = os.path.join(os.path.dirname(HERE), "post-utils")
-IAEA = os.path.join(os.path.dirname(HERE), "bowing", "corner-corner", "IAEA")   # the VP1 / VP2 cases
+IAEA = os.path.join(os.path.dirname(HERE), "IAEA")   # the VP1 / VP2 cases
 sys.path.insert(0, U_HEX)
 sys.path.insert(0, os.path.join(IAEA, "VP2"))
 import hex_compute as hc  # noqa: E402

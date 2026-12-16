@@ -21,7 +21,7 @@ import numpy as np
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "VP1"))   # the beam codes
+sys.path.insert(0, os.path.join(HERE, "..", "beam"))   # the beam codes
 import beam_common as common   # noqa: E402
 import beam_EB as EB           # noqa: E402
 import beam_ET as ET           # noqa: E402
