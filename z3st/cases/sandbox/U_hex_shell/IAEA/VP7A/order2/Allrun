@@ -1,0 +1,7 @@
+#!/bin/bash
+# IAEA VP7A with mechanical.order: 2: mesh, BCs and card of ../ (run ../Allrun first for the mesh)
+set -e
+cd "${0%/*}" || exit 1
+python3 -m z3st > log_z3st.md
+python3 non-regression.py
+python3 -m z3st.utils.plot_convergence log_z3st.md

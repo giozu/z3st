@@ -1,0 +1,27 @@
+{
+    "results": {
+        "dF_flats": {
+            "numerical": 0.0013159648907407188,
+            "reference": 0.001315964890811508,
+            "abs_error": 7.078929456505456e-14,
+            "rel_error": 5.379269238816953e-11,
+            "status": "PASS"
+        },
+        "uz_top": {
+            "numerical": 0.03960653620026078,
+            "reference": 0.03960653619984367,
+            "abs_error": 4.171107903516713e-13,
+            "rel_error": 1.0531362506608636e-11,
+            "status": "PASS"
+        },
+        "vonMises_max": {
+            "numerical": 4.0034368155495003e-10,
+            "reference": 0.0,
+            "abs_error": 4.0034368155495003e-10,
+            "rel_error": 4.0034368155495003e-10,
+            "status": "PASS"
+        }
+    },
+    "tolerance": 1e-06,
+    "summary": "PASS"
+}

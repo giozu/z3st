@@ -1,0 +1,51 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Z3ST: An open-source FEniCSx framework for thermo-mechanical analysis
+# Author: Bianca Funaro
+# Version: 0.4.1 (2026)
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+
+# IAEA VP1 with T as a material eigenstrain (hook), to compare with the Dirichlet run of ../
+# (same mesh, geometry, clamp, E, nu, alpha, T_ref; only the way T enters changes).
+mesh_path: ../mesh.msh
+geometry_path: ../geometry.yaml
+boundary_conditions_path: ../boundary_conditions.yaml
+
+materials:
+  steel: ../15_15Ti_local.yaml  # eigenstrain: vp1_temperature.eigenstrain (../vp1_temperature.py, on PYTHONPATH)
+
+regime: 3d
+
+solver_settings:
+  max_iters: 100
+  relax_T: 1.0
+  relax_u: 1.0
+  relax_adaptive: false
+
+models:
+  thermal: false # T imposed by vp1_temperature.py, the thermal Dirichlet of ../boundary_conditions.yaml is not read
+  mechanical: true
+
+thermal:
+  solver: linear
+  linear_solver: direct_mumps # direct_mumps | iterative_amg** | iterative_hypre
+  rtol: 1.0e-6
+  stag_tol: 1.0e-6
+  convergence: rel_norm # rel_norm | norm
+
+mechanical:
+  solver: linear
+  linear_solver: direct_mumps # direct_mumps | iterative_amg | iterative_hypre
+  remove_rigid_nullspace: false # bottom fully clamped (Clamp_x/y/z, as MOOSE VP1): no rigid-body mode left
+  rtol: 1.0e-6
+  stag_tol: 1.0e-6
+  convergence: rel_norm # rel_norm | norm
+
+lhr: #linear heat rate (power generation)
+- 0.0
+time: # steady state, one static step at t = 0
+- 0.0
+n_steps: 1
+
+output:
+  format: xdmf
+  filename: vp1_hook_fields_3d # output/vp1_hook_fields_3d.xdmf + .h5

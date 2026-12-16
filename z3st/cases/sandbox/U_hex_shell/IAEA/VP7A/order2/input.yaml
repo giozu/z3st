@@ -1,0 +1,45 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Z3ST: An open-source FEniCSx framework for thermo-mechanical analysis
+# Author: Bianca Funaro
+# Version: 0.4.1 (2026)
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+
+# IAEA VP7A, IWGFR/75 App. 3 EXAMPLE 7A: free swelling bow of S/A 67 of EXAMPLE 5 at 100 dpa
+# Q2 run (mechanical.order: 2): mesh, geometry, BCs and card of ../, dose from ./vp7a_dose.py (= ../)
+mesh_path: ../mesh.msh
+geometry_path: ../geometry.yaml
+boundary_conditions_path: ../boundary_conditions.yaml
+
+materials:
+  steel: ../1515Ti_vp7a.yaml
+
+regime: 3d
+
+solver_settings:
+  max_iters: 100
+  relax_T: 1.0
+  relax_u: 1.0
+  relax_adaptive: false
+
+models:
+  thermal: false # swelling only: the dose enters as a material eigenstrain (vp7a_dose.py)
+  mechanical: true
+
+mechanical:
+  solver: linear
+  linear_solver: direct_mumps # direct_mumps | iterative_amg | iterative_hypre
+  remove_rigid_nullspace: false # bottom fully clamped: no rigid-body mode left
+  rtol: 1.0e-6
+  stag_tol: 1.0e-6
+  convergence: rel_norm # rel_norm | norm
+  order: 2 # Q2 (27-node hexahedron) displacement
+
+lhr: #linear heat rate (power generation)
+- 0.0
+time: # one static step: the final dose, S linear in D and no creep, so no history
+- 0.0
+n_steps: 1
+
+output:
+  format: xdmf
+  filename: vp7a_Q2_fields_3d # output/vp7a_Q2_fields_3d.xdmf + .h5

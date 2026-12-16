@@ -1,0 +1,43 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Z3ST: An open-source FEniCSx framework for thermo-mechanical analysis
+# Author: Bianca Funaro
+# Version: 0.4.1 (2026)
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+
+# IAEA VP7A ladder V0: uniform dose on a free duct, stress-free (mesh and geometry of ../)
+mesh_path: ../mesh.msh
+geometry_path: ../geometry.yaml
+boundary_conditions_path: boundary_conditions.yaml
+
+materials:
+  steel: 1515Ti_vp7a.yaml
+
+regime: 3d
+
+solver_settings:
+  max_iters: 100
+  relax_T: 1.0
+  relax_u: 1.0
+  relax_adaptive: false
+
+models:
+  thermal: false # swelling only: the dose enters as a material eigenstrain (vp7a_dose.py)
+  mechanical: true
+
+mechanical:
+  solver: linear
+  linear_solver: direct_mumps # direct_mumps | iterative_amg | iterative_hypre
+  remove_rigid_nullspace: true # free base (Clamp_z): x, y translation and z rotation removed
+  rtol: 1.0e-6
+  stag_tol: 1.0e-6
+  convergence: rel_norm # rel_norm | norm
+
+lhr: #linear heat rate (power generation)
+- 0.0
+time: # one static step: the final dose, S linear in D and no creep, so no history
+- 0.0
+n_steps: 1
+
+output:
+  format: xdmf
+  filename: v0_fields_3d # output/v0_fields_3d.xdmf + .h5

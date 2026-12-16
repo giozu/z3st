@@ -1,0 +1,11 @@
+#!/bin/bash
+# IAEA VP1, constant 15-15Ti, T as eigenstrain (hook ../vp1_temperature.eigenstrain) on the mesh of ../.
+# Run ../Allrun first (mesh.msh and the Dirichlet fields): compare_hook_dirichlet.py needs both.
+set -e
+cd "${0%/*}" || exit 1
+post() {   # post-processing step: its script is not in git, skipped when absent
+    if [ -f "$1" ]; then python3 "$@"; else echo "SKIP $1: post-processing script not present"; fi
+}
+export PYTHONPATH="$(cd .. && pwd)${PYTHONPATH:+:$PYTHONPATH}"   # vp1_temperature.py of ../
+python3 -m z3st > log_z3st.md
+post compare_hook_dirichlet.py

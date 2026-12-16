@@ -1,0 +1,13 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Z3ST: An open-source FEniCSx framework for thermo-mechanical analysis
+# Author: Bianca Funaro
+# Version: 0.4.1 (2026)
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+
+# Free duct: u_z = 0 on the base only; the in-plane rigid modes (x, y translation, z rotation)
+# are removed by mechanical.remove_rigid_nullspace. A full clamp would block the in-plane swelling
+# of the base section and stress it.
+mechanical:
+  steel:
+   - type: Clamp_z
+     region: bottom

@@ -1,0 +1,34 @@
+#!/bin/bash
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Z3ST: An open-source FEniCSx framework for thermo-mechanical analysis
+# Author: Bianca Funaro
+# Version: 0.4.1 (2026)
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+#
+# IAEA VP7A: u_z at the top and bow at the stations against the element size and order.
+# Each run is a copy of the case of .. with nf (along the flat), nt (through the wall), nz (layers)
+# and the displacement order of the list, in $WORK outside the repository; a run with its fields
+# file already there is skipped. mesh_study.py reads the runs and writes output/mesh_study.json.
+set -e
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+post() {   # post-processing step: its script is not in git, skipped when absent
+    if [ -f "$1" ]; then python3 "$@"; else echo "SKIP $1: post-processing script not present"; fi
+}
+CASE=$(dirname "$HERE")                      # VP7A
+WORK=${WORK:-$HOME/vp7a_mesh_study}
+RUNS=${RUNS:-"8,1,400,1 16,1,400,1 32,1,400,1 64,1,400,1 32,2,400,1 32,1,800,1 8,1,400,2 16,1,400,2 32,1,400,2"}   # nf,nt,nz,order
+
+dirs=()
+for r in $RUNS; do
+    IFS=, read -r nf nt nz q <<< "$r"
+    D="$WORK/nf${nf}_nt${nt}_nz${nz}_q${q}"
+    dirs+=("$D")
+    [ -f "$D/output/vp7a_fields_3d.h5" ] && continue
+    mkdir -p "$D"
+    cp "$CASE"/{boundary_conditions.yaml,mesh.geo,1515Ti_vp7a.yaml,vp7a_dose.py} "$D"
+    sed -e "s/^nf: .*/nf: $nf/" -e "s/^nt: .*/nt: $nt/" -e "s/^nz: .*/nz: $nz/" "$CASE/geometry.yaml" > "$D/geometry.yaml"
+    sed -e "s/^  convergence: .*/&\n  order: $q/" "$CASE/input.yaml" > "$D/input.yaml"
+    (cd "$D" && gmsh $(python3 -m z3st.utils.geo_args) mesh.geo -3 > log_mesh.md && python3 -m z3st > log_z3st.md)
+    echo "done: nf $nf, nt $nt, nz $nz, Q$q"
+done
+post "$HERE/mesh_study.py" "${dirs[@]}"

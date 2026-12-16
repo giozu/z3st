@@ -1,0 +1,17 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Z3ST: An open-source FEniCSx framework for thermo-mechanical analysis
+# Author: Bianca Funaro
+# Version: 0.4.1 (2026)
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+name: 15-15 Ti
+
+# As ../1515Ti_vp7a.yaml (IWGFR/75 EXAMPLE 1 and 5), V1a: dose linear across the flats, uniform along z
+E: 1.7e+11        # Young's modulus (Pa), 1.7e5 MPa
+nu: 0.3           # Poisson's ratio (-)
+rho: 7750         # Density (kg/m³)
+
+# Swelling eigenstrain (vp7a_dose.py): S = 0.03 D/100 (EXAMPLE 5, eq. 2)
+eigenstrain: vp7a_dose.eigenstrain
+D0: 100.0          # dose scale (dpa)
+dose_field: linear   # D0 (1/2 - eta/F_mid): D0 on the inner mid-wall flat, 0 on the outer one
+axial: uniform       # whole length

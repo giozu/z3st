@@ -1,0 +1,55 @@
+{
+    "results": {
+        "w_core_top": {
+            "numerical": 0.0044691956646473715,
+            "reference": 0.004469858215018994,
+            "abs_error": 6.625503716226402e-07,
+            "rel_error": 0.00014822626127075595,
+            "status": "PASS"
+        },
+        "w_LRP": {
+            "numerical": 0.00893970129688867,
+            "reference": 0.008939716430037952,
+            "abs_error": 1.5133149282309244e-08,
+            "rel_error": 1.692799699044257e-06,
+            "status": "PASS"
+        },
+        "w_URP": {
+            "numerical": 0.01787940177032691,
+            "reference": 0.01787943286007543,
+            "abs_error": 3.108974852214508e-08,
+            "rel_error": 1.7388554080799805e-06,
+            "status": "PASS"
+        },
+        "w_rot_core_mid": {
+            "numerical": 0.000812280973913592,
+            "reference": 0.0008123206205025579,
+            "abs_error": 3.964658896592633e-08,
+            "rel_error": 4.88065770648518e-05,
+            "status": "PASS"
+        },
+        "uz_top": {
+            "numerical": 0.00038570551813573074,
+            "reference": 0.0003856958579646848,
+            "abs_error": 9.660171045955488e-09,
+            "rel_error": 2.5046084489815796e-05,
+            "status": "PASS"
+        },
+        "vonMises_max": {
+            "numerical": 85194733.99179904,
+            "reference": 85194733.99179904,
+            "abs_error": 0.0,
+            "rel_error": 0.0,
+            "status": "PASS"
+        },
+        "vonMises_median": {
+            "numerical": 952790.2336353292,
+            "reference": 952790.2336353292,
+            "abs_error": 0.0,
+            "rel_error": 0.0,
+            "status": "PASS"
+        }
+    },
+    "tolerance": 0.0005,
+    "summary": "PASS"
+}

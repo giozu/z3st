@@ -1,0 +1,18 @@
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+# Z3ST: An open-source FEniCSx framework for thermo-mechanical analysis
+# Author: Bianca Funaro
+# Version: 0.4.1 (2026)
+# --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. --- --.. ..- .-.. .-.. ---
+name: 15-15 Ti
+
+# Mechanical properties (IWGFR/75, App. 2: EXAMPLE 1, used by EXAMPLE 5)
+E: 1.7e+11        # Young's modulus (Pa), 1.7e5 MPa
+nu: 0.3           # Poisson's ratio (-)
+rho: 7750         # Density (kg/m³)
+# no alpha: all components at 400 °C (EXAMPLE 5), uniform T gives no bow; thermal model off
+# no creep, as the IWGFR/75 7A results (swelling only); EXAMPLE 5 eq. 3 with a non-uniform dose would change the bow (README)
+
+# Swelling eigenstrain (vp7a_dose.py): S = 0.03 D/100 (EXAMPLE 5, eq. 2), D of eq. 1
+eigenstrain: vp7a_dose.eigenstrain
+D0: 100.0          # core-centre dose (dpa), EXAMPLE 7A output dose
+dose_field: vp7a   # vp7a | uniform | linear (vp7a_dose.py)
