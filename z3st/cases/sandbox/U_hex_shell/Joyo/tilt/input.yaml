@@ -30,6 +30,7 @@ thermal:
 
 mechanical:
   solver: linear
+  order: 2
   linear_solver: direct_mumps
   remove_rigid_nullspace: true # u_z free on the bottom: rigid translation along z removed
   rtol: 1.0e-6
