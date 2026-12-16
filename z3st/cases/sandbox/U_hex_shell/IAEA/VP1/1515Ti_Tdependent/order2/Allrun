@@ -1,0 +1,8 @@
+#!/bin/bash
+# IAEA VP1, T-dependent 15-15Ti with mechanical.order: 2: mesh, BCs and card of ../ (run ../../Allrun first;
+# the set Sobolev | DiMarcello is that of ../1515Ti_Tdep_local.yaml).
+set -e
+cd "${0%/*}" || exit 1
+export PYTHONPATH="$PWD/..:$PYTHONPATH"   # vp1_temperature.py of ../
+python3 -m z3st > log_z3st.md
+python3 -m z3st.utils.plot_convergence log_z3st.md
