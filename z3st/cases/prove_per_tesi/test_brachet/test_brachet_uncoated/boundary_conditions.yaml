@@ -1,0 +1,16 @@
+thermal:
+  zircaloy:
+    - { type: Dirichlet, region: inner, temperature: 873.00 } # Stationary
+    - { type: Dirichlet, region: outer, temperature: 873.00 } # Stationary
+
+mechanical:
+  # Closed-end tube filled with gas: RodPressure loads the inner surface with p
+  # and the top with the plug load p*Ri^2/(Ro^2-Ri^2) (cap: top), both following
+  # p = nRT/V. Bottom fixed axially; u_r = 0 at both plugs. Regions top/bottom
+  # span both materials, so the BCs are given once.
+  zircaloy:
+    - { type: RodPressure, region: inner, cap: top, p0: 12e6, T0: 873.0, r_fuel: 0 }
+    - { type: Clamp_x, region: top }
+    - { type: Clamp_x, region: bottom }
+    - { type: Clamp_y, region: bottom }
+    - { type: Clamp_y, region: top }
