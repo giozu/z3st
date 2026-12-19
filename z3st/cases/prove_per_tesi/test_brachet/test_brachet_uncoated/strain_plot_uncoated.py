@@ -38,8 +38,8 @@ eps_pct = 100.0 * eps_frac
 print(f"{len(times)} punti, t_max={times[-1]:.1f} s, eps_theta_max={eps_pct[-1]:.2f}%")
 
 fig, ax = plt.subplots(figsize=(7.5, 4.5))
-ax.plot(times, eps_pct, lw=1.8, label=r"max $\varepsilon_\theta^{true}$")
-ax.axhline(BURST_PCT, ls="--", lw=1.2, label=f"Burst threshold ({BURST_PCT:.1f}%)")
+ax.plot(times, eps_pct, ls="-", lw=0.9, marker="", label=r"max $\varepsilon_\theta^{true}$")
+ax.axhline(BURST_PCT, ls="--", lw=0.8, label=f"Burst threshold ({BURST_PCT:.1f}%)")
 above = np.flatnonzero(eps_pct >= BURST_PCT)
 if above.size:
     i = int(above[0])
@@ -53,7 +53,7 @@ if above.size:
             / (eps_pct[i] - eps_pct[i - 1])
         )
     )
-    ax.axvline(t_burst, color="k", ls=":", lw=1.4)
+    ax.axvline(t_burst, color="k", ls=":", lw=0.8)
     ax.annotate(
         f"$t_{{burst}}$ = {t_burst:.0f} s",
         xy=(t_burst, BURST_PCT),

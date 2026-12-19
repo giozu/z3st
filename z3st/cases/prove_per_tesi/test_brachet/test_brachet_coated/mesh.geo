@@ -3,9 +3,7 @@ SetFactory("OpenCASCADE");
 Ri    = 4.18e-3;    // Raggio interno Zircaloy (m)
 Ro    = 4.75e-3;    // Raggio esterno Zircaloy / interfaccia Cr (m)
 Rcr   = 4.765e-3;   // Raggio esterno Cromo (coating = 15 um) (m)
-Rplug = 2.50e-3;    // Raggio interno tappi terminali (m)
-Lplug = 5.0e-3;     // Altezza tappi terminali (m)
-Lz    = 77.0e-3;    // Altezza totale provino (m)
+Lz    = 490.0e-3;   // Altezza totale provino (m)
 
 n_C = 11;     // nodes across the cladding
 n_L = 5;      // nodes across the coating
@@ -23,8 +21,8 @@ Line(2) = {2, 3};  // bottom, coating
 Line(3) = {3, 4};  // outer radius of coating
 Line(4) = {4, 5};  // top, coating
 Line(5) = {5, 6};  // top, cladding
-Line(6) = {6, 1};  // outer radius of cladding
-Line(7) = {2, 5};  // inner radius of cladding
+Line(6) = {6, 1};  // inner radius of cladding
+Line(7) = {2, 5};  // outer radius of cladding
 
 Curve Loop(1) = {1, 7, 5, 6};
 Plane Surface(1) = {1};
@@ -44,3 +42,4 @@ Physical Curve("inner", 1) = {6};
 Physical Curve("outer", 2) = {3};
 Physical Curve("bottom", 3) = {1, 2};
 Physical Curve("top", 4) = {4, 5};
+Physical Curve("interface", 5) = {7};

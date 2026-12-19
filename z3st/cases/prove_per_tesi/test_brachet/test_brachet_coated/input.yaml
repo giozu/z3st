@@ -20,7 +20,7 @@ models:
   mechanical: true
 
 thermal:
-  analysis: transient
+  analysis: stationary # transient is not needed for this test, since the temperature is imposed on the inner surface
   solver: linear
   linear_solver: direct_mumps
   rtol: 1.0e-8
@@ -37,9 +37,9 @@ mechanical:
   finite_strain: true # total Lagrangian, Hencky elasticity in log strain space
 
 # dt = 5 s below ~1000 K (creep negligible), 0.5 s, 0.25 s, then 0.1 s above 1143 K (t > 80 s)
-time: [0.0, 45.0, 70.0, 80.0, 87.5]
-lhr:  [0.0, 0.0, 0.0, 0.0, 0.0]
-n_steps: [9, 50, 40, 75]
+time: [0.0, 3000.0]
+lhr:  [0.0, 0.0] # no heat source, since the temperature is imposed on the inner and outer surface
+n_steps: [150]
 
 output:
   format: xdmf

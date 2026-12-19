@@ -6,7 +6,7 @@ thermal:
 mechanical:
   # Closed-end tube filled with gas: RodPressure loads the inner surface with p
   # and the top with the plug load p*Ri^2/(Ro^2-Ri^2) (cap: top), both following
-  # p = nRT/V. Bottom fixed axially; u_r = 0 at both plugs. Regions top/bottom
+  # p = nRT/V. Bottom and top fixed axially; u_r = 0 at both plugs. Regions top/bottom
   # span both materials, so the BCs are given once.
   zircaloy:
     - { type: RodPressure, region: inner, cap: top, p0: 12e6, T0: 873.0, r_fuel: 0 }
