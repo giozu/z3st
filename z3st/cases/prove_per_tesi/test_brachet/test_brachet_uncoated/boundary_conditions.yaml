@@ -10,6 +10,7 @@ mechanical:
   # span both materials, so the BCs are given once.
   zircaloy:
     - { type: RodPressure, region: inner, cap: top, p0: 12e6, T0: 873.0, r_fuel: 0 }
+    # - { type: Neumann, region: inner, traction: -12e6} # Pressione interna costante
     - { type: Clamp_x, region: top }
     - { type: Clamp_x, region: bottom }
     - { type: Clamp_y, region: bottom }
