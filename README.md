@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/source/_static/logo/z3st-logo.svg" alt="Z3ST logo" width="160">
+</p>
+
 # Z3ST: An open-source FEniCSx framework for thermo-mechanical analysis
 [![DOI](https://zenodo.org/badge/648784453.svg)](https://doi.org/10.5281/zenodo.17748028)
 [![Paper](https://img.shields.io/badge/SoftwareX-10.1016%2Fj.softx.2026.103138-blue)](https://doi.org/10.1016/j.softx.2026.103138)
