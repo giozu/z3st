@@ -133,7 +133,7 @@ html_theme_options = {
 
 html_title = "z3st documentation"
 html_logo = "_static/logo/z3st-logo.svg"
-html_favicon = "_static/logo/z3st-favicon.png"
+html_favicon = "_static/logo/z3st-favicon.svg"
 # html_static_path = ["_static"]
 
 # ============================================================================
