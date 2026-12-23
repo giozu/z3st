@@ -267,6 +267,10 @@ uses every default.
    * - ``max_iters``
      - 100
      - Maximum staggered iterations per time step (``__main__.py``).
+   * - ``on_nonconvergence``
+     - ``continue``
+     - ``continue`` accepts the last iterate of a step that reaches ``max_iters``;
+       ``stop`` ends the run without writing that step (``__main__.py``).
    * - ``relax_T``
      - 0.9
      - Under-relaxation factor of the temperature update.
@@ -665,7 +669,9 @@ tolerance, the solver prints
 
 followed by a ``[time-loop] step N/M did NOT converge`` line, and accepts the
 last iterate, including the plastic and creep history updates.
-The run continues. With `Time adaptivity`_ enabled the step is bisected instead.
+The run continues. With ``solver_settings.on_nonconvergence: stop`` it ends there
+instead: the failed step is not written, the output files are closed and the exit
+code is 1. With `Time adaptivity`_ enabled the step is bisected.
 
 Time adaptivity
 ^^^^^^^^^^^^^^^

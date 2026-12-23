@@ -142,7 +142,7 @@ Solver
    4. Enable ``time_adaptivity`` so that the step is bisected instead of
       accepted.
 
-``[ERROR] Simulation aborted: adaptive time-stepping could not converge a step even at dt_min.``
+``[ERROR] Simulation aborted at a step that could not be solved.``
    With ``time_adaptivity`` on, a step did not converge at ``dt_min`` or after
    ``max_cuts`` bisections. The output up to the last converged step is kept and
    the run exits with status 1. The preceding ``[substep]`` line gives the step

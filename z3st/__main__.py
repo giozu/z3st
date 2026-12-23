@@ -458,6 +458,11 @@ if __name__ == "__main__":
         "solver_settings.{max_iters,relax_*}."
     )
 
+    on_failure = str(input_file.get("solver_settings", {}).get("on_nonconvergence", "continue")).lower()
+    if on_failure not in ("continue", "stop"):
+        raise ValueError(
+            f"solver_settings.on_nonconvergence must be 'continue' or 'stop' (got '{on_failure}').")
+
     aborted = False
     for step, (t, lhr) in enumerate(zip(times, lhrs)):
         print(f"\n[STEP {step+1:02d}/{len(times)}] t = {t:.2e} s | LHR = {lhr:.2e} W/m")
@@ -490,6 +495,11 @@ if __name__ == "__main__":
                 converged = problem.solve(max_iters=max_iters, dt=dt)
         except RuntimeError as exc:
             print(f"\n[ERROR] {exc}")
+            aborted = True
+            break
+
+        if not converged and on_failure == "stop":
+            print(f"\n[ERROR] step {step+1}/{len(times)} did NOT converge in {max_iters} iterations.")
             aborted = True
             break
 
@@ -538,9 +548,8 @@ if __name__ == "__main__":
 
     if aborted:
         print(
-            "\n[ERROR] Simulation aborted: adaptive time-stepping could not "
-            "converge a step even at dt_min. Output was written up to the last "
-            "converged step."
+            "\n[ERROR] Simulation aborted at a step that could not be solved. "
+            "Output was written up to the previous step."
         )
         sys.exit(1)
 

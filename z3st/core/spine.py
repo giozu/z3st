@@ -27,15 +27,17 @@ from z3st.models.creep_model import CreepModel
 from z3st.models.damage_model import DamageModel
 from z3st.models.cohesive_model import CohesiveModel
 from z3st.models.gap_model import GapModel
+from z3st.models.injection_model import InjectionModel
 from z3st.models.mechanical_model import MechanicalModel
 from z3st.models.thermal_model import ThermalModel
+from z3st.models.venting_model import VentingModel
 from z3st.models.cluster_dynamic_model import ClusterDynamicsModel
 from z3st.models.plasticity_model import PlasticityModel
 from z3st.models.porosity_migration_model import PorosityMigrationModel
 
 
 class Spine(
-    Config, FiniteElementSetup, Solver, ThermalModel, MechanicalModel, GapModel, ContactModel, DamageModel, CohesiveModel, ClusterDynamicsModel, PlasticityModel, CreepModel, CrackingModel, PorosityMigrationModel
+    Config, FiniteElementSetup, Solver, ThermalModel, MechanicalModel, GapModel, ContactModel, DamageModel, CohesiveModel, ClusterDynamicsModel, PlasticityModel, CreepModel, CrackingModel, PorosityMigrationModel, VentingModel, InjectionModel
 ):
     """Main Z3ST simulation driver."""
 
@@ -544,10 +546,6 @@ class Spine(
             print("\nInitializing the cohesive state (u, eigenstrain, alpha)...")
             self.w = dolfinx.fem.Function(self.W, name="CohesiveState")
             self.w.x.array[:] = 0.0
-            # Parent-space dof indices of the displacement block, for the
-            # mirror into self.u after every solve.
-            self._w_u_dofs = np.asarray(
-                self.W.sub(0).collapse()[1], dtype=np.int32).ravel()
             self.D = dolfinx.fem.Function(self.V_d, name="Damage")
             self.D.x.array[:] = 0.0
             self.check_strain_hardening()
@@ -1002,6 +1000,10 @@ class Spine(
                     msnap[k + ".value"] = float(v.value)
             if msnap:
                 snap["materials"][mname] = msnap
+        snap["vented"] = [
+            (bc["vented"], bc["injection"]["lost"] if bc.get("injection") else 0.0)
+            for bc in self._venting_bcs()
+        ]
         # SCIANTIX per-point C-state (variables/diffusion_modes/history).
         if self.sciantix_field is not None:
             snap["sciantix"] = self.sciantix_field.snapshot()
@@ -1029,6 +1031,10 @@ class Spine(
                         target.value = val
                 else:
                     mat[key] = val
+        for bc, (vented, lost) in zip(self._venting_bcs(), snap.get("vented", [])):
+            bc["vented"] = vented
+            if bc.get("injection"):
+                bc["injection"]["lost"] = lost
         if "sciantix" in snap and self.sciantix_field is not None:
             self.sciantix_field.restore(snap["sciantix"])
 
@@ -1041,8 +1047,10 @@ class Spine(
 
         print(f"Current step = {self.current_step} | dt = {dt:.2e} s")
 
+        self.check_venting()
+
         # True on convergence, False if it exhausts max_iter.
-        return self.solve_staggered(
+        controls = dict(
             max_iter=max_iters,
             dt=dt,
             rtol_th=self.th_cfg.get("rtol", 1e-6) if self.on.get("thermal") else 1e-6,
@@ -1052,6 +1060,12 @@ class Spine(
             stag_tol_mech=self.mech_cfg.get("stag_tol", 1e-4) if self.on.get("mechanical") else 1e-4,
             stag_tol_dmg=self.dmg_cfg.get("stag_tol", 1e-4) if hasattr(self, 'dmg_cfg') else 1e-4
         )
+        converged = self.solve_staggered(**controls)
+        # Cavities opened by this step's cracks lose their pressure: solve again
+        # at the same load until none opens (each pass opens at least one).
+        while converged and self.update_venting():
+            converged = self.solve_staggered(**controls)
+        return converged
 
     def get_results(self):
         if not (self.on.get("mechanical", False) or self.on.get("thermal", False)):

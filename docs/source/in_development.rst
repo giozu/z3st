@@ -50,6 +50,33 @@ Configuration, in ``input.yaml``:
 
 Material card keys: ``Gc``, ``p_c``, ``tau_c`` (``tau_c`` is unused in 1D).
 
+The strength surface is :math:`\|\mathrm{dev}\,\sigma\| = \tau_c` for a negative
+mean stress, whatever ``r_norm``. The strength in pure shear is therefore
+:math:`\tau_c/\sqrt 2` and in uniaxial compression :math:`\tau_c\sqrt{3/2}`, and
+``p_c`` does not change them. For ``r_norm: "2"``, a strength :math:`\sigma_t`
+in both uniaxial tension and pure shear needs :math:`p_c = \sigma_t/\sqrt 6` and
+:math:`\tau_c = \sigma_t\sqrt 2`.
+
+Two optional blocks of a mechanical ``Neumann`` condition describe gas-filled
+cavities (serial only):
+
+.. code-block:: yaml
+
+   - type: Neumann
+     region: pore_1
+     injection: {volume: [0.0, 1.0e-14], stiffness: 1.0e+20, group: gas}
+     vent: {outlet: [ymax], damage: 0.5, traction: 0.0}
+
+- ``injection`` replaces ``traction``: the volume injected in the cavities of a
+  ``group`` is prescribed, one value per step, and their common pressure is a
+  result. This follows the response past the limit load, where a prescribed
+  pressure has no equilibrium (:class:`~z3st.models.injection_model.InjectionModel`).
+  Cohesive model only.
+- ``vent`` replaces the load with ``traction`` once a path of nodes with damage
+  above ``damage`` joins the cavity to an ``outlet``
+  (:class:`~z3st.models.venting_model.VentingModel`). Available with the damage
+  and the cohesive models.
+
 Cases:
 
 - ``verification/cohesive/bar_1D`` (in the local suite). A 1D bar in tension

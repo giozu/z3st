@@ -101,8 +101,9 @@ class CohesiveModel:
         # simply spend its iteration budget oscillating at that floor. The
         # outer staggered loop is the accuracy gate, so the budget stays small.
         self.coh_cfg.setdefault("snes_atol", 1e-8)
-        self.coh_cfg.setdefault("snes_rtol", 1e-6)
+        self.coh_cfg.setdefault("snes_rtol", 1e-5)
         self.coh_cfg.setdefault("snes_max_it", 25)
+        self.coh_cfg.setdefault("mumps_workspace", 500)
         self.coh_cfg.setdefault("linesearch", "bisection")
         self.coh_cfg.setdefault("monitor", False)
 
@@ -374,6 +375,8 @@ class CohesiveModel:
                     val = self._value_at_step(raw)
                     bc["const"].value = np.array(val, dtype=dolfinx.default_scalar_type)
 
+        self.update_tractions()
+
         # The energy functional itself is invariant: it holds only Functions
         # (w_new, D_new) and Constants, all updated in place. Assembling it
         # once per run rather than once per step avoids re-JITting the mixed
@@ -398,6 +401,12 @@ class CohesiveModel:
                 print(f"  Building energy functional (dx) for {label}, tag = {tag}")
                 E_tot += weight * self.cohesive_energy_density(u, p, q, D_new, material) * dx
 
+            # Work of the boundary tractions. Their Constants are updated in
+            # place, so a pressure history does not rebuild the forms.
+            for label in self.materials:
+                for bc in self.traction[label]:
+                    E_tot -= weight * ufl.dot(bc["value"], u) * self.ds_tags[bc["id"]]
+
             F_w = ufl.derivative(E_tot, w_new, ufl.TestFunction(self.W))
             F_D = ufl.derivative(E_tot, D_new, ufl.TestFunction(self.V_d))
 
@@ -412,10 +421,12 @@ class CohesiveModel:
                 petsc_options=opts, petsc_options_prefix="cohesive_d_",
             )
 
+            self.attach_injection(problem_w, w_new, bcs_w)
+
             # Needed by _check_snes to tell a stall at the residual floor from
             # a solve that actually went backwards.
-            problem_w.solver.setConvergenceHistory()
-            problem_D.solver.setConvergenceHistory()
+            problem_w.solver.setConvergenceHistory(reset=True)
+            problem_D.solver.setConvergenceHistory(reset=True)
 
             lb_w, ub_w = self.cohesive_bounds()
             problem_w.solver.setVariableBounds(lb_w.x.petsc_vec, ub_w.x.petsc_vec)
@@ -453,6 +464,8 @@ class CohesiveModel:
         cache["problem_D"].solve()
         self._check_snes(cache["problem_D"], "alpha")
         D_new.x.scatter_forward()
+
+        self.store_injection_pressures()
 
         # Mirror the mixed displacement into self.u for output and results.
         self.sync_displacement(w_new)
@@ -524,6 +537,12 @@ class CohesiveModel:
             "ksp_type": "preonly",
             "pc_type": "cholesky",
             "pc_factor_mat_solver_type": "mumps",
+            # MUMPS working space. The default estimate is formed before the
+            # variational inequality decides which eigenstrain degrees of
+            # freedom are active; when a uniformly stressed body releases them
+            # all at once the factorization that follows needs far more room
+            # than was estimated, and otherwise fails outright.
+            "mat_mumps_icntl_14": int(self.coh_cfg["mumps_workspace"]),
             **({"snes_monitor": None, "snes_converged_reason": None}
                if self.coh_cfg["monitor"] else {}),
         }
@@ -534,6 +553,7 @@ class CohesiveModel:
         Keeps the writer, ``get_results`` and the snapshot roster working on
         ``self.u`` exactly as in the ordinary mechanical path.
         """
-        dofs = self._w_u_dofs
-        self.u.x.array[:] = w_fn.x.array[dofs]
+        # Interpolated, not copied by index: the collapsed subspace of W does
+        # not number its nodes as V_m does in 2D and 3D.
+        self.u.interpolate(w_fn.sub(0))
         self.u.x.scatter_forward()

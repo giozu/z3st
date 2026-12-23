@@ -199,7 +199,9 @@ class MechanicalModel:
 
     def _add_neumann_bc(self, V_u, mat_type, bc_info, region_name, region_id, facets):
         """Neumann pressure/traction BC: stored weak-form term T = p * n."""
-        traction_value = bc_info.get("traction")
+        injection = self.parse_injection(bc_info, region_name)
+        # An injected cavity gets its pressure from InjectionModel, not from here.
+        traction_value = 0.0 if injection else bc_info.get("traction")
 
         # Handling list
         if isinstance(traction_value, list):
@@ -246,9 +248,33 @@ class MechanicalModel:
             "const": traction_const, # --> in the loop
             "extra": extra,          # --> hydrostatic head (step-independent)
             "raw": raw_value,        # --> list
+            "vent": self.parse_vent(bc_info, region_name, self.label_map),
+            "vented": False,
+            "injection": injection,
         })
 
         print(f"  [INFO] Neumann mechanical BC on '{mat_type}' → {region_name}: {initial_val} Pa (list loaded)")
+
+    def update_tractions(self):
+        """Write the traction of the current step into every Neumann BC."""
+        for _, bc_list in self.traction.items():
+            for bc in bc_list:
+                raw = bc.get("raw", None)
+
+                if bc["vented"]:
+                    val = bc["vent"]["traction"]
+                elif isinstance(raw, list):
+                    val = self._value_at_step(raw)
+                elif isinstance(raw, (int, float)):
+                    val = raw
+                else:
+                    raise RuntimeError(
+                        f"Invalid traction 'raw' format (got {type(raw).__name__}: {raw!r}); "
+                        f"expected a scalar or a list of length n_steps"
+                    )
+
+                bc["const"].value = np.array(val, dtype=dolfinx.default_scalar_type)
+                print(f"  [INFO] Updating traction on region {bc['id']} → {val} Pa")
 
     def _add_component_bc(self, V_u, mat_type, bc_info, region_name, region_id, facets, bc_type):
         """Component-wise Dirichlet / Clamp on a single axis (x, y, z)."""
@@ -838,27 +864,7 @@ class MechanicalModel:
                         bc["const"].value = np.array(val, dtype=dolfinx.default_scalar_type)
                         print(f"  [INFO] Updating Displacement Dirichlet on region {bc['id']} → {val}")
 
-            # --- update step-dependent tractions ---
-            for _, bc_list in self.traction.items():
-                for bc in bc_list:
-                    raw = bc.get("raw", None)
-
-                    if isinstance(raw, list):
-                        val = self._value_at_step(raw)
-                    elif isinstance(raw, (int, float)):
-                        val = raw
-                    else:
-                        raise RuntimeError(
-                            f"Invalid traction 'raw' format (got {type(raw).__name__}: {raw!r}); "
-                            f"expected a scalar or a list of length n_steps"
-                        )
-
-                    bc["const"].value = np.array(val, dtype=dolfinx.default_scalar_type)
-                    print(f"  [INFO] Updating traction on region {bc['id']} → {val} Pa")
-
-                    n_vec = self._regime_normal()
-
-                    bc["value"] = (bc["const"] - bc.get("extra", 0.0)) * n_vec
+            self.update_tractions()
 
             u_m, v_m = ufl.TrialFunction(self.V_m), ufl.TestFunction(self.V_m)
             a_m, L_m = 0, 0
