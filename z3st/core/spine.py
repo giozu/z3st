@@ -426,20 +426,14 @@ class Spine(
 
         self.q_third = None
         self.burnup = None
-        self.gas_swelling = None      # SCIANTIX total gaseous swelling ΔV/V (eigenstrain bus)
-        self.fg_fields = None         # dict of per-dof FG concentration Functions (at/m^3, output)
         self.sciantix_field = None    # the per-dof SciantixField driver
-        self._sciantix_dofs = None    # V_t dof indices the field covers
         self.T = None
-        self.u = None
-        self.D = None
-        self.c = None
-        self.porosity = None
+        self.u = None                 # kept for safety, maybe redundant
+        self.D = None                 # kept for safety, maybe redundant
 
         # Temperature
         if self.on.get("thermal", False):
             self.q_third = dolfinx.fem.Function(self.V_t, name="q_third")
-            self.q_third.x.array[:] = 0.0
             self.set_power()
 
             # Burnup state field (MWd/kgU). A fissile material accumulates its own
@@ -448,7 +442,6 @@ class Spine(
             # fissile.
             if any(m.get("fissile", False) for m in self.materials.values()):
                 self.burnup = dolfinx.fem.Function(self.V_t, name="Burnup")
-                self.burnup.x.array[:] = 0.0
                 print("Initialized burnup field (fissile material present).")
 
                 # SCIANTIX gaseous-swelling field (fission-gas coupling, opt-in via
@@ -482,8 +475,6 @@ class Spine(
         if self.on.get("mechanical", False):
             print("\nInitializing the displacement field...")
             self.u = dolfinx.fem.Function(self.V_m, name="Displacement")
-            self.u.x.array[:] = 0.0
-            self.u.x.scatter_forward()
             u_vals = self.u.x.array
             print(
                 f"  Initial u: min={u_vals.min():.2e} m, max={u_vals.max():.2e} m, mean={u_vals.mean():.2e} m"
@@ -492,8 +483,7 @@ class Spine(
         # Damage variables
         if self.on.get("damage", False):
             print("\nInitializing the damage field...")
-            self.D = dolfinx.fem.Function(self.V_d, name="Damage")
-            self.D.x.array[:] = 0.0  # undamaged initial state
+            self.D = dolfinx.fem.Function(self.V_d, name="Damage")  # undamaged initial state
             # History space: one value per cell (DG0, default), or one per
             # quadrature point of a degree-2 rule (2 x 2 Gauss points on
             # quadrilaterals, 3 on triangles), as in fully integrated FE codes.
@@ -511,7 +501,6 @@ class Spine(
                 raise ValueError(
                     f"damage.history must be 'cell' or 'quadrature' (got '{history}').")
             self.H = dolfinx.fem.Function(self.Q_H, name="CrackDrivingForce")
-            self.H.x.array[:] = 0.0
             # Optional notch as an initial history field (Borden et al. 2012,
             # used by Ambati et al. 2015): H0 = B * (1 - d / w) within a
             # distance w of the segment [start, end], H being normalised by
@@ -543,22 +532,18 @@ class Spine(
         if self.on.get("cohesive", False):
             print("\nInitializing the cohesive state (u, eigenstrain, alpha)...")
             self.w = dolfinx.fem.Function(self.W, name="CohesiveState")
-            self.w.x.array[:] = 0.0
             # Parent-space dof indices of the displacement block, for the
             # mirror into self.u after every solve.
             self._w_u_dofs = np.asarray(
                 self.W.sub(0).collapse()[1], dtype=np.int32).ravel()
             self.D = dolfinx.fem.Function(self.V_d, name="Damage")
-            self.D.x.array[:] = 0.0
             self.check_strain_hardening()
 
         # CD variables
         if self.on.get("cluster", False):
             print("\nInitializing the cluster density field...")
             self.c = dolfinx.fem.Function(self.V_c, name="ClusterDensity")
-            self.c.x.array[:] = 0.0
             self.c_n = dolfinx.fem.Function(self.V_c, name="ClusterDensity_old")
-            self.c_n.x.array[:] = 0.0
 
             print("\nSetting cluster initial conditions...")
             self.set_cluster_initial_conditions()
@@ -567,9 +552,7 @@ class Spine(
         if self.on.get("porosity", False):
             print("\nInitializing the porosity field...")
             self.porosity = dolfinx.fem.Function(self.V_p, name="Porosity")
-            self.porosity.x.array[:] = 0.0
             self.porosity_n = dolfinx.fem.Function(self.V_p, name="Porosity_old")
-            self.porosity_n.x.array[:] = 0.0
 
             print("\nSetting porosity initial conditions...")
             self.set_porosity_initial_conditions()
@@ -666,7 +649,6 @@ class Spine(
             return
 
         print(f"[UPDATING q_third]")
-        self.q_third.x.array[:] = 0.0
         if not hasattr(self, "_scratch_shape"):
             self._scratch_shape = dolfinx.fem.Function(self.V_t)
 
@@ -889,8 +871,7 @@ class Spine(
                 dofs = self.mgr.locate_domain_dofs(label=self.label_map[name], V=self.V_t)
                 hm_full[dofs] = float(mat.get("heavy_metal_fraction", 0.8815))
         self._sciantix_hm = hm_full[self._sciantix_dofs]
-        self.gas_swelling = dolfinx.fem.Function(self.V_t, name="Gaseous swelling")
-        self.gas_swelling.x.array[:] = 0.0
+        self.gas_swelling = dolfinx.fem.Function(self.V_t, name="Gaseous swelling")  # ΔV/V (eigenstrain bus)
 
         # Per-dof total fission-gas (Xe + Kr) concentration fields [at/m^3], for the
         # Paraview output and the FG plots — one Function per SCIANTIX gas state.
@@ -901,8 +882,6 @@ class Spine(
             "grain_boundary": dolfinx.fem.Function(self.V_t, name="FG at grain boundary (at_m3)"),
             "released":       dolfinx.fem.Function(self.V_t, name="FG released (at_m3)"),
         }
-        for fn in self.fg_fields.values():
-            fn.x.array[:] = 0.0
 
         n = int(self._sciantix_dofs.size)
         if n == 0:

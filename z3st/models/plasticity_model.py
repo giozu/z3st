@@ -21,19 +21,15 @@ class PlasticityModel:
         
         # Scalar function for cumulative plastic strain
         self.p = dolfinx.fem.Function(self.Q_pl, name="CumulativePlasticStrain")
-        self.p.x.array[:] = 0.0
 
         # Tensor function for plastic strain tensor
         self.ep = dolfinx.fem.Function(self.V_pl, name="PlasticStrainTensor")
-        self.ep.x.array[:] = 0.0
         
         # Scalar function for cumulative plastic strain (old)
         self.p_n = dolfinx.fem.Function(self.Q_pl, name="CumulativePlasticStrain_old")
-        self.p_n.x.array[:] = 0.0
         
         # Tensor function for plastic strain tensor (old)
         self.ep_n = dolfinx.fem.Function(self.V_pl, name="PlasticStrainTensor_old")
-        self.ep_n.x.array[:] = 0.0
         
     def _j2_return_map(self, u, material):
         """Trial state and radial return for J2 with linear isotropic hardening.
